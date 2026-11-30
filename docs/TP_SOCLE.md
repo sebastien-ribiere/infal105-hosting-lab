@@ -70,7 +70,7 @@ Dessiner navigateur → application Web/API → PostgreSQL. Relever image, utili
 Depuis le checkout MMO, vérifier que le projet `guildops-tp01` n'existe pas déjà. Créer `.env` uniquement s'il est absent, puis choisir un mot de passe de labo aléatoire hexadécimal (par exemple généré avec `openssl rand -hex 16`) et APP_PORT=8080. Ne pas coller le mot de passe dans le journal.
 
 ```bash
-cp .env.example .env
+test -e .env || cp .env.example .env
 # Éditer .env avant de poursuivre ; ne pas écraser un fichier existant.
 docker compose -p guildops-tp01 config --quiet
 docker compose -p guildops-tp01 build app
@@ -271,12 +271,12 @@ Noter l'heure du gel, le temps du dump et sa taille. Arrêter si une commande é
 Créer un fichier d'environnement distinct **uniquement s'il n'existe pas**, sous artifacts (ignoré par Git). Choisir un mot de passe différent et un port libre. Ne jamais réutiliser le nom du projet source.
 
 ```bash
-printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18081\n' "$(openssl rand -hex 16)" > artifacts/tp08/restore.env
+(set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18081\n' "$(openssl rand -hex 16)" > artifacts/tp08/restore.env)
 docker compose -p guildops-restore --env-file artifacts/tp08/restore.env up -d --wait db
 sha256sum -c artifacts/tp08/guildops.dump.sha256
 ```
 
-Vérifier que la DB cible est neuve. Seulement après contrôle d'empreinte réussi :
+Vérifier que la DB cible est neuve : aucun volume de restauration préexistant avant création, et aucune table applicative dans la base. Vérifier également qu'aucune variable d'environnement APP_PORT ou POSTGRES_PASSWORD exportée par le shell ne surcharge le fichier dédié. Seulement après contrôle d'empreinte réussi :
 
 ```bash
 time docker compose -p guildops-restore --env-file artifacts/tp08/restore.env exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump
