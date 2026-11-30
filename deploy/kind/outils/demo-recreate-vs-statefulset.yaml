@@ -1,0 +1,75 @@
+# DÉMONSTRATION, uniquement dans un namespace JETABLE (jamais dans infal105) : pourquoi la base
+# est un StatefulSet et non un Deployment « strategy: Recreate ».
+# Deux charges identiques, sans volume ni base : un processus qui ignore SIGTERM et met donc
+# terminationGracePeriodSeconds (20 s) à s'arrêter, comme un postgres qui termine ses écritures.
+#   kubectl --context kind-infal105-lab -n infal105-jetable apply -f deploy/kind/outils/demo-recreate-vs-statefulset.yaml
+#   kubectl --context kind-infal105-lab -n infal105-jetable delete pod -l demo=recreate --wait=false
+#   kubectl --context kind-infal105-lab -n infal105-jetable delete pod -l demo=statefulset --wait=false
+#   kubectl --context kind-infal105-lab -n infal105-jetable get pods -l demo -w
+# Attendu : le Deployment fait cohabiter l'ancien Pod (Terminating) et son remplaçant ; le
+# StatefulSet attend la disparition de « demo-statefulset-0 » avant d'en recréer un.
+# Avec une vraie base et un volume RWO (attachable par plusieurs Pods d'un MÊME nœud), la
+# cohabitation signifierait deux postgres sur le même répertoire de données.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-recreate
+  labels: { demo: recreate }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { demo: recreate } }
+  template:
+    metadata: { labels: { demo: recreate } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: arret-lent
+          image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+          imagePullPolicy: IfNotPresent
+          command: ["node", "-e", "process.on('SIGTERM', () => console.log('SIGTERM ignoré : arrêt lent simulé')); setInterval(() => {}, 1000)"]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: demo-statefulset
+  labels: { demo: statefulset }
+spec:
+  serviceName: demo-statefulset
+  replicas: 1
+  selector: { matchLabels: { demo: statefulset } }
+  template:
+    metadata: { labels: { demo: statefulset } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: arret-lent
+          image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+          imagePullPolicy: IfNotPresent
+          command: ["node", "-e", "process.on('SIGTERM', () => console.log('SIGTERM ignoré : arrêt lent simulé')); setInterval(() => {}, 1000)"]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

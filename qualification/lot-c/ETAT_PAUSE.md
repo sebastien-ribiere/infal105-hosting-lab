@@ -1,5 +1,7 @@
 # Lot C — TP04 kind : état à la mise en pause (30/11/2026, ~15:27 UTC)
 
+> **Historique.** La pause a été levée le jour même ; décisions du formateur appliquées : StatefulSet accepté, kubectl v1.36 conservé (limite consignée), contournement `--preserve-symlinks-main` accepté. L'état courant et les résultats de recette sont dans [`RAPPORT.md`](RAPPORT.md). Ce document est conservé tel qu'écrit à la pause.
+
 **Statut : INACHEVÉ, mis en pause à la demande de l'utilisateur. Aucune recette CA-C1 à CA-C5 n'a été exécutée.** Les seules exécutions sont un **pilote exploratoire** sur un cluster jetable, détruit depuis. Le pilote n'est pas une qualification : aucun résultat ci-dessous ne vaut PASS. Issue #7, branche `feat/lot-c-kind` (issue du lot A, `d8f5379`). Aucune PR.
 
 ## 1. Livré dans ce commit (non qualifié par une recette)
