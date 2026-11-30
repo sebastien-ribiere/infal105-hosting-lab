@@ -1,0 +1,6 @@
+app 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 Up 5 seconds (healthy) 127.0.0.1:18105->8080/tcp
+db postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 Up 9 seconds (healthy) 5432/tcp
+/infal105-qa-app-1 image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 id=sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633
+/infal105-qa-db-1 image=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 id=sha256:850a2f036953dbe09006295666ee46737e4a15f9ede370bf3bf5718ec0a9e087
+{"status":"ok"}
+{"status":"ok","storage":"postgresql"}
