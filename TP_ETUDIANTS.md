@@ -74,7 +74,7 @@ Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMA
 | TP07 — Vous aviez promis 99,9 % | Sonde, métriques, SLI/SLO, responsabilités et reconstruction | Scripts source existants ; fiche du socle rédigée ; recette à confirmer |
 | TP08 — La Compagnie des Nuages ferme boutique | Dump, restauration dans une seconde pile, intégrité, session et récompense | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
 
-Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; elles restent à qualifier sur les artefacts OCI retenus. Les fiches Swarm, kind et cloud attendent les résultats de l'implémentation.
+Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; le lot A a qualifié le socle par digest sur Linux amd64 dans le registre de labo. Les fiches distinguent l'artefact qualifié et le repli de construction locale ; l'accès au registre de diffusion et la recette des fiches sur poste CESI restent à valider. Les fiches Swarm, kind et cloud attendent les résultats de l'implémentation.
 
 Le déroulé horaire reste à arbitrer selon la proposition de convergence. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
 

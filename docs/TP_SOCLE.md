@@ -1,16 +1,57 @@
 # INFAL105 — TP du socle : le véritable MMO GuildOps
 
-**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Les commandes sont relues par rapport aux sources épinglées ; elles restent à rejouer sur les artefacts OCI qualifiés par le lot A et sur les postes CESI avant diffusion. Les durées proposées ne modifient pas encore les slides ni le déroulé officiel.
+**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Le lot A a qualifié le socle sur les artefacts épinglés (`linux/amd64`, registre de labo) ; la recette complète de ces fiches sur les postes CESI reste à faire. Le registre de diffusion n'est pas encore approuvé. Les durées proposées ne modifient pas encore les slides ni le déroulé officiel.
 
 ## Règles communes
 
 Les commandes Bash sont destinées à Linux ou WSL2 avec Docker en mode conteneurs Linux. Utiliser un moteur dédié au binôme, jamais un contexte partagé ou de production. Les répertoires de travail du jeu restent sous `work/` (ignoré dans le dépôt étudiant). Les commandes ci-dessous s'exécutent depuis la racine du checkout du **MMO** après TP00, pas depuis la racine du kit. Ne jamais activer le mode volatile pour les tests de persistance. Conserver les preuves expurgées sous `artifacts/` (ignoré par Git dans le jeu). Ne pas publier de jetons, de mots de passe, de dumps ni de logs contenant des secrets. Le dossier final ne contient que les observations utiles.
 
-La convention retenue est un projet Compose dédié nommé `guildops-tp01`, port 8080, et une copie de restauration nommée `guildops-restore`, port 18081. Si le formateur attribue d'autres noms/ports, les remplacer partout, y compris les URL. Sur un moteur partagé, ne pas utiliser ces noms par défaut. Ne pas lancer deux piles concurrentes sur le même port.
+La convention retenue est un projet Compose dédié nommé `guildops-tp01`, port 8080, et une copie de restauration nommée `guildops-restore`, port 18081. Si le formateur attribue d'autres noms/ports, les remplacer partout, y compris les URL. Sur un moteur partagé, ne pas utiliser ces noms par défaut. Ne pas lancer deux piles concurrentes sur le même port. Au TP08, contrôler aussi le nom et les ressources de la copie avant toute destruction.
 
 Utiliser le [journal de preuves cumulatif](../livrables/JOURNAL_PREUVES.md) et les [modèles d'annexes](../livrables/README.md) tout au long des TP. Attribuer une référence P-xx à chaque observation utile et la relier aux exigences E-xx.
 
 Pour chaque expérience : hypothèse avant la commande, résultat daté, interprétation, limite et conséquence sur la décision finale. Un résultat négatif correctement expliqué est une preuve utile. Ne jamais supprimer un volume nécessaire au TP suivant.
+
+### Convention de lancement (à conserver jusqu'au TP08)
+
+Le formateur annonce **un seul mode** par binôme : `qualified` (artefact qualifié par digest, lorsque le registre est accessible) ou `local-build` (variante de construction du vrai jeu, non qualifiée par digest). Ne pas passer de l'un à l'autre sur la même pile et ne pas présenter un rebuild comme l'artefact qualifié. Le registre loopback du formateur n'est pas automatiquement accessible depuis les postes étudiants.
+
+Après le checkout du TP00, depuis `work/mmo-GuildOps`, définir ces fonctions Bash. Réexécuter ce bloc dans chaque nouveau terminal, avec le même mode. Les chemins supposent l'arborescence du kit ; les adapter si le formateur en utilise une autre.
+
+```bash
+KIT=$(cd ../.. && pwd)
+node "$KIT/oci/lock.mjs" check-checkout "$PWD"
+TP_MODE=qualified   # ou local-build, sur consigne du formateur
+# Éviter qu'une variable héritée du shell supplante le fichier de verrou.
+unset GUILDOPS_IMAGE GUILDOPS_IMAGE_A GUILDOPS_IMAGE_B POSTGRES_IMAGE CADDY_IMAGE
+unset POSTGRES_PASSWORD APP_PORT COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROJECT_NAME
+tp_compose() {
+  local project=$1 envfile=$2
+  shift 2
+  case "$TP_MODE" in
+    qualified)
+      docker compose -p "$project" --env-file "$envfile" \
+        --env-file "$KIT/work/images.env" -f compose.yaml \
+        -f "$KIT/oci/compose.pinned.yaml" "$@"
+      ;;
+    local-build)
+      docker compose -p "$project" --env-file "$envfile" -f compose.yaml "$@"
+      ;;
+    *) echo "Mode TP inconnu" >&2; return 2 ;;
+  esac
+}
+tp() { tp_compose guildops-tp01 .env "$@"; }
+restore() { tp_compose guildops-restore artifacts/tp08/restore.env "$@"; }
+```
+
+En mode `qualified`, générer le fichier des références et vérifier l'artefact avant la première utilisation (jq et buildx nécessaires). Arrêter si l'une de ces commandes échoue ou si le verdict est DEGRADE : ce mode exige PASS. Ne pas modifier le lock pour contourner une erreur réseau.
+
+```bash
+node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env"
+"$KIT/oci/verify-image.sh" a
+```
+
+En mode `local-build`, aucun registre applicatif n'est requis ; les bases de Compose restent des tags, les digests observés et la limite sont à consigner. Ce repli conserve le scénario métier mais ne remplace pas les preuves de distribution du lot A. Ne pas utiliser les scripts destructifs de qualification sur une pile étudiante.
 
 ## TP00 — Préparer l'atelier (20 min)
 
@@ -67,41 +108,45 @@ Relever versions, contexte, SHA, contraintes réseau/proxy et outils manquants. 
 
 Dessiner navigateur → application Web/API → PostgreSQL. Relever image, utilisateur, port, réseau, dépendance de démarrage, volume, healthcheck. Expliquer quels objets survivent à la suppression d'un conteneur. Identifier les secrets et où ils sont consommés, sans recopier leurs valeurs.
 
-### 2. Construire, démarrer et jouer
+### 2. Construire, distribuer, démarrer et jouer
 
 Depuis le checkout MMO, vérifier que le projet `guildops-tp01` n'existe pas déjà. Créer `.env` uniquement s'il est absent, puis choisir un mot de passe de labo aléatoire hexadécimal (par exemple généré avec `openssl rand -hex 16`) et APP_PORT=8080. Ne pas coller le mot de passe dans le journal.
 
 ```bash
 test -e .env || cp .env.example .env
 # Éditer .env avant de poursuivre ; ne pas écraser un fichier existant.
-docker compose -p guildops-tp01 config --quiet
-docker compose -p guildops-tp01 build app
-docker compose -p guildops-tp01 up -d --wait
-docker compose -p guildops-tp01 ps
+tp config --quiet
+# Si TP_MODE=local-build : construire avec tp build app.
+# Si TP_MODE=qualified : la révision a a déjà été vérifiée ; ne pas la reconstruire.
+if [ "$TP_MODE" = local-build ]; then tp build app; fi
+tp up -d --wait
+tp ps
 curl -fsS http://127.0.0.1:8080/healthz
 curl -fsS http://127.0.0.1:8080/readyz
 ```
 
+Relever l'image déclarée et l'identité locale réellement utilisée (`tp ps` puis `docker inspect --format '{{.Config.Image}} {{.Image}}' "$(tp ps -q app)"`). En mode qualifié, comparer le manifeste au lock. Dans l'exercice de build, expliquer pourquoi un rebuild peut avoir un digest différent sans modification du code. Si le formateur demande une construction en plus du mode qualifié, utiliser `docker build -t guildops-exercice:local .` séparément, sans changer l'image déployée.
+
 Vérifier que readiness indique le stockage PostgreSQL. Ouvrir http://localhost:8080 ; si le rendu 3D est indisponible, essayer http://localhost:8080/?renderer=2d. Créer un personnage fictif, rejoindre le maître de guilde (flèches ou ZQSD), accepter et terminer « Bienvenue à la guilde ». Vérifier l'inventaire et la quête terminée. Recharger la page à la même adresse, dans le même profil navigateur : le personnage et le badge doivent être conservés.
 
-Observer `docker compose -p guildops-tp01 logs --tail 30 app` ; conserver les lignes utiles expurgées. En cas d'échec, distinguer image, port, démarrage DB, connexion et rendu navigateur.
+Observer `tp logs --tail 30 app` ; conserver les lignes utiles expurgées. En cas d'échec, distinguer image, port, démarrage DB, connexion et rendu navigateur.
 
 ### 3. Expérimenter la persistance (30 min au support)
 
-Avant chaque manipulation, formuler une prédiction et relever le personnage, le badge et l'identité des conteneurs (`docker compose -p guildops-tp01 ps -q app db`). Arrêter et recréer l'application seule ; attendre readiness et recharger dans le même navigateur.
+Avant chaque manipulation, formuler une prédiction et relever le personnage, le badge et l'identité des conteneurs (`tp ps -q app db`). Arrêter et recréer l'application seule ; attendre readiness et recharger dans le même navigateur.
 
 ```bash
-docker compose -p guildops-tp01 up -d --force-recreate --no-deps --wait app
-docker compose -p guildops-tp01 ps
+tp up -d --force-recreate --no-deps --wait app
+tp ps
 curl -fsS http://127.0.0.1:8080/readyz
 ```
 
 Puis recréer les deux conteneurs sans supprimer le volume nommé.
 
 ```bash
-docker compose -p guildops-tp01 down
-docker compose -p guildops-tp01 up -d --wait
-docker compose -p guildops-tp01 ps
+tp down
+tp up -d --wait
+tp ps
 ```
 
 Recharger la même URL et comparer la quête et l'inventaire après chaque expérience. Ne pas lancer le script smoke-compose sur votre partie : il inclut un reset destructif des joueurs. Ne jamais utiliser down -v ici.
@@ -119,10 +164,10 @@ Recharger la même URL et comparer la quête et l'inventaire après chaque expé
 Sur la pile TP01 saine :
 
 ```bash
-APP_ID=$(docker compose -p guildops-tp01 ps -q app)
-DB_ID=$(docker compose -p guildops-tp01 ps -q db)
-docker compose -p guildops-tp01 ps
-docker compose -p guildops-tp01 exec -T app id
+APP_ID=$(tp ps -q app)
+DB_ID=$(tp ps -q db)
+tp ps
+tp exec -T app id
 docker inspect --format 'user={{.Config.User}} privileged={{.HostConfig.Privileged}} readonly={{.HostConfig.ReadonlyRootfs}} capDrop={{json .HostConfig.CapDrop}} security={{json .HostConfig.SecurityOpt}}' "$APP_ID"
 docker inspect --format '{{json .HostConfig.PortBindings}}' "$APP_ID"
 docker inspect --format '{{json .HostConfig.PortBindings}}' "$DB_ID"
@@ -149,7 +194,7 @@ La pile Compose de base ne possède pas toutes les protections du fallback. La c
 
 ### 3. Décider (5 min)
 
-Proposer trois corrections prioritaires et leur preuve d'efficacité. Expliquer pourquoi le mot de passe de laboratoire, les jetons anonymes et une DB non publiée ne suffisent pas à une mise en production. Conserver cette analyse pour TP05 et le dossier final. Arrêter la pile TP01 avec `docker compose -p guildops-tp01 down` avant un TP utilisant le même port, sans supprimer son volume.
+Proposer trois corrections prioritaires et leur preuve d'efficacité. Expliquer pourquoi le mot de passe de laboratoire, les jetons anonymes et une DB non publiée ne suffisent pas à une mise en production. Conserver cette analyse pour TP05 et le dossier final. Arrêter la pile TP01 avec `tp down` avant un TP utilisant le même port, sans supprimer son volume.
 
 **Preuve :** tableau d'audit sourcé et trois actions vérifiables.
 
@@ -164,7 +209,7 @@ Proposer trois corrections prioritaires et leur preuve d'efficacité. Expliquer 
 Sur le checkout du MMO, après confirmation que les autres piles ont libéré 8080, relancer le projet TP01 et vérifier readiness. Dans un premier terminal :
 
 ```bash
-docker compose -p guildops-tp01 up -d --wait
+tp up -d --wait
 mkdir -p artifacts/tp07
 curl -fsS http://127.0.0.1:8080/metrics > artifacts/tp07/metrics-avant.txt
 node scripts/probe.mjs --base http://127.0.0.1:8080 --interval-ms 1000 --duration-s 90 --out artifacts/tp07/sonde.csv
@@ -173,7 +218,7 @@ node scripts/probe.mjs --base http://127.0.0.1:8080 --interval-ms 1000 --duratio
 Choisir un nouveau nom de fichier si la sonde a déjà été lancée : elle ajoute les lignes au CSV existant. Avant l'incident, vérifier dans un second terminal que le CSV contient des succès sur les trois sondes. Après accord entre les binômes si le moteur est commun, sur **votre pile** seulement :
 
 ```bash
-docker compose -p guildops-tp01 stop db
+tp stop db
 curl -sS -w '\nHTTP=%{http_code}\n' --max-time 10 http://127.0.0.1:8080/healthz
 curl -sS -w '\nHTTP=%{http_code}\n' --max-time 10 http://127.0.0.1:8080/readyz
 curl -fsS http://127.0.0.1:8080/metrics > artifacts/tp07/metrics-panne.txt
@@ -182,7 +227,7 @@ curl -fsS http://127.0.0.1:8080/metrics > artifacts/tp07/metrics-panne.txt
 Redémarrer immédiatement la base après observation, sans supprimer le volume :
 
 ```bash
-docker compose -p guildops-tp01 up -d --wait db
+tp up -d --wait db
 curl -sS -w '\nHTTP=%{http_code}\n' --max-time 10 http://127.0.0.1:8080/readyz
 ```
 
@@ -197,16 +242,16 @@ Compose est déjà une forme de configuration déclarative ; cet exercice ne pr�
 Vérifier que 8081 est libre et observer la configuration actuelle du port. Sur la pile dédiée, proposer le changement de port public sans modifier le port interne et sans toucher à la DB. Exécuter un bloc à la fois :
 
 ```bash
-docker compose -p guildops-tp01 config --quiet
-APP_PORT=8081 docker compose -p guildops-tp01 up -d --no-deps --wait app
-docker compose -p guildops-tp01 ps
+tp config --quiet
+APP_PORT=8081 tp up -d --no-deps --wait app
+tp ps
 curl -fsS http://127.0.0.1:8081/readyz
 ```
 
 Comparer le port déclaré, le port effectivement exposé et l'identité du conteneur. Le navigateur stocke sa session par origine : un autre port n'est pas une preuve de perte des données. Revenir au port initial, même si le test a échoué :
 
 ```bash
-APP_PORT=8080 docker compose -p guildops-tp01 up -d --no-deps --wait app
+APP_PORT=8080 tp up -d --no-deps --wait app
 curl -fsS http://127.0.0.1:8080/readyz
 curl -fsS http://127.0.0.1:8080/metrics > artifacts/tp07/metrics-apres.txt
 ```
@@ -227,7 +272,7 @@ Recharger la session à l'URL initiale et vérifier sa progression. Documenter l
 
 ### 1. Préparer la preuve (10 min)
 
-Vérifier que la pile source TP01 est saine, que 18081 est libre, et qu'aucun projet/volume de restauration homonyme ne préexiste. Si c'est le cas, arrêter et choisir une cible neuve approuvée. Le navigateur ne partage pas automatiquement une session entre 8080 et 18081 : créer un personnage de test par l'API, afin de comparer le même identifiant et la même récompense entre les deux environnements sans extraire de jeton du navigateur.
+Vérifier que la pile source TP01 est saine, que 18081 est libre, et qu'aucun projet, conteneur, réseau ou volume de restauration homonyme ne préexiste. Réutiliser le même mode de lancement et relever les identités des images source et cible. Si c'est le cas, arrêter et choisir une cible neuve approuvée. Le navigateur ne partage pas automatiquement une session entre 8080 et 18081 : créer un personnage de test par l'API, afin de comparer le même identifiant et la même récompense entre les deux environnements sans extraire de jeton du navigateur.
 
 Dans un seul terminal Bash, sans trace shell (pas de set -x) :
 
@@ -254,16 +299,16 @@ curl -fsS --max-time 10 -H "Authorization: Bearer $TOKEN" \
   http://127.0.0.1:8080/api/players/me > artifacts/tp08/player-source.json
 ```
 
-Vérifier la quête complete et badge-guilde = 1 avant de poursuivre. Ne pas publier les fichiers bruts. Annoncer la fenêtre de migration : arrêter tous les clients, générateurs de charge et sondes susceptibles d'écrire. Arrêter uniquement l'app source pour geler les écritures, pas PostgreSQL.
+Vérifier la quête complete et badge-guilde = 1 avant de poursuivre : `node -e 'const p=require("./artifacts/tp08/player-source.json");require("assert/strict").equal(p.quest,"complete");require("assert/strict").equal(p.inventory["badge-guilde"],1)'`. Ne pas publier les fichiers bruts. Annoncer la fenêtre de migration : arrêter tous les clients, générateurs de charge et sondes susceptibles d'écrire. Arrêter uniquement l'app source pour geler les écritures, pas PostgreSQL.
 
 ### 2. Sauvegarder et contrôler l'empreinte (15 min)
 
 ```bash
-docker compose -p guildops-tp01 stop app
-time docker compose -p guildops-tp01 exec -T db pg_dump -U guildops -d guildops --format=custom > artifacts/tp08/guildops.dump
+tp stop app
+time tp exec -T db pg_dump -U guildops -d guildops --format=custom > artifacts/tp08/guildops.dump
 test -s artifacts/tp08/guildops.dump
 sha256sum artifacts/tp08/guildops.dump > artifacts/tp08/guildops.dump.sha256
-docker compose -p guildops-tp01 exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-source.txt
+tp exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-source.txt
 ```
 
 Noter l'heure du gel, le temps du dump et sa taille. Arrêter si une commande échoue ; un fichier non vide ne garantit pas une sauvegarde valide. Garder la source et son volume intacts. En cas d'abandon, relancer l'app source.
@@ -274,17 +319,18 @@ Créer un fichier d'environnement distinct **uniquement s'il n'existe pas**, sou
 
 ```bash
 (set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18081\n' "$(openssl rand -hex 16)" > artifacts/tp08/restore.env)
-docker compose -p guildops-restore --env-file artifacts/tp08/restore.env up -d --wait db
+restore up -d --wait db
 sha256sum -c artifacts/tp08/guildops.dump.sha256
 ```
 
 Vérifier que la DB cible est neuve : aucun volume de restauration préexistant avant création, et aucune table applicative dans la base. Vérifier également qu'aucune variable d'environnement APP_PORT ou POSTGRES_PASSWORD exportée par le shell ne surcharge le fichier dédié. Seulement après contrôle d'empreinte réussi :
 
 ```bash
-time docker compose -p guildops-restore --env-file artifacts/tp08/restore.env exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump
-docker compose -p guildops-restore --env-file artifacts/tp08/restore.env up -d --wait app
+time restore exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump
+restore up -d --wait app
+restore ps
 curl -fsS http://127.0.0.1:18081/readyz
-docker compose -p guildops-restore --env-file artifacts/tp08/restore.env exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-restore.txt
+restore exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-restore.txt
 diff -u artifacts/tp08/integrity-source.txt artifacts/tp08/integrity-restore.txt
 ```
 
@@ -305,8 +351,8 @@ Comparer durée réelle, critères d'intégrité et preuve métier. Noter le tem
 La source est votre voie de retour. Ne jamais basculer deux systèmes en écriture simultanée sans stratégie de réconciliation. Pour cet exercice de retour arrière, arrêter la copie app, relancer la source et vérifier le même joueur :
 
 ```bash
-docker compose -p guildops-restore --env-file artifacts/tp08/restore.env stop app
-docker compose -p guildops-tp01 up -d --wait app
+restore stop app
+tp up -d --wait app
 curl -fsS --max-time 10 -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/players/me
 unset TOKEN
 ```
@@ -314,9 +360,9 @@ unset TOKEN
 Après validation du formateur et confirmation que le projet de restauration est bien jetable, supprimer **la copie uniquement** :
 
 ```bash
-docker compose -p guildops-restore --env-file artifacts/tp08/restore.env down -v --remove-orphans
+restore down -v --remove-orphans
 docker volume ls --filter label=com.docker.compose.project=guildops-restore
-docker compose -p guildops-tp01 ps
+tp ps
 ```
 
 Conserver les preuves expurgées et traiter les fichiers locaux (dump, secret, réponses) selon la consigne du formateur ; ne rien pousser sur Git. Ne jamais supprimer le volume source sans accord explicite.

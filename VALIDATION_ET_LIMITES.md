@@ -11,9 +11,9 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 
 ## Gates avant diffusion
 
-- [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A : 22/22 contrôles de recette PASS sur `linux/amd64`).
+- [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A fusionné : 25/25 contrôles de recette PASS, 11/11 cas d'outillage conformes, 8/8 garde-fous conformes et pilote PASS sur `linux/amd64`).
 - [ ] Publier l'artefact dans un registre approuvé (décision formateur ; bloqué, voir rapport du lot A).
-- [ ] Reproductibilité bit à bit de l'image : non obtenue au SHA retenu (arbre applicatif identique) ; arbitrage demandé.
+- [ ] Diffusion : utiliser les artefacts qualifiés par digest ; reproductibilité bit à bit non obtenue au SHA retenu (arbre applicatif identique). La reconstruction locale est une variante pédagogique distincte, pas une preuve de qualification. Arbitrage formateur sur la limite avant publication.
 - [ ] Adapter et exécuter Swarm et kind sur le vrai jeu, y compris les invariants de session/inventaire, la réplication et le rollback.
 - [ ] Qualifier un parcours cloud autorisé avec base privée ou annoncer le fallback local ; vérifier les droits et le nettoyage.
 - [ ] Vérifier Windows/WSL2, proxy, téléchargement à froid et durée réelle des TP.
