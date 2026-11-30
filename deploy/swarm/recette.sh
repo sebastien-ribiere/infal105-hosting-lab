@@ -187,7 +187,7 @@ secret_create() {
   printf %s "$PW" | D secret create --label infal105.lot=b guildops_db_password - >/dev/null || return 1
   echo "secret créé depuis stdin (valeur jamais écrite ni affichée)"
   D secret inspect guildops_db_password --format '{{.Spec.Name}} créé {{.CreatedAt}} ; valeur renvoyée par l API : {{if .Spec.Data}}OUI{{else}}non{{end}}'
-  [ -z "$(D secret inspect guildops_db_password --format '{{.Spec.Data}}')" ]
+  [ "$(D secret inspect guildops_db_password --format '{{if .Spec.Data}}OUI{{else}}non{{end}}')" = non ]
 }
 step secret-externe CA-B1 secret_create
 last_ok || { echo "secret non créé, arrêt"; exit 1; }
