@@ -1,39 +1,38 @@
-# TP Cloud — déploiement guidé, avec garde-fous
+# TP05 — Déploiement cloud : choisir et vérifier un parcours
 
-**Ce guide est un parcours à réaliser dans un compte pédagogique autorisé, pas une preuve d'exécution.** Selon les comptes, l'enseignant doit adapter le service, les quotas et la région ; certains services ne sont pas ouverts par le partenariat CESI.
+**Un seul fournisseur par binôme.** Ce guide organise le TP de 170 min (35 + 80 + 55) ; les procédures sont des propositions à valider sur les comptes CESI, pas des preuves d'exécution.
 
-## Avant toute création (obligatoire)
+| Phase | Durée | Résultat attendu |
+| --- | ---: | --- |
+| J2 — Préflight et comparaison | 35 min | Compte, droits, région, quota, coût et stratégie de nettoyage validés |
+| J2 — Registre et début de déploiement | 80 min | Image publiée et digest relevé ; déploiement commencé si autorisé |
+| J3 — Vérification et exploitation | 30 min | HTTP, logs, configuration et limites ; inventaire pour TP07 |
+| J3 — Nettoyage | 25 min | Ressources supprimées ou incident de suppression signalé |
 
-1. Confirmer le compte de formation, la région, l'heure de fin de la séance et la personne responsable du nettoyage.
-2. Vérifier droits pour le registre, le service conteneur, la gestion réseau, les logs et le stockage. Noter les restrictions et les crédits accessibles.
-3. Comparer deux offres à périmètre identique : image de l'API, 1 conteneur de petite taille, terminaison HTTP, journalisation, secret, DB si autorisée.
-4. Ne jamais rendre une base PostgreSQL publique. Ne jamais enregistrer un secret réel dans un fichier partagé ou une capture.
+## Avant toute création
 
-## AWS (si les permissions du lab le permettent)
+1. Confirmer avec le formateur le compte pédagogique, la région, les crédits, la durée de vie et le responsable du nettoyage. Aucun compte bancaire personnel.
+2. Vérifier les droits de création **et de suppression**, les quotas, les identités d'exécution, le réseau et les ressources annexes facturables. Si le budget ou les droits ne sont pas établis, prendre la variante locale.
+3. Compléter [COMPARATIF_OFFRES.csv](COMPARATIF_OFFRES.csv) pour les deux offres sur un périmètre commun : registre privé, un conteneur API, accès contrôlé, logs, durée et ressources. Distinguer coût du parcours minimal et coût d'une architecture complète avec DB privée, sauvegarde et disponibilité cible. Sources et dates obligatoires.
+4. Choisir [AWS ECR / ECS Fargate](AWS_ECR_FARGATE.md) ou [Azure ACR / Container Apps](AZURE_ACR_CONTAINER_APPS.md). AWS utilise une tâche autonome avec accès réseau restreint ; Azure utilise une application à ingress interne. Ces deux configurations démontrent le déploiement, mais ne sont pas fonctionnellement identiques : noter ces différences dans la comparaison.
 
-1. Créer un dépôt privé ECR dédié à l'atelier, avec nom explicitement jetable.
-2. Authentifier le client Docker selon les instructions ECR affichées par le compte, taguer puis pousser l'image du laboratoire.
-3. Déployer une tâche/service ECS Fargate de taille minimale **si autorisé**, avec image depuis ECR, port 8080, logs centralisés et accès contrôlé.
-4. Vérifier `/healthz`, observer les logs et rapporter la configuration. `/readyz` renvoie 503 sans PostgreSQL : c'est attendu, et ne doit pas être présenté comme une application complète.
-5. Si RDS est autorisé et budgété, ajouter une base privée et fournir les variables/secret de connexion à la tâche. Vérifier `/readyz` et un POST/GET `/players`.
-6. Relever l'estimation de coût, ou noter « outil budgétaire non accessible » si c'est le cas dans AWS Academy.
-7. Supprimer service/tâches, load balancer éventuel, RDS, logs inutiles, images et dépôt ECR ; vérifier qu'il ne reste pas de ressources facturables.
+## Pendant le déploiement
 
-## Azure (si le compte le permet)
+Suivre uniquement le parcours choisi, bloc par bloc. Garder un inventaire des ressources créées dès le premier bloc. En cas de refus, conserver l'erreur sans secrets et demander au formateur ; ne pas élargir les droits ou l'exposition réseau. Si la séance arrive au créneau de nettoyage, interrompre les créations et supprimer ce qui existe.
 
-1. Créer un groupe de ressources jetable, puis un Azure Container Registry si autorisé.
-2. Pousser l'image avec un tag non ambigu, conserver le digest.
-3. Déployer Azure Container Apps en petite taille si autorisé, avec registre, identité, ingress HTTP et logs.
-4. Vérifier `/healthz`. Si la base Azure Database for PostgreSQL Flexible Server est autorisée, la placer sur un réseau approprié et n'exposer aucune donnée réelle. Tester `/readyz` et `/players`.
-5. Inventorier puis supprimer toutes les ressources du groupe ; vérifier les dépendances hors du groupe.
+Le parcours minimal ne déploie pas de PostgreSQL cloud : healthz 200 et readyz 503 sont attendus. Aucun test de lecture/écriture cloud ne doit être déclaré réussi. Les extensions DB privées ne sont envisageables qu'avec un plan spécifique approuvé (TLS, secrets, droits SQL, coût, suppression). Aucune base publique.
 
 ## Variante sans droits cloud
 
-Déployer l'API avec Docker Compose ou kind et **documenter** pour une offre choisie les services correspondants, les droits nécessaires, les coûts potentiels, les étapes de migration et les responsabilités. Cette activité est une analyse de faisabilité, pas une preuve de déploiement cloud.
+1. Relancer Compose ou kind selon le cahier, vérifier healthz, readyz et lecture/écriture ; relever la référence de l'image locale et son ID. Un ID local n'est pas un digest de registre publié.
+2. Dessiner l'équivalent AWS et Azure à périmètre comparable. Annoter registre, compute, identités, réseau, logs, DB et sauvegardes ; distinguer objets locaux observés et objets cloud non créés.
+3. Pour chaque bloc du parcours cloud choisi, indiquer les droits requis, la cause du blocage si connue, les preuves qu'il faudrait recueillir et les ressources à supprimer. Estimer les coûts à partir des calculateurs officiels, ou préciser pourquoi ils ne sont pas vérifiables.
+4. Nettoyer l'environnement local selon les règles de TP01 ou TP04. Cette activité démontre une faisabilité locale et une analyse de migration, **pas** un déploiement cloud.
 
-## Preuves demandées
+## Preuves et transition vers TP07
 
-- Schéma réseau et identités (ressources effectivement créées en trait plein ; services non créés en pointillés).
-- Image/tag/digest, configuration du service, journaux et réponses HTTP avec date.
-- Limites : comptes/quotas, données, observabilité, disponibilité et retour arrière.
-- Inventaire final de suppression des ressources.
+| Ressource / action | Créée, projetée ou refusée | Identifiant / preuve datée | Dépendances / droits | Coût estimé / inconnu | Statut de nettoyage |
+| --- | --- | --- | --- | --- | --- |
+| À compléter | | | | | |
+
+Rendre le comparatif, le schéma (objets réels en trait plein, projetés en pointillés), tag/digest si publié, logs, résultats HTTP, limites et inventaire avant/après. Conserver les captures et identifiants non secrets **avant** de supprimer : TP07 partira de cet inventaire et de ces preuves, sans recréer les ressources cloud. Si une suppression est refusée, prévenir immédiatement le formateur. La décision GuildOps reste conditionnée aux exigences non vérifiées.
