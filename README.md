@@ -62,15 +62,22 @@ docker compose down
 docker image inspect guildops-hosting-lab:local
 mkdir -p .local
 printf 'lab-only-change-me' > .local/db_password
-docker swarm init                  # seulement si le poste n'est pas déjà membre d'un swarm
+docker info --format '{{.Swarm.LocalNodeState}}'
+docker swarm init                  # uniquement si inactive, sur le moteur de laboratoire
+docker node ls                     # vérifier manager mono-nœud dédié
+docker stack ls                    # vérifier que guildops n'existe pas
 docker stack config -c swarm/stack.yaml  # valide le stack et le chemin du secret
 docker stack deploy --resolve-image never -c swarm/stack.yaml guildops
 docker stack services guildops
 docker service ps guildops_api
+docker service scale guildops_api=1
+# Attendre la convergence, puis observer et tester avant de passer à 3.
 docker service scale guildops_api=3
 docker service update --env-add LAB_RELEASE=v2 guildops_api
 docker service rollback guildops_api
 ```
+
+Suivre le protocole de mesure HTTP du [TP03](TP_ETUDIANTS.md#j1--tp03--swarm-mise-à-jour-et-rollback-90--45-min), en attendant la convergence entre les opérations. Les requêtes d'observation ne constituent pas un test de charge ou une preuve de HA.
 
 Sur plusieurs nœuds, **ne pas utiliser** `--resolve-image never` avec une image locale : il faut pousser l'image dans un **registre accessible à tous**, puis remplacer `image: guildops-hosting-lab:local` par sa référence publiée. `docker stack deploy` **ne construit pas** l'image. Si le service ne démarre pas sur un autre nœud, inspecter sa capacité à résoudre/puller l'image. La base est volontairement mono-instance.
 
@@ -84,15 +91,15 @@ Depuis la racine, sur un cluster local jetable, après arrêt du stack Swarm et 
 kind create cluster --name guildops-lab
 docker build -t guildops-hosting-lab:local .
 kind load docker-image guildops-hosting-lab:local --name guildops-lab
-kubectl apply -f k8s/00-namespace.yaml
+kubectl --context kind-guildops-lab apply -f k8s/00-namespace.yaml
 # Secret de démonstration uniquement ; ne pas le publier dans un dépôt public :
-kubectl -n guildops-lab create secret generic guildops-db --from-literal=password='lab-only-change-me'
-kubectl apply -f k8s/
-kubectl -n guildops-lab get deployments,pods,services,pvc
-kubectl -n guildops-lab port-forward svc/guildops-api 8080:80
+kubectl --context kind-guildops-lab -n guildops-lab create secret generic guildops-db --from-literal=password='lab-only-change-me'
+kubectl --context kind-guildops-lab apply -f k8s/
+kubectl --context kind-guildops-lab -n guildops-lab get deployments,pods,services,pvc
+kubectl --context kind-guildops-lab -n guildops-lab port-forward svc/guildops-api 8080:80
 ```
 
-Dans un second terminal, `./scripts/verify.sh` (PowerShell : `./scripts/verify.ps1`). Pour observer le remplacement d'un Pod API : `kubectl -n guildops-lab delete pod -l app=guildops-api` puis regarder les nouveaux Pods. **Le Kubernetes de ce TP n'apporte pas la haute disponibilité à PostgreSQL.** En production, utiliser un service DB managé ou une architecture de réplication adaptée, avec tests de restauration. Un Secret Kubernetes doit aussi faire l'objet d'une vraie politique de protection.
+Dans un second terminal, `./scripts/verify.sh` (PowerShell : `./scripts/verify.ps1`). Pour observer le remplacement d'un seul Pod API, suivre le protocole détaillé du [TP04](TP_ETUDIANTS.md#j2--tp04--kind--kubernetes-110--55-min) : arrêter le port-forward, observer le Service depuis un Pod de test, sélectionner un Pod API par son nom, puis supprimer uniquement ce Pod. Ne pas supprimer tous les Pods par label. Relancer le port-forward après l'expérience. **Le Kubernetes de ce TP n'apporte pas la haute disponibilité à PostgreSQL.** En production, utiliser un service DB managé ou une architecture de réplication adaptée, avec tests de restauration. Un Secret Kubernetes doit aussi faire l'objet d'une vraie politique de protection.
 
 Nettoyage : `kind delete cluster --name guildops-lab` (toutes les ressources du cluster sont perdues).
 
