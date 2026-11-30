@@ -1,0 +1,13 @@
+    | psql:<stdin>:17: ERROR:  division by zero
+    | KO relevé d'intégrité en ERREUR d'exécution (psql rc=3) : /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/e1.txt inutilisable
+DÉTECTÉ [SQL en erreur] : rc=1, motif « ERREUR d'exécution »
+    | psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "base_absente" does not exist
+    | KO relevé d'intégrité en ERREUR d'exécution (psql rc=2) : /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/e2.txt inutilisable
+DÉTECTÉ [base inexistante] : rc=1, motif « ERREUR d'exécution »
+    | KO relevé d'intégrité incomplet : rubrique inventory.rows absente de /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/e3.txt
+DÉTECTÉ [relevé incomplet] : rc=1, motif « rubrique .* absente »
+    | KO comparaison impossible : relevé absent ou vide (/home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/i1.txt / /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/absent.txt)
+DÉTECTÉ [relevé manquant -> pas un « différent »] : rc=1, motif « comparaison impossible »
+    | diff: /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/tout-4c5f88/illisible.txt: Permission denied
+    | KO diff en erreur (rc=2) : aucun verdict d'intégrité
+DÉTECTÉ [diff rc=2 -> pas un « différent »] : rc=1, motif « diff en erreur \(rc=2\) »

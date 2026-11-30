@@ -1,0 +1,9 @@
+n	cas	attendu	statut	journal
+1	pilote-mauvais-sha	refus préflight, 0 ressource	CONFORME	01-pilote-mauvais-sha.log
+2	pilote-image-heritee	refus préflight, 0 ressource	CONFORME	02-pilote-image-heritee.log
+3	refus-moteur-sans-mutation	refus, instantané identique	CONFORME	03-refus-moteur-sans-mutation.log
+4	suite-homonyme-preexistant	refus, volume intact	CONFORME	04-suite-homonyme-preexistant.log
+5	nettoyage-urgence-garde-fous	inventaire/propriété/échec détectés	CONFORME	05-nettoyage-urgence-garde-fous.log
+6	recette-interrompue	nettoyage d'urgence vérifié, FAIL	CONFORME	06-recette-interrompue.log
+7	isolation-erreur-outillage	erreur exec ≠ isolation	CONFORME	07-isolation-erreur-outillage.log
+8	moteur-isole-homonyme	down refusé, volume conservé	CONFORME	08-moteur-isole-homonyme.log

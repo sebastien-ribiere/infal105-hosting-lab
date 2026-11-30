@@ -1,0 +1,18 @@
+    | KO erreur d'outillage : exécution impossible dans le conteneur (rc=1 : Error response from daemon: No such container: gf-5d0839-absent)
+DÉTECTÉ [exec : conteneur absent] : rc=1, motif « erreur d'outillage »
+    | KO erreur d'outillage : exécution impossible dans le conteneur (rc=1 : Cannot connect to the Docker daemon at tcp://127.0.0.1:1. Is the docker daemon running?)
+DÉTECTÉ [exec : moteur injoignable] : rc=1, motif « erreur d'outillage »
+    | KO erreur d'outillage : exécution impossible dans le conteneur (rc=1 : )
+DÉTECTÉ [exec : commande en échec] : rc=1, motif « erreur d'outillage »
+    | KO erreur d'outillage : sonde de sortie non exécutée (exec rc=127 : OCI runtime exec failed: exec failed: unable to start container process: exec: "bash": executable file not found in $PATH)
+DÉTECTÉ [exec : bash absent (image alpine)] : rc=1, motif « erreur d'outillage »
+    | KO sortie réseau POSSIBLE (connexion 1.1.1.1:443 établie)
+DÉTECTÉ [sortie réseau réelle] : rc=1, motif « sortie réseau POSSIBLE »
+    | OK aucune sortie réseau (sonde rc=1 : refus/injoignable ou délai)
+CONTRÔLE POSITIF [réseau none (positif)] : OK
+    | KO erreur d'outillage : exécution impossible dans le conteneur (rc=1 : Error response from daemon: No such container: gf-5d0839-absent)
+DÉTECTÉ [ro : conteneur absent] : rc=1, motif « erreur d'outillage »
+    | KO / INSCRIPTIBLE
+DÉTECTÉ [ro : rootfs inscriptible] : rc=1, motif « INSCRIPTIBLE »
+    | OK / en lecture seule (Read-only file system)
+CONTRÔLE POSITIF [ro : --read-only (positif)] : OK

@@ -58,6 +58,32 @@ Exécutés au SHA `3e25de5` (arbre des scripts propre, empreintes dans `recette/
 
 `9ba05ec` ne modifie que `tests/outillage.sh` : les scripts exécutés par la recette et le pilote sont identiques entre `3e25de5` et `9ba05ec`.
 
+### Seconde revue (HEAD `b932bdf`) — défauts résiduels corrigés en `c9df633`
+
+| Commentaire | Correction |
+| --- | --- |
+| Préflight du pilote : `(set -e; …) \|\| …` neutralisait errexit, donc un checkout non conforme pouvait être masqué | Chaque contrôle propage explicitement son code (`… \|\| refuse`). La révision a est imposée et vérifiée sur le service démarré. Un `GUILDOPS_IMAGE` hérité est refusé. |
+| Nettoyage d'urgence : une erreur docker était lue comme « aucune ressource » ; `down` générique sans `-f`/env/cwd | `qa_emergency_cleanup` : un inventaire impossible est un échec. La propriété doit être établie (projet Compose du run ou label `infal105.run`), sinon **aucune** destruction. Le nettoyage reprend les commandes exactes du run (`qa`/`rs`/`hb`, tableau `P`), puis vérifie le retour et l'absence. Même chose dans le pilote. |
+| `outillage.sh` détruisait sans préflight ; `moteur-isole.sh down` se fiait au nom | Préflight (kit, moteur, absence de tous les préfixes et noms) **avant** le piège. Les ressources de test sont enregistrées et étiquetées `infal105.tout`. Le nettoyage, vérifié, conditionne le verdict. Le moteur isolé porte un identifiant d'instance, et `down` refuse tout homonyme non possédé. |
+| Négatifs Caddy : `! hb exec …` acceptait toute erreur de `docker exec` ; images comptées par `@sha256` | `qa_no_egress` et `qa_readonly_fs` exigent d'abord une exécution prouvée (`exec-ok`), puis un code ou motif rapporté par le conteneur (`rc=1/124`, `Read-only file system`). Une erreur de `docker exec` est une **erreur d'outillage**. Les références exactes des trois images sont comparées au verrou. |
+
+Tests ciblés `tests/garde-fous.sh`. Journaux : `logs/requalification-c9df633/garde-fous/`, **8/8 CONFORME**, nettoyage vérifié.
+
+| # | Défaut injecté | Constaté |
+| --- | --- | --- |
+| G1 | Pilote sur le parent du SHA épinglé | `KO commit`, refus, 0 ressource |
+| G2 | Pilote avec `GUILDOPS_IMAGE` hérité (révision b, puis référence hors verrou) | refus, 0 ressource |
+| G3 | Recette, pilote et suite d'outillage sur le moteur **non isolé** de l'hôte | refus ; instantané du moteur refusé identique avant et après (aucune mutation) |
+| G4 | Suite d'outillage avec un volume homonyme préexistant (identifiant imposé) | refus au préflight, volume et contenu conservés |
+| G5 | Nettoyage d'urgence : moteur injoignable ; volume au nom du run non possédé ; commande de destruction en échec ; contrôle positif | `IMPOSSIBLE` ; `AUCUNE destruction` (volume conservé) ; échec signalé ; nettoyage vérifié |
+| G6 | Recette interrompue (SIGTERM) après le démarrage de la pile QA | nettoyage d'urgence vérifié avec les commandes du run, verdict FAIL, 0 ressource |
+| G7 | Sondes d'isolation : conteneur absent, moteur injoignable, commande en échec, bash absent ; sortie réseau réelle ; rootfs inscriptible ; contrôles positifs (`--network none`, `--read-only`) | `erreur d'outillage` (×5) ; `sortie réseau POSSIBLE` ; `INSCRIPTIBLE` ; positifs OK |
+| G8 | `moteur-isole.sh down` face à un volume homonyme (sans identifiant, puis avec une autre instance) | `propriété non établie` / `AUCUNE destruction`, volume conservé |
+
+Contrôles affectés rejoués au SHA `c9df633`, sur un moteur isolé recréé à vide (son `down` a exercé le contrôle d'instance) : suite d'outillage **11/11**, pilote **PASS** (image app contrôlée), recette **25/25 PASS**. Les contrôles du frontal portent maintenant sur les trois images exactes, la sonde de sortie (`rc=1`) et `/app` en lecture seule. Aucune construction OCI relancée : seuls des tirages par digest.
+
+`mergeable=false` signalé à la lecture : **non reproduit**. GitHub indique `MERGEABLE` / `CLEAN`. `git merge-tree` entre la base `feat/convergence-mmo-guildops` (10 commits de la PR #4 absents de la branche, sans recouvrement) et la branche se fait sans conflit. La branche n'est pas protégée et aucun contrôle requis n'existe. Cause la plus probable : recalcul asynchrone de la mergeabilité après la poussée de `b932bdf` (poussé à 22:30, revue à 22:33). À revérifier juste avant toute fusion humaine.
+
 ### Conséquences pour les lots B, C et D (à reporter lors de leur rebasage)
 
 Fusion à blanc de cette branche dans chaque lot (`git merge-tree`) :
