@@ -18,13 +18,22 @@
 # pas la recette (preuve conservée), sauf en préparation (préflight, moteur, images, base).
 # Le mot de passe de la base est généré en mémoire, transmis au secret Docker par stdin, jamais
 # écrit ni affiché ; il ne sert à la fin qu'à vérifier son absence des journaux.
+# Fail-closed (corrections du lot A, qualification/lib/qa-lib.sh) : une erreur d'outillage (docker,
+# grep, exec) n'est jamais lue comme « absence » ou comme l'échec attendu d'un contrôle négatif.
+# Chaque run a son identifiant (INFAL105_RUN_ID, aléatoire par défaut) et son dossier de travail
+# work/<run> : l'état du pilote d'invariant d'un run précédent n'est jamais réutilisé.
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../.." && pwd)
+. "$kit/qualification/lib/qa-lib.sh"
 game=$(cd "${1:?usage: recette.sh CHECKOUT_DU_JEU [SORTIE]}" && pwd)
 outarg=${2:-$kit/qualification/lot-b/logs/recette}
 mkdir -p "$outarg"; out=$(cd "$outarg" && pwd)
 [ -e "$out/results.tsv" ] && { echo "dossier de sortie déjà utilisé : $out"; exit 2; }
-work="$kit/qualification/lot-b/work"; mkdir -p "$work"; chmod 700 "$work"
+RUN=${INFAL105_RUN_ID:-$(openssl rand -hex 4)}
+[[ "$RUN" =~ ^[a-z0-9]{4,16}$ ]] || { echo "INFAL105_RUN_ID invalide"; exit 2; }
+work="$kit/qualification/lot-b/work/$RUN"
+[ ! -e "$work" ] || { echo "dossier de travail $work déjà présent : run homonyme"; exit 2; }
+mkdir -p "$work"; chmod 700 "$kit/qualification/lot-b/work" "$work"
 mkdir -p "$out/charge" "$out/sonde" "$out/navigateur" "$out/phase1"
 results="$out/results.tsv"; printf 'n\tcontrole\tcritere\tstatut\tduree_s\tjournal\n' > "$results"
 
@@ -76,16 +85,15 @@ endpoint_none() { case "$(D service inspect "$1" --format '{{json .Endpoint.Port
 # 0. Préflight de l'hôte (CA-B1) — rien n'est créé avant qu'il passe
 # =====================================================================================
 preflight() {
-  echo "date_utc=$(date -u +%FT%TZ)"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
+  echo "date_utc=$(date -u +%FT%TZ) run=$RUN"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
   docker version --format 'docker hôte : client {{.Client.Version}} / moteur {{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'
   echo "contexte docker : $(docker context show)"
   docker info --format 'moteur hôte : swarm={{.Swarm.LocalNodeState}} (jamais modifié par la recette), stockage={{.Driver}}'
   echo "node $(node --version) ; $(google-chrome --version) ; $(jq --version) ; $(openssl version)"
-  echo "kit_sha=$(git -C "$kit" rev-parse HEAD) (modifications suivies hors journaux de recette : $(git -C "$kit" status --porcelain --untracked-files=no | wc -l))"
+  qa_kit_clean "$kit" deploy/swarm qualification/lib oci guildops.lock.json
   node "$kit/oci/lock.mjs" check-checkout "$game" || return 1
   cat "$work/images.env"; echo "DIND_IMAGE=$DIND_IMAGE"
-  local left; left=$( { docker ps -a --format '{{.Names}}'; docker volume ls --format '{{.Name}}'; docker network ls --format '{{.Name}}'; } | grep "^$P-")
-  [ -z "$left" ] || { echo "ressources $P-* déjà présentes : $left"; return 1; }; echo "aucune ressource $P-* préexistante"
+  qa_assert_absent "$P"   # inventaire impossible = échec, jamais « aucune ressource »
   for p in $(seq 18110 18119); do ss -ltnH "sport = :$p" | grep -q . && { echo "port $p occupé"; return 1; }; done; echo "ports 18110-18119 libres"
   docker inspect -f 'registre de labo : {{.Name}} {{.State.Status}}' infal105-registry || return 1
   curl -fsS http://127.0.0.1:5105/v2/infal105/guildops-mmo/tags/list && echo || return 1
@@ -107,8 +115,11 @@ nettoyage() {
     D stack rm --detach=false $STACK 2>&1 | quiet; wait_gone && echo "pile $STACK supprimée : tâches et réseaux overlay terminés" || rc=1
     D secret rm guildops_db_password >/dev/null 2>&1 && echo "secret supprimé"
     D volume rm ${STACK}_db-data >/dev/null 2>&1 && echo "volume jetable ${STACK}_db-data supprimé"
-    echo "reste dans le moteur dédié : services=[$(D service ls -q)] secrets=[$(D secret ls -q)] volumes=[$(D volume ls -q)] conteneurs=[$(D ps -aq)]"
-    [ -z "$(D service ls -q)$(D secret ls -q)$(D volume ls -q)$(D ps -aq)" ] || rc=1
+    local sv se vo co
+    if sv=$(D service ls -q) && se=$(D secret ls -q) && vo=$(D volume ls -q) && co=$(D ps -aq); then
+      echo "reste dans le moteur dédié : services=[$sv] secrets=[$se] volumes=[$vo] conteneurs=[$co]"
+      [ -z "$sv$se$vo$co" ] || rc=1
+    else echo "KO inventaire du moteur dédié impossible : état inconnu"; rc=1; fi
     D swarm leave --force >/dev/null && echo "swarm du moteur dédié quitté : $(D info --format '{{.Swarm.LocalNodeState}}')"
   fi
   [ -f "$work/hop.pid" ] && kill "$(cat "$work/hop.pid")" 2>/dev/null && echo "saut loopback de l'hôte arrêté"
@@ -118,15 +129,15 @@ nettoyage() {
   docker network rm $NET >/dev/null 2>&1 && echo "réseau $NET supprimé"
   rm -rf "$work" && echo "dossier de travail supprimé (certificats TLS du moteur dédié, état du pilote avec jeton)"
   echo "## Contrôle de l'hôte"
-  local left; left=$( { docker ps -a --format '{{.Names}}'; docker volume ls --format '{{.Name}}'; docker network ls --format '{{.Name}}'; } | grep "^$P-")
-  echo "ressources $P-* restantes : [${left}]"; [ -z "$left" ] || rc=1
+  local left; if left=$(qa_resources "$P"); then echo "ressources $P-* restantes : [${left}]"; [ -z "$left" ] || rc=1
+  else echo "KO inventaire des ressources $P de l'hôte impossible"; rc=1; fi
   echo "registre : $(docker inspect -f '{{.State.Status}}, réseaux : {{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' infal105-registry)"
   echo "écoutes de l'hôte sur 18110-18119 : $(ss -ltnH | grep -cE ':1811[0-9] ')"; ss -ltnH | grep -qE ':1811[0-9] ' && rc=1
   docker info --format 'moteur hôte : swarm={{.Swarm.LocalNodeState}}'
   echo "modules noyau de l'hôte (après ; chargés par le dockerd du dind, non déchargés) :"; lsmod | grep -E '^(ip_vs|ip_vs_rr|xt_ipvs|vxlan) ' || echo "aucun"
   return $rc
 }
-urgence() { [ $cleanup_done = 1 ] && return; echo "!! interruption : nettoyage d'urgence"; nettoyage > "$out/zz-nettoyage-urgence.log" 2>&1; }
+urgence() { [ $cleanup_done = 1 ] && return; echo "!! interruption : nettoyage d'urgence"; ( nettoyage ) > "$out/zz-nettoyage-urgence.log" 2>&1; }
 trap urgence EXIT
 trap 'exit 130' INT TERM
 
@@ -233,18 +244,23 @@ secret_checks() {
   ok() { echo "OK $1"; }; ko() { echo "KO $1"; fails=$((fails+1)); }
   D service inspect ${STACK}_app --format 'spec app : Env={{json .Spec.TaskTemplate.ContainerSpec.Env}} Secrets={{json .Spec.TaskTemplate.ContainerSpec.Secrets}}'
   D service inspect ${STACK}_db --format 'spec db : Env={{json .Spec.TaskTemplate.ContainerSpec.Env}}'
-  D service inspect ${STACK}_app ${STACK}_db | grep -qF "$PW" && ko "mot de passe dans docker service inspect" || ok "mot de passe absent de docker service inspect (app, db)"
-  D inspect "$app" "$db" | grep -qF "$PW" && ko "mot de passe dans docker inspect des conteneurs" || ok "mot de passe absent de docker inspect des conteneurs"
-  D inspect "$app" --format '{{json .Config.Env}}' | grep -q DATABASE_URL && ko "DATABASE_URL dans la config du conteneur" || ok "DATABASE_URL absente de la configuration du conteneur app"
+  # absent LIBELLÉ MOTIF commande... : la commande DOIT réussir, puis le motif est cherché dans sa sortie.
+  absent() { local l=$1 m=$2 d; shift 2; d=$("$@" 2>&1) || { ko "$l : commande en échec, aucun verdict"; return; }
+    [ -n "$d" ] || { ko "$l : sortie vide, aucun verdict"; return; }
+    grep -qF -- "$m" <<<"$d" && ko "$l : motif présent" || ok "$l"; }
+  [ -n "$app" ] && [ -n "$db" ] || ko "tâches app/db introuvables"
+  absent "mot de passe absent de docker service inspect (app, db)" "$PW" D service inspect ${STACK}_app ${STACK}_db
+  absent "mot de passe absent de docker inspect des conteneurs" "$PW" D inspect "$app" "$db"
+  absent "DATABASE_URL absente de la configuration du conteneur app" DATABASE_URL D inspect "$app" --format '{{json .Config.Env}}'
   [ "$(D exec "$app" sh -c 'tr "\0" "\n" < /proc/1/environ | grep -c "^DATABASE_URL="')" = 1 ] \
     && ok "le processus 1 de l'app possède DATABASE_URL dans son environnement (nom seul vérifié) : lisible par qui peut faire docker exec" \
     || ko "DATABASE_URL absente du processus"
   echo "secrets montés (app puis db) :"; D exec "$app" ls -ln /run/secrets; D exec "$db" ls -ln /run/secrets
   D exec "$app" stat -c '%a %u' /run/secrets/db_password | grep -qx '400 1000' && ok "secret app : mode 400, uid 1000" || ko "droits du secret app"
   D exec "$db" stat -c '%a %u' /run/secrets/db_password | grep -qx '400 999' && ok "secret db : mode 400, uid 999" || ko "droits du secret db"
-  cli node -e "require('dns').lookup('db', e => process.exit(e ? 0 : 1))" && ok "« db » non résolu depuis le réseau front (clients de test)" || ko "db joignable depuis front"
+  cli node -e "require('dns').lookup('db', e => process.exit(e && e.code === 'ENOTFOUND' ? 0 : 1))" && ok "« db » non résolu depuis le réseau front (clients de test)" || ko "db joignable depuis front"
   endpoint_none ${STACK}_db && ok "base : aucun port publié" || ko "base publiée"
-  local l; for s in app db; do l=$(D service logs ${STACK}_$s 2>&1); echo "$l" | grep -qF "$PW" && ko "mot de passe dans les journaux $s" || ok "mot de passe absent des journaux du service $s"; done
+  for s in app db; do absent "mot de passe absent des journaux du service $s" "$PW" D service logs ${STACK}_$s; done
   [ $fails = 0 ]
 }
 step secret-hors-spec-et-journaux CA-B1 secret_checks
@@ -255,9 +271,10 @@ ingress_demo() {
   wait_tasks 1
   echo "Endpoint.Ports : $(D service inspect ${STACK}_app --format '{{json .Endpoint.Ports}}')"
   echo "## écoutes dans le moteur dédié :"; docker exec $DIND netstat -ltn | grep ":$INGRESS_PORT "
-  local via_ip via_lo hostss
-  via_ip=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://$DIND_IP:$INGRESS_PORT/healthz)
-  via_lo=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:$INGRESS_PORT/healthz)
+  local via_ip via_lo hostss rc_lo=0
+  via_ip=$(qa_http_code http://$DIND_IP:$INGRESS_PORT/healthz -m 3)
+  via_lo=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:$INGRESS_PORT/healthz) || rc_lo=$?
+  echo "curl 127.0.0.1:$INGRESS_PORT : rc=$rc_lo (7 = connexion refusée ; tout autre code = aucun verdict)"
   hostss=$(ss -ltnH "sport = :$INGRESS_PORT" | wc -l)
   echo "hôte -> IP du nœud ($DIND_IP, bridge $NET) : HTTP $via_ip   (l'ingress écoute sur TOUTES les interfaces du nœud)"
   echo "hôte -> 127.0.0.1:$INGRESS_PORT : HTTP $via_lo   (000 = refusé : rien n'est publié sur l'hôte)"
@@ -267,7 +284,7 @@ ingress_demo() {
   D service update --detach=false --publish-rm 8080 ${STACK}_app 2>&1 | quiet
   wait_tasks 1
   echo "après retrait : Endpoint.Ports=$(D service inspect ${STACK}_app --format '{{json .Endpoint.Ports}}')"
-  [ "$via_ip" = 200 ] && [ "$via_lo" = 000 ] && [ "$hostss" = 0 ] && [ -z "$(docker port $DIND)" ] && endpoint_none ${STACK}_app
+  [ "$via_ip" = 200 ] && [ "$via_lo" = 000 ] && [ "$rc_lo" = 7 ] && [ "$hostss" = 0 ] && [ -z "$(docker port $DIND)" ] && endpoint_none ${STACK}_app
 }
 step isolement-ingress CA-B1 ingress_demo
 
@@ -276,8 +293,11 @@ relais_etudiant() {
   D run -d --name guildops-acces --network ${STACK}_front -p 127.0.0.1:$RELAY_PORT:8080 \
     -v "$kit/deploy/swarm/relais-loopback.mjs:/relais.mjs:ro" "$GUILDOPS_IMAGE_A" node /relais.mjs >/dev/null || return 1
   sleep 1; D logs guildops-acces; echo "docker port guildops-acces : $(D port guildops-acces)"
-  local lo ext; lo=$(docker exec $DIND wget -qO- http://127.0.0.1:$RELAY_PORT/healthz 2>&1)
-  docker exec $DIND wget -T 3 -qO- http://$DIND_IP:$RELAY_PORT/healthz >/dev/null 2>&1 && ext=joignable || ext=refusé
+  qa_exec_proven docker exec $DIND
+  local lo ext o; lo=$(docker exec $DIND wget -qO- http://127.0.0.1:$RELAY_PORT/healthz 2>&1)
+  if o=$(docker exec $DIND wget -T 3 -qO- http://$DIND_IP:$RELAY_PORT/healthz 2>&1); then ext=joignable
+  elif grep -q 'Connection refused' <<<"$o"; then ext=refusé
+  else ext="indéterminé ($(head -c 120 <<<"$o"))"; fi
   echo "loopback du nœud : $lo ; IP du nœud : $ext"
   D rm -f guildops-acces >/dev/null
   [ "$lo" = '{"status":"ok"}' ] && [ "$ext" = refusé ]
@@ -351,8 +371,9 @@ simultane() {
   echo "tables : $tables"
   psql_ -c "ALTER SYSTEM RESET log_lock_waits" -c "ALTER SYSTEM RESET deadlock_timeout" -c "SELECT pg_reload_conf()" >/dev/null
   echo "configuration de test annulée : log_lock_waits=$(psql_ -c 'show log_lock_waits') deadlock_timeout=$(psql_ -c 'show deadlock_timeout')"
+  local applogs; applogs=$(D service logs ${STACK}_app 2>&1) || { echo "KO journaux app illisibles : aucun verdict"; return 1; }
   [ "$(D service ps -q ${STACK}_app | wc -l)" = 3 ] && [ "$(app_tasks | wc -l)" = 3 ] && [ "$tables" = interactions,inventory,players ] \
-    && ! D service logs ${STACK}_app 2>&1 | grep -qE 'Error|error|duplicate|Database pool'
+    && ! grep -qE 'Error|error|duplicate|Database pool' <<<"$applogs"
 }
 step demarrage-simultane-3-repliques CA-B2 simultane
 
@@ -513,13 +534,20 @@ step sonde-analyse CA-B3 sonde_stop
 grep_secrets() {
   D service logs --timestamps ${STACK}_app > "$out/journal-service-app.log" 2>&1
   D service logs --timestamps ${STACK}_db > "$out/journal-service-db.log" 2>&1
-  local fails=0 hits
-  hits=$(grep -rlF "$PW" "$out" 2>/dev/null); [ -z "$hits" ] && echo "OK mot de passe absent de tous les fichiers de preuve ($(find "$out" -type f | wc -l) fichiers)" || { echo "KO mot de passe trouvé : $hits"; fails=1; }
-  D service inspect ${STACK}_app ${STACK}_db | grep -qF "$PW" && { echo "KO spec"; fails=1; } || echo "OK mot de passe absent des spécifications de service"
-  for c in $(D ps -q); do D inspect "$c" | grep -qF "$PW" && { echo "KO inspect $c"; fails=1; }; done; echo "OK mot de passe absent de docker inspect des $(D ps -q | wc -l) conteneurs"
-  hits=$(grep -rlE 'SWMTKN-' "$out" 2>/dev/null); [ -z "$hits" ] && echo "OK aucun jeton de jonction Swarm" || { echo "KO jeton Swarm : $hits"; fails=1; }
-  hits=$(grep -rlE '"token" *:' "$out" 2>/dev/null); [ -z "$hits" ] && echo "OK aucun jeton de session de joueur (l'état du pilote reste dans le dossier de travail)" || { echo "KO jeton de session : $hits"; fails=1; }
-  hits=$(grep -rlE 'postgres://[^:]+:[^@$ ]+@' "$out" 2>/dev/null); [ -z "$hits" ] && echo "OK aucune URL PostgreSQL avec mot de passe" || { echo "KO URL : $hits"; fails=1; }
+  local fails=0 hits rc ids spec c
+  # nulle_part LIBELLÉ grep-options MOTIF : grep rc=1 (aucune occurrence) exigé ; rc>=2 = aucun verdict.
+  nulle_part() { rc=0; hits=$(grep -rl "$2" -- "$3" "$out") || rc=$?
+    case $rc in 1) echo "OK $1";; 0) echo "KO $1 : $hits"; fails=1;; *) echo "KO $1 : grep en erreur (rc=$rc), aucun verdict"; fails=1;; esac; }
+  nulle_part "mot de passe absent de tous les fichiers de preuve ($(find "$out" -type f | wc -l) fichiers)" -F "$PW"
+  if spec=$(D service inspect ${STACK}_app ${STACK}_db); then grep -qF -- "$PW" <<<"$spec" && { echo "KO spec"; fails=1; } || echo "OK mot de passe absent des spécifications de service"
+  else echo "KO spécifications illisibles"; fails=1; fi
+  if ids=$(D ps -q) && [ -n "$ids" ]; then
+    for c in $ids; do spec=$(D inspect "$c") || { echo "KO inspect $c illisible"; fails=1; continue; }; grep -qF -- "$PW" <<<"$spec" && { echo "KO inspect $c"; fails=1; }; done
+    echo "contrôlé : docker inspect des $(wc -w <<<"$ids") conteneurs"
+  else echo "KO liste des conteneurs illisible ou vide"; fails=1; fi
+  nulle_part "aucun jeton de jonction Swarm" -E 'SWMTKN-'
+  nulle_part "aucun jeton de session de joueur (l'état du pilote reste dans le dossier de travail)" -E '"token" *:'
+  nulle_part "aucune URL PostgreSQL avec mot de passe" -E 'postgres://[^:]+:[^@$ ]+@'
   return $fails
 }
 step grep-anti-secret CA-B1 grep_secrets
