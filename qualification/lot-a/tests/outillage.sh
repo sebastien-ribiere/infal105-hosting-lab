@@ -15,7 +15,7 @@ out=$(mkdir -p "${2:-$kit/qualification/lot-a/logs/outillage}" && cd "${2:-$kit/
 R=$(openssl rand -hex 3)
 tmp="$kit/qualification/lot-a/work/tout-$R"; mkdir -p "$tmp"; chmod 700 "$kit/qualification/lot-a/work" "$tmp"
 results="$out/results.tsv"; printf 'n\tcas\tattendu\tstatut\tjournal\n' > "$results"
-n=0 failed=0
+n=0 failed=0 SUITE_OK=0
 STACK=infal105-qa-tout-$R
 cleanup() {
   docker rm -f "intrus-$R" >/dev/null 2>&1
@@ -24,7 +24,9 @@ cleanup() {
   docker network rm "orphelin-t2$R" >/dev/null 2>&1
   rm -rf "$tmp"
   echo; column -t -s $'\t' "$results"
-  echo "RÉSULTAT OUTILLAGE : $([ $failed = 0 ] && echo "TOUS LES DÉFAUTS DÉTECTÉS ($n cas)" || echo "$failed CAS NON CONFORME(S) sur $n")"
+  # Verdict positif seulement si la suite est allée à son terme, sans écart (jamais « 0 cas = conforme »).
+  if [ "$SUITE_OK" = 1 ] && [ "$failed" = 0 ] && [ "$n" -gt 0 ]; then echo "RÉSULTAT OUTILLAGE : TOUS LES DÉFAUTS DÉTECTÉS ($n cas)"
+  else echo "RÉSULTAT OUTILLAGE : ÉCHEC ($failed cas non conforme(s) sur $n exécuté(s) ; suite $([ "$SUITE_OK" = 1 ] && echo complète || echo INCOMPLÈTE))"; exit 1; fi
 }
 trap cleanup EXIT
 
@@ -50,7 +52,7 @@ doit_reussir() { local l=$1 rc=0; shift; ( "$@" ) > "$tmp/pos.log" 2>&1 || rc=$?
 aucune_ressource() { local left; left=$(qa_resources "$1") || return 1; [ -z "$left" ] && echo "aucune ressource « $1 » créée" || { echo "ÉCART : ressources « $1 » : $left"; return 1; }; }
 
 # Préflight de la suite
-( set -e; qa_kit_clean "$kit" qualification oci guildops.lock.json ':(exclude)qualification/*/logs'; qa_engine_check ) > "$out/00-preflight.log" 2>&1 \
+( set -e; qa_kit_clean "$kit" qualification/lib 'qualification/lot-a/*.sh' qualification/lot-a/tests oci guildops.lock.json; qa_engine_check ) > "$out/00-preflight.log" 2>&1 \
   || { cat "$out/00-preflight.log"; echo "préflight de la suite en échec"; exit 1; }
 cat "$out/00-preflight.log"
 
@@ -199,4 +201,5 @@ t_nettoyage() {
 cas echec-nettoyage "FAIL, restes listés" t_nettoyage
 
 cas pile-de-test-absente "aucune ressource de la pile (contrôle positif)" doit_reussir "absence" qa_assert_absent "$STACK"
+SUITE_OK=1
 [ $failed = 0 ]
