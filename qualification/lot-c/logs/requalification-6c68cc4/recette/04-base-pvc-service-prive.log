@@ -1,0 +1,36 @@
+$ kubectl --context kind-infal105-lab -n infal105 apply -f <racine>/infal105-lot-c-kind/deploy/kind/manifests/20-db.yaml
+persistentvolumeclaim/guildops-db-data created
+service/guildops-db created
+statefulset.apps/guildops-db created
+$ kubectl --context kind-infal105-lab -n infal105 rollout status statefulset/guildops-db --timeout=240s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+$ kubectl --context kind-infal105-lab -n infal105 get pvc,pv,statefulset,pod,svc -l app.kubernetes.io/component=db -o wide
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/guildops-db-data   Bound    pvc-ac24850c-270b-479d-b5cd-d1d364e9ed38   1Gi        RWO            standard       29s   Filesystem
+
+NAME                           READY   AGE   CONTAINERS   IMAGES
+statefulset.apps/guildops-db   1/1     29s   postgres     postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+
+NAME                READY   STATUS    RESTARTS   AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+pod/guildops-db-0   1/1     Running   0          29s   10.244.0.6   infal105-lab-control-plane   <none>           <none>
+
+NAME                  TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/guildops-db   ClusterIP   10.96.17.182   <none>        5432/TCP   29s   app.kubernetes.io/component=db,app.kubernetes.io/name=guildops
+PVC uid=ac24850c-270b-479d-b5cd-d1d364e9ed38 volume=pvc-ac24850c-270b-479d-b5cd-d1d364e9ed38
+$ kubectl --context kind-infal105-lab -n infal105 get events --sort-by=.lastTimestamp
+LAST SEEN   TYPE     REASON                  OBJECT                                   MESSAGE
+29s         Normal   WaitForFirstConsumer    persistentvolumeclaim/guildops-db-data   waiting for first consumer to be created before binding
+29s         Normal   ExternalProvisioning    persistentvolumeclaim/guildops-db-data   waiting for a volume to be created, either by external provisioner "rancher.io/local-path" or manually created by system administrator
+29s         Normal   Provisioning            persistentvolumeclaim/guildops-db-data   External provisioner is provisioning volume for claim "infal105/guildops-db-data"
+29s         Normal   SuccessfulCreate        statefulset/guildops-db                  create Pod guildops-db-0 in StatefulSet guildops-db successful
+26s         Normal   ProvisioningSucceeded   persistentvolumeclaim/guildops-db-data   Successfully provisioned volume pvc-ac24850c-270b-479d-b5cd-d1d364e9ed38
+25s         Normal   Scheduled               pod/guildops-db-0                        Successfully assigned infal105/guildops-db-0 to infal105-lab-control-plane
+24s         Normal   Pulling                 pod/guildops-db-0                        Pulling image "postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7"
+2s          Normal   Pulled                  pod/guildops-db-0                        Successfully pulled image "postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7" in 22.610446575s (22.610453251s including waiting)
+2s          Normal   Created                 pod/guildops-db-0                        Created container postgres
+1s          Normal   Started                 pod/guildops-db-0                        Started container postgres
+OK  PVC Bound
+OK  Pod guildops-db-0 prêt
+OK  image postgres tirée par digest du verrou
+OK  Service DB privé (ClusterIP, sans nodePort ni externalIP)

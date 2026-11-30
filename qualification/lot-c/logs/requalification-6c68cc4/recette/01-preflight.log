@@ -1,0 +1,57 @@
+date_utc=2026-11-30T23:10:44Z
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker_server=29.9.3 linux/amd64
+kind v0.20.0 go1.20.4 linux/amd64
+Client Version: v1.36.0
+v22.22.1
+Google Chrome 157.0.8103.38 
+jq-1.7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=6c68cc49703e19bcf36c8970865535ee3e86f0f6
+OK scripts exécutés = HEAD du kit
+765a02d9f031ddf5e8db9547a9024d1a5dad3ef3bcfe4e3a7a4a0cedaf368b0b  deploy/kind/README.md
+24b93da0642f557c83ab2a6e09bb0bd819b40a38bfb007c435042661397983b6  deploy/kind/kind-config.yaml
+bb816c1e3a373ade0be9f709972124d215fe915303ba91f8a93ec689553e8870  deploy/kind/manifests/10-config.yaml
+f52cf797dab141d7f679a3f291c4c14637c2ae422efebb2b891fd8e08a405155  deploy/kind/manifests/20-db.yaml
+977814185a9a51f1382f2069a44345ba037e985623be7ba851664e05b53e7279  deploy/kind/manifests/30-app.yaml
+a32f0ab464423e52a85f7f8b2bd3980c5018c0062b9e315f38a9d693472563ab  deploy/kind/namespace.yaml
+92cd85d075d64e94c15df2219590cdc896f7ca42a3acc48fb2f2dc26ba98eab8  deploy/kind/outils/demo-recreate-vs-statefulset.yaml
+1f4a62f6ecd4cd863ffbe5268c711b75142b12d345b3d274d66ad14c0a97d72e  deploy/kind/outils/pod-outils.yaml
+4c4e446f3985804e76063eaf23c5279bd325b9937882460845b20ad302960aa7  deploy/kind/outils/synthese-sonde.mjs
+d4cb29e74446ee6bdabcea3db413fbd6ab9b0df31e61802f36ca39d5cdddf27c  deploy/kind/recette.sh
+5555b800265444ba42998c69d38d4692ae487402b517a7f0c75abf3c380745f2  deploy/kind/secret.exemple.yaml
+baccffb6af1321f1f9999ef00ec0fcc77201c98159ae2bf7b88f7f4e3edde89e  guildops.lock.json
+f019d8cf618e16c33701d9504f364c3f6fc318fb6a6b199daa9e9350debeae5f  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+be3b9e5fb32d9443ba7d2240cb7cf0429ccbe9a93c0f81970ddd53b66252736d  oci/lock.mjs
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+6b9466286eaa2d46084dfb3d9c7011f9fa903e136b91fc1ca63a74281b8cd4f3  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+OK  scripts exécutés = HEAD du kit
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04 (attendu 5366851565468f589b68f44b72eea4050ace2d04)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+GUILDOPS_IMAGE_REPO=127.0.0.1:5105/infal105/guildops-mmo
+GUILDOPS_IMAGE_SOURCE=lab
+GUILDOPS_IMAGE_A=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+GUILDOPS_IMAGE_B=127.0.0.1:5105/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+OK  nœud kind = verrou (kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72)
+OK  image app des manifestes = révision a du verrou
+OK  image postgres des manifestes = verrou
+OK  aucun tag flottant (toute image a un digest)
+OK  aucun cluster kind infal105-lab (kind interrogé avec succès)
+OK aucun conteneur, volume ni réseau « infal105-lab »
+OK  aucun conteneur, volume ni réseau infal105-lab*
+OK  ports 127.0.0.1:18120-18129 libres
+OK  registre de labo actif et révision a présente
+réseau docker kind préexistant : 0 (0 = sera créé par kind et supprimé au nettoyage s'il est vide)

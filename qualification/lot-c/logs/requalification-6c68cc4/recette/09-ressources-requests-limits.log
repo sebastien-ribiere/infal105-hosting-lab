@@ -1,0 +1,11 @@
+pod/guildops-app-7c4656489c-6pbbf : requests/limits={"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"96Mi"}} mémoire_actuelle=17973248 max=268435456 cpu.max=50000 100000 cpu_usage_usec=usage_usec 296501
+pod/guildops-app-7c4656489c-nj4ht : requests/limits={"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"96Mi"}} mémoire_actuelle=17960960 max=268435456 cpu.max=50000 100000 cpu_usage_usec=usage_usec 294655
+pod/guildops-db-0 : requests/limits={"limits":{"cpu":"1","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}} mémoire_actuelle=78065664 max=536870912 cpu.max=100000 100000 cpu_usage_usec=usage_usec 1471334
+$ kubectl --context kind-infal105-lab -n infal105 get pods -o custom-columns=POD:.metadata.name,QOS:.status.qosClass
+POD                             QOS
+guildops-app-7c4656489c-6pbbf   Burstable
+guildops-app-7c4656489c-nj4ht   Burstable
+guildops-db-0                   Burstable
+guildops-outils                 Burstable
+OK  limites mémoire appliquées (app 256 Mi, base 512 Mi)
+OK  consommation app < 50 % de la limite au repos

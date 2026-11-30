@@ -1,0 +1,445 @@
+{
+  "trace": "03-perte-pod-2-sonde-port-forward.csv",
+  "lignes": 474,
+  "debut": "2026-11-30T15:23:32.735Z",
+  "fin": "2026-11-30T15:24:12.627Z",
+  "sondes": {
+    "healthz": {
+      "total": 158,
+      "ok": 25,
+      "echecs": 133,
+      "premier_succes": "2026-11-30T15:23:32.735Z",
+      "latence_ok_ms": {
+        "p50": 5.513,
+        "p95": 7.7,
+        "max": 58.381
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-11-30T15:23:38.993Z",
+          "premier_succes_suivant": null,
+          "duree_ms": null,
+          "echecs": 133,
+          "codes": {
+            "UND_ERR_SOCKET": 1,
+            "ECONNREFUSED": 132
+          },
+          "note": "non résorbé à la fin de la trace"
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-11-30T15:23:38.993Z",
+          "status": 0,
+          "error": "UND_ERR_SOCKET",
+          "ms": 844.368
+        },
+        {
+          "ts": "2026-11-30T15:23:39.844Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.523
+        },
+        {
+          "ts": "2026-11-30T15:23:40.095Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.237
+        },
+        {
+          "ts": "2026-11-30T15:23:40.345Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.701
+        },
+        {
+          "ts": "2026-11-30T15:23:40.595Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.007
+        },
+        {
+          "ts": "2026-11-30T15:23:40.845Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.961
+        },
+        {
+          "ts": "2026-11-30T15:23:41.095Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.716
+        },
+        {
+          "ts": "2026-11-30T15:23:41.345Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.949
+        },
+        {
+          "ts": "2026-11-30T15:23:41.595Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.458
+        },
+        {
+          "ts": "2026-11-30T15:23:41.846Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.807
+        },
+        {
+          "ts": "2026-11-30T15:23:42.097Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.814
+        },
+        {
+          "ts": "2026-11-30T15:23:42.346Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.769
+        },
+        {
+          "ts": "2026-11-30T15:23:42.596Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.772
+        },
+        {
+          "ts": "2026-11-30T15:23:42.847Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.816
+        },
+        {
+          "ts": "2026-11-30T15:23:43.097Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.783
+        },
+        {
+          "ts": "2026-11-30T15:23:43.347Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.357
+        },
+        {
+          "ts": "2026-11-30T15:23:43.597Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.948
+        },
+        {
+          "ts": "2026-11-30T15:23:43.847Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.838
+        },
+        {
+          "ts": "2026-11-30T15:23:44.098Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 2.12
+        },
+        {
+          "ts": "2026-11-30T15:23:44.348Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.927
+        }
+      ]
+    },
+    "readyz": {
+      "total": 158,
+      "ok": 25,
+      "echecs": 133,
+      "premier_succes": "2026-11-30T15:23:32.793Z",
+      "latence_ok_ms": {
+        "p50": 5.796,
+        "p95": 21.201,
+        "max": 25.366
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-11-30T15:23:39.837Z",
+          "premier_succes_suivant": null,
+          "duree_ms": null,
+          "echecs": 133,
+          "codes": {
+            "UND_ERR_SOCKET": 1,
+            "ECONNREFUSED": 132
+          },
+          "note": "non résorbé à la fin de la trace"
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-11-30T15:23:39.837Z",
+          "status": 0,
+          "error": "UND_ERR_SOCKET",
+          "ms": 4.41
+        },
+        {
+          "ts": "2026-11-30T15:23:39.846Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.188
+        },
+        {
+          "ts": "2026-11-30T15:23:40.096Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.309
+        },
+        {
+          "ts": "2026-11-30T15:23:40.347Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.137
+        },
+        {
+          "ts": "2026-11-30T15:23:40.596Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.594
+        },
+        {
+          "ts": "2026-11-30T15:23:40.846Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.55
+        },
+        {
+          "ts": "2026-11-30T15:23:41.097Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.703
+        },
+        {
+          "ts": "2026-11-30T15:23:41.346Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.552
+        },
+        {
+          "ts": "2026-11-30T15:23:41.597Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.68
+        },
+        {
+          "ts": "2026-11-30T15:23:41.847Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.532
+        },
+        {
+          "ts": "2026-11-30T15:23:42.099Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.356
+        },
+        {
+          "ts": "2026-11-30T15:23:42.347Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.542
+        },
+        {
+          "ts": "2026-11-30T15:23:42.597Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.54
+        },
+        {
+          "ts": "2026-11-30T15:23:42.848Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.574
+        },
+        {
+          "ts": "2026-11-30T15:23:43.097Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.548
+        },
+        {
+          "ts": "2026-11-30T15:23:43.348Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.954
+        },
+        {
+          "ts": "2026-11-30T15:23:43.600Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.302
+        },
+        {
+          "ts": "2026-11-30T15:23:43.848Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.582
+        },
+        {
+          "ts": "2026-11-30T15:23:44.101Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.519
+        },
+        {
+          "ts": "2026-11-30T15:23:44.350Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.311
+        }
+      ]
+    },
+    "game": {
+      "total": 158,
+      "ok": 25,
+      "echecs": 133,
+      "premier_succes": "2026-11-30T15:23:32.833Z",
+      "latence_ok_ms": {
+        "p50": 7.42,
+        "p95": 11.496,
+        "max": 17.621
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-11-30T15:23:39.842Z",
+          "premier_succes_suivant": null,
+          "duree_ms": null,
+          "echecs": 133,
+          "codes": {
+            "ECONNREFUSED": 133
+          },
+          "note": "non résorbé à la fin de la trace"
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-11-30T15:23:39.842Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 2.239
+        },
+        {
+          "ts": "2026-11-30T15:23:39.847Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.289
+        },
+        {
+          "ts": "2026-11-30T15:23:40.098Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.877
+        },
+        {
+          "ts": "2026-11-30T15:23:40.348Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.6
+        },
+        {
+          "ts": "2026-11-30T15:23:40.597Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.665
+        },
+        {
+          "ts": "2026-11-30T15:23:40.847Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.496
+        },
+        {
+          "ts": "2026-11-30T15:23:41.097Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.645
+        },
+        {
+          "ts": "2026-11-30T15:23:41.347Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.516
+        },
+        {
+          "ts": "2026-11-30T15:23:41.598Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.573
+        },
+        {
+          "ts": "2026-11-30T15:23:41.848Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.468
+        },
+        {
+          "ts": "2026-11-30T15:23:42.100Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.841
+        },
+        {
+          "ts": "2026-11-30T15:23:42.348Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.461
+        },
+        {
+          "ts": "2026-11-30T15:23:42.598Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.487
+        },
+        {
+          "ts": "2026-11-30T15:23:42.848Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.482
+        },
+        {
+          "ts": "2026-11-30T15:23:43.098Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.111
+        },
+        {
+          "ts": "2026-11-30T15:23:43.349Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.869
+        },
+        {
+          "ts": "2026-11-30T15:23:43.601Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.596
+        },
+        {
+          "ts": "2026-11-30T15:23:43.849Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 0.493
+        },
+        {
+          "ts": "2026-11-30T15:23:44.102Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 1.301
+        },
+        {
+          "ts": "2026-11-30T15:23:44.351Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 3.252
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+23:16:47.643 n=1 demo-statefulset-0/8d46973b-7567-4a3f-b56a-db49f65542e3 phase=Running supprime= pret=True; 
+23:16:48.746 n=1 demo-statefulset-0/8d46973b-7567-4a3f-b56a-db49f65542e3 phase=Running supprime=2026-11-30T23:17:08Z pret=True; 
+23:17:09.196 n=1 demo-statefulset-0/8d46973b-7567-4a3f-b56a-db49f65542e3 phase=Failed supprime=2026-11-30T23:17:08Z pret=False; 
+23:17:09.951 n=1 demo-statefulset-0/c0d8c9bb-0360-41f0-9a00-843eacb965d6 phase=Pending supprime= pret=False; 
+23:17:11.887 n=1 demo-statefulset-0/c0d8c9bb-0360-41f0-9a00-843eacb965d6 phase=Running supprime= pret=True; 

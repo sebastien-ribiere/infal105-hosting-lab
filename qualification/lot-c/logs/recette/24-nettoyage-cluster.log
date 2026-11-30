@@ -1,0 +1,45 @@
+processus port-forward/sonde restants : 0
+$ kubectl --context kind-infal105-lab -n infal105 get all,pvc,configmap,secret
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/guildops-app-7c4656489c-b6mxb   1/1     Running   0          5m22s
+pod/guildops-app-7c4656489c-gv95d   1/1     Running   0          4m45s
+pod/guildops-db-0                   1/1     Running   0          2m30s
+pod/guildops-outils                 1/1     Running   0          6m39s
+
+NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/guildops-app   ClusterIP   10.96.213.115   <none>        8080/TCP   6m33s
+service/guildops-db    ClusterIP   10.96.90.162    <none>        5432/TCP   7m10s
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/guildops-app   2/2     2            2           6m33s
+
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/guildops-app-7c4656489c   2         2         2       6m33s
+
+NAME                           READY   AGE
+statefulset.apps/guildops-db   1/1     7m10s
+
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+persistentvolumeclaim/guildops-db-data   Bound    pvc-c2e6c2f3-16e4-4d68-98cb-b5b9f40e678e   1Gi        RWO            standard       7m10s
+
+NAME                         DATA   AGE
+configmap/guildops-config    4      7m11s
+configmap/guildops-outils    3      6m40s
+configmap/kube-root-ca.crt   1      7m11s
+
+NAME                 TYPE     DATA   AGE
+secret/guildops-db   Opaque   1      7m11s
+$ kind delete cluster --name infal105-lab --kubeconfig <racine>/infal105-lot-c-kind/qualification/lot-c/work/kubeconfig
+Deleting cluster "infal105-lab" ...
+Deleted nodes: ["infal105-lab-control-plane"]
+$ docker network disconnect kind infal105-registry
+$ docker network rm kind
+kind
+OK  aucun cluster infal105-lab
+OK  aucun conteneur du cluster
+OK  volume anonyme du nœud (00f628db8af58c567c23351c44dd003f1fac1693a1afe97eaff60a868307cc21) supprimé
+OK  registre détaché du réseau kind, toujours actif
+OK  réseau kind supprimé s il a été créé par la recette
+OK  ports 18120-18129 libérés
+OK  kubeconfig isolé supprimé
+Données du labo NON conservées (fictives). Pour les garder : pg_dump avant suppression (procédure TP08).

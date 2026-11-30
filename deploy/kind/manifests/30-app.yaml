@@ -1,0 +1,131 @@
+# Application Web/API du MMO (Node 22) : Deployment à DEUX répliques + Service ClusterIP.
+# Image : artefact qualifié du lot A, révision « a », par digest de manifeste linux/amd64
+# (guildops.lock.json, application.revisions.a). Le nœud kind la tire du registre de labo
+# via le miroir containerd (voir kind-config.yaml) : aucune image locale ni tag flottant.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guildops-app
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: app
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: guildops
+      app.kubernetes.io/component: app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: guildops
+        app.kubernetes.io/component: app
+        app.kubernetes.io/part-of: infal105-tp04
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000          # utilisateur « node » de l'image (USER node)
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      # Attente de la base AVANT de lancer le processus : sans elle, le serveur échoue à sa
+      # migration de démarrage et le Pod part en CrashLoopBackOff. Ce n'est qu'un prérequis de
+      # démarrage ; une fois lancée, l'application tolère une base momentanément absente.
+      initContainers:
+        - name: attendre-db
+          image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h \"$DB_HOST\" -p \"$DB_PORT\" -U \"$DB_USER\" -d \"$DB_NAME\" -t 2; do sleep 1; done"]
+          envFrom:
+            - configMapRef: { name: guildops-config }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            runAsUser: 999
+            runAsGroup: 999
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      containers:
+        - name: app
+          image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DB_HOST
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_HOST } }
+            - name: DB_PORT
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_PORT } }
+            - name: DB_NAME
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_NAME } }
+            - name: DB_USER
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_USER } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: guildops-db, key: POSTGRES_PASSWORD } }
+            # Construction auditable : le manifeste ne montre que le gabarit, jamais la valeur.
+            # Le mot de passe doit être compatible URL (hexadécimal en labo). Le processus reçoit
+            # néanmoins l'URL complète en clair dans son environnement.
+            - name: DATABASE_URL
+              value: postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)
+          # Trois sondes, trois rôles :
+          #  - startup   : le serveur n'écoute qu'après sa migration (verrou advisory) ; 60 s de marge ;
+          #  - readiness : /readyz interroge PostgreSQL ; 503 => le Pod sort du Service, SANS redémarrer ;
+          #  - liveness  : /healthz ne dépend PAS de la base ; ne redémarre qu'un processus bloqué.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+---
+# Service interne : sélectionne par labels les Pods app PRÊTS (readiness) ; aucune exposition
+# hors du cluster. Accès local : kubectl port-forward --address 127.0.0.1 svc/guildops-app 18120:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: guildops-app
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: app
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: app
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

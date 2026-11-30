@@ -1,0 +1,4 @@
+$ kubectl --context kind-infal105-lab -n infal105-jetable create namespace infal105-jetable
+namespace/infal105-jetable created
+$ kubectl --context kind-infal105-lab -n infal105-jetable label namespace infal105-jetable pod-security.kubernetes.io/enforce=restricted app.kubernetes.io/part-of=infal105-tp04-jetable
+namespace/infal105-jetable labeled

@@ -1,0 +1,26 @@
+n	controle	critere	statut	duree_s	journal
+1	preflight	CA-C1/C5	PASS	1	01-preflight.log
+2	cluster-creation	CA-C1	PASS	37	02-cluster-creation.log
+3	namespace-config-secret	CA-C1	PASS	0	03-namespace-config-secret.log
+4	base-pvc-service-prive	CA-C1	PASS	33	04-base-pvc-service-prive.log
+5	pod-client-outils	CA-C2	PASS	4	05-pod-client-outils.log
+6	outillage-sonde-lien-symbolique	outillage	PASS	3	06-outillage-sonde-lien-symbolique.log
+7	app-2-repliques-demarrage-simultane	CA-C1/C2	PASS	10	07-app-2-repliques-demarrage-simultane.log
+8	service-endpointslices	CA-C1	PASS	1	08-service-endpointslices.log
+9	ressources-requests-limits	CA-C1	PASS	5	09-ressources-requests-limits.log
+10	port-forward-navigateur-3d	CA-C1	PASS	6	10-port-forward-navigateur-3d.log
+11	navigateur-2d	CA-C1	PASS	2	11-navigateur-2d.log
+12	acces-direct-par-pod	CA-C2	PASS	4	12-acces-direct-par-pod.log
+13	invariant-inter-pods	CA-C2	PASS	7	13-invariant-inter-pods.log
+14	connexions-db	CA-C2	PASS	1	14-connexions-db.log
+15	perte-pod-1-cible-port-forward	CA-C3	PASS	37	15-perte-pod-1-cible-port-forward.log
+16	perte-pod-2-autre-pod	CA-C3	PASS	37	16-perte-pod-2-autre-pod.log
+17	perte-pod-3-cible-port-forward	CA-C3	PASS	38	17-perte-pod-3-cible-port-forward.log
+18	panne-db-suppression-pod	CA-C4	PASS	48	18-panne-db-suppression-pod.log
+19	panne-db-arret-prolonge	CA-C4	PASS	93	19-panne-db-arret-prolonge.log
+20	namespace-jetable	CA-C4	PASS	0	20-namespace-jetable.log
+21	demo-recreate-vs-statefulset	CA-C4 (motivation)	FAIL(rc=1)	56	21-demo-recreate-vs-statefulset.log
+22	perte-volume-namespace-jetable	CA-C4	PASS	53	22-perte-volume-namespace-jetable.log
+23	perte-noeud-documentee	CA-C4	SKIP(non injecté, documenté)	0	23-perte-noeud-documentee.log
+24	nettoyage-cluster	CA-C5	PASS	3	24-nettoyage-cluster.log
+25	controle-anti-secret	CA-C5	PASS	0	25-controle-anti-secret.log

@@ -1,0 +1,14 @@
+# Configuration NON sensible, partagée par la base et l'application.
+# Le mot de passe n'est pas ici : il vient du Secret guildops-db (créé par commande).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: guildops-config
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/part-of: infal105-tp04
+data:
+  DB_HOST: guildops-db      # nom du Service privé de la base (DNS interne du namespace)
+  DB_PORT: "5432"
+  DB_NAME: guildops
+  DB_USER: guildops
