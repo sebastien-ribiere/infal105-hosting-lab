@@ -1,0 +1,120 @@
+# TP03 — Docker Swarm : le véritable MMO GuildOps (Node 22 + PostgreSQL 17)
+# sur un manager Swarm mono-nœud DÉDIÉ. Ce n'est PAS de la haute disponibilité :
+# un seul nœud, une seule base, un seul volume (README § 9, SPOF).
+#
+# Référence : jeu au SHA 5366851565468f589b68f44b72eea4050ace2d04, artefacts du verrou
+# guildops.lock.json (lot A). Variables lues dans l'environnement du client docker :
+#   POSTGRES_IMAGE  postgres:17-bookworm@sha256:…       (node oci/lock.mjs env)
+#   GUILDOPS_IMAGE  dépôt/guildops-mmo@sha256:…         révision a (nominale) ou b (cible d'update)
+#   APP_REPLICAS    nombre de répliques de l'application (défaut 1)
+#
+# Déploiement : docker stack deploy --detach=false -c deploy/swarm/stack.yaml guildops
+#
+# Secrets : le mot de passe n'apparaît ni dans ce fichier ni sur une ligne de commande.
+# Le secret Docker EXTERNE « guildops_db_password » est créé avant le déploiement depuis
+# stdin (README § 3). PostgreSQL le lit via POSTGRES_PASSWORD_FILE ; l'application ne lit
+# que DATABASE_URL : un adaptateur de lancement (entrypoint ci-dessous, 5 lignes de sh)
+# construit cette URL au démarrage depuis /run/secrets/db_password.
+#
+# Exposition : AUCUN port publié. L'ingress Swarm (« routing mesh ») publierait le port
+# sur TOUTES les interfaces du nœud, sans équivalent du binding 127.0.0.1 de Compose.
+# Accès : clients dans le réseau overlay « front » (sonde, charge, pilote d'invariant)
+# ou relais lié au loopback de l'hôte (README § 5, relais-loopback.mjs).
+services:
+  db:
+    image: "${POSTGRES_IMAGE:?générer les variables avec node oci/lock.mjs env}"
+    environment:
+      POSTGRES_DB: guildops
+      POSTGRES_USER: guildops
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+        uid: "999"        # utilisateur postgres de l'image Debian
+        gid: "999"
+        mode: 0400
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [back]     # réseau interne : jamais publié, jamais joint par les clients de test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guildops -d guildops"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      replicas: 1        # base UNIQUE : ne jamais augmenter (un seul volume local)
+      placement:
+        constraints: [node.role == manager]   # placement explicite sur le manager dédié
+      update_config:
+        order: stop-first                     # jamais deux postgres sur le même volume
+      restart_policy:
+        condition: any
+        delay: 2s
+
+  app:
+    image: "${GUILDOPS_IMAGE:?choisir la révision a ou b du verrou}"
+    # Adaptateur de lancement minimal et auditable : l'application exige DATABASE_URL et ne
+    # lit pas de fichier *_FILE. Mot de passe de labo hexadécimal (compatible URL) exigé ;
+    # « $$ » échappe l'interpolation de docker stack deploy. Le processus node reçoit la
+    # variable dans son environnement (visible par docker exec, donc par le propriétaire du
+    # moteur) ; elle n'apparaît pas dans la spécification du service (docker service inspect).
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        pw=$$(cat /run/secrets/db_password)
+        case "$$pw" in ''|*[!0-9a-f]*) echo "secret db_password : valeur hexadécimale attendue" >&2; exit 64;; esac
+        export DATABASE_URL="postgres://guildops:$$pw@db:5432/guildops"
+        unset pw
+        exec node src/server.mjs
+    secrets:
+      - source: db_password
+        target: db_password
+        uid: "1000"       # utilisateur node de l'image
+        gid: "1000"
+        mode: 0400
+    networks: [front, back]
+    # Même sonde que compose.yaml du jeu (readiness = base joignable). Swarm ne route vers une
+    # tâche qu'une fois « healthy » et remplace une tâche durablement « unhealthy ».
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/readyz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+    stop_grace_period: 15s   # SIGTERM : le jeu ferme le serveur HTTP puis le pool PostgreSQL
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
+      update_config:
+        parallelism: 1
+        delay: 5s
+        order: start-first       # la nouvelle tâche doit être saine avant l'arrêt de l'ancienne
+        failure_action: rollback # échec pendant la surveillance -> retour automatique à la spec précédente
+        monitor: 20s
+        max_failure_ratio: 0
+      rollback_config:
+        parallelism: 1
+        delay: 0s
+        order: start-first
+        failure_action: pause    # un rollback qui échoue s'arrête : diagnostiquer, ne pas relancer à l'aveugle
+        monitor: 20s
+      restart_policy:
+        condition: any
+        delay: 2s
+
+networks:
+  front:
+    driver: overlay
+    attachable: true   # permet aux conteneurs de test et au relais loopback de joindre « app »
+  back:
+    driver: overlay
+    internal: true     # app <-> db uniquement, aucune sortie
+
+volumes:
+  db-data:             # volume local du manager : perdu avec le nœud (pas de réplication)
+
+secrets:
+  db_password:
+    external: true
+    name: guildops_db_password
