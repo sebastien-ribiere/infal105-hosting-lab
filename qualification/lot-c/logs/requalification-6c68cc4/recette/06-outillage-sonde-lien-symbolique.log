@@ -1,0 +1,9 @@
+## [négatif attendu] probe.mjs lancé SANS --preserve-symlinks-main depuis la ConfigMap (liens symboliques)
+code de sortie : 0
+command terminated with exit code 1
+OK  échec silencieux reproduit : aucun CSV produit (exec prouvé, test -e rc=1)
+## avec --preserve-symlinks-main (contournement retenu)
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- head -2 /work/pos.csv
+ts,probe,status,ok,latency_ms,error
+2026-11-30T23:11:48.796Z,healthz,0,false,96.349,UND_ERR_SOCKET
+OK  CSV produit avec le contournement

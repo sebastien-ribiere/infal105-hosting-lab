@@ -108,6 +108,23 @@ Les mesures de l'essai 1 concordent avec la recette finale : 0 échec Service su
 
 `kind delete cluster --name infal105-lab` a été lancé avec le kubeconfig isolé, puis supprimé. Le volume anonyme du nœud est supprimé. `infal105-registry` est détaché du réseau `kind`, et ce réseau, créé par la recette et vide, a été supprimé. Les ports 18120 à 18129 sont libres, et il ne reste aucun port-forward ni aucune sonde. `infal105-registry` et `infal105-builder` sont restés actifs ; aucune ressource d'un autre lot n'a été touchée. Le `~/.kube/config` de l'utilisateur n'a jamais été modifié par la recette.
 
+## Rebasage sur la convergence et requalification (`6c68cc4`)
+
+Rebasé sur `feat/convergence-mmo-guildops` (`6e579f3`, fusion du lot A). Le seul conflit portait sur `oci/lock.mjs` : `KIND_NODE_IMAGE` y est réintroduit dans la nouvelle structure (`pinned(lock.build_tooling?.kind_node, …)`, validée par le verrou).
+
+Le lot A a identifié des défauts de fiabilité. Voici leur report via `qualification/lib/qa-lib.sh` :
+
+| Défaut | Correction |
+| --- | --- |
+| Négatif « perte du volume » : `if inv verify …; then KO else OK`, donc **tout** échec passait, y compris une erreur d'outillage (signalé par la revue du lot A) | Contrôle positif préalable (`readyz` 200 du namespace jetable). Ensuite, `rc=1` **et** 401 sur `lecture-profil` et `lecture-inventaire`, et aucune requête sans réponse (`status:0`). |
+| Négatif lien symbolique : `! k exec … test -e`, donc un `kubectl exec` en échec passait | `qa_exec_proven`, puis `test -e` avec `rc=1` exigé |
+| Absences Kubernetes (`! kubectl get pv/namespace`) : toute erreur valait absence | `absent_k8s` : `NotFound` exigé ; toute autre erreur = aucun verdict |
+| `! kind get clusters \| grep`, `! … events \| grep`, `! … uids \| grep` : une commande en échec valait absence | La commande doit réussir avant le `grep` (`kind_has_cluster`, `out_ok`) |
+| Préflight et nettoyage par filtres docker | `qa_kit_clean`, `qa_assert_absent infal105-lab` ; volume du nœud : « no such volume » exigé |
+| Anti-secret : `grep \| wc -l`, donc `grep` rc=2 valait 0 | `grep` rc≥2 = échec |
+
+Recette rejouée au SHA `6c68cc4` (journaux `logs/requalification-6c68cc4/`) : **24 PASS + 1 SKIP** (perte de nœud, documentée et non injectée). Le préflight a prouvé l'absence initiale et le nettoyage a vérifié qu'il ne restait rien. Pas de dérogation moteur : le cluster kind jetable sert lui-même de moteur isolé.
+
 ## Limites
 
 - **Décalage de version de kubectl** : client 1.36 contre serveur 1.27, hors politique ±1. Toutes les opérations ont fonctionné, avec repli de WebSocket vers SPDY visible dans les journaux de port-forward. Non représentatif d'un poste étudiant équipé d'un kubectl conforme.

@@ -1,0 +1,44 @@
+$ kubectl --context kind-infal105-lab -n infal105 apply -f <racine>/infal105-lot-c-kind/deploy/kind/manifests/30-app.yaml
+deployment.apps/guildops-app created
+service/guildops-app created
+$ kubectl --context kind-infal105-lab -n infal105 rollout status deployment/guildops-app --timeout=240s
+Waiting for deployment "guildops-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "guildops-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "guildops-app" successfully rolled out
+$ kubectl --context kind-infal105-lab -n infal105 get deployment,replicaset,pods -l app.kubernetes.io/component=app -o wide
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                                                         SELECTOR
+deployment.apps/guildops-app   2/2     2            2           5s    app          127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978   app.kubernetes.io/component=app,app.kubernetes.io/name=guildops
+
+NAME                                      DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                                                                                         SELECTOR
+replicaset.apps/guildops-app-7c4656489c   2         2         2       5s    app          127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978   app.kubernetes.io/component=app,app.kubernetes.io/name=guildops,pod-template-hash=7c4656489c
+
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+pod/guildops-app-7c4656489c-6pbbf   1/1     Running   0          5s    10.244.0.8   infal105-lab-control-plane   <none>           <none>
+pod/guildops-app-7c4656489c-nj4ht   1/1     Running   0          5s    10.244.0.9   infal105-lab-control-plane   <none>           <none>
+$ kubectl --context kind-infal105-lab -n infal105 get pods -l app.kubernetes.io/component=app -o jsonpath={range .items[*]}{.metadata.name} init_fin={.status.initContainerStatuses[0].state.terminated.finishedAt} demarrage={.status.containerStatuses[0].state.running.startedAt} redemarrages={.status.containerStatuses[0].restartCount} imageID={.status.containerStatuses[0].imageID}{"\n"}{end}
+guildops-app-7c4656489c-6pbbf init_fin=2026-11-30T23:11:52Z demarrage=2026-11-30T23:11:53Z redemarrages=0 imageID=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+guildops-app-7c4656489c-nj4ht init_fin=2026-11-30T23:11:52Z demarrage=2026-11-30T23:11:53Z redemarrages=0 imageID=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+--- journal pod/guildops-app-7c4656489c-6pbbf
+GuildOps Web prêt — postgresql
+--- journal pod/guildops-app-7c4656489c-nj4ht
+GuildOps Web prêt — postgresql
+processus 10.244.0.8 : démarré à 1796080314.093 (epoch, /metrics)
+processus 10.244.0.9 : démarré à 1796080314.102 (epoch, /metrics)
+écart de démarrage des deux processus : 0.009 s
+--- base : tables, erreurs, tirage par le miroir
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-db-0 -- psql -U guildops -d guildops -Atc select tablename from pg_tables where schemaname='public' order by 1
+interactions
+inventory
+players
+lignes ERROR/FATAL du journal postgres : 0
+requêtes du nœud (172.24.0.2) au registre pour la révision a :
+      1 "GET /v2/infal105/guildops-mmo/manifests/sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978?ns=127.0.0.1%3A5105 HTTP/1.1"
+      1 "HEAD /v2/infal105/guildops-mmo/manifests/sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978?ns=127.0.0.1%3A5105 HTTP/1.1"
+OK  2 répliques disponibles
+OK  0 redémarrage
+OK  image app = révision a par digest
+OK  les deux processus prêts sur PostgreSQL
+OK  démarrages simultanés (écart < 2 s)
+OK  schéma créé une fois : 3 tables
+OK  aucune erreur postgres pendant les migrations concurrentes
+OK  image tirée du registre de labo via le miroir (?ns=127.0.0.1:5105)
