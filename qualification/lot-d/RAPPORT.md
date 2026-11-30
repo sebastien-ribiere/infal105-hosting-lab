@@ -85,6 +85,28 @@ Bilan : **12/12 PASS**.
 
 **Ce que le repli ne prouve pas** : IAM fournisseur, zones et redondance, facturation, confiance publique du certificat. Il ne prouve pas non plus le TLS entre l'app et la base, que le compose du jeu fait en clair sur le réseau interne ; ce point est qualifié séparément en A. Le conteneur `db` reste inscriptible avec les capacités par défaut, et l'app a une sortie Internet par `front`. Docker Desktop, Windows et le poste CESI ne sont pas testés.
 
+## Rebasage sur la convergence et requalification (`9df5b7e`)
+
+Rebasé sur `feat/convergence-mmo-guildops` (`6e579f3`, fusion du lot A) sans conflit. Le commit `c12a5c6` (alignement de `VALIDATION_ET_LIMITES.md`) est retiré : son contenu est déjà dans la base.
+
+Le lot A a identifié des défauts de fiabilité. Voici leur report via `qualification/lib/qa-lib.sh` :
+
+| Défaut (critères du lot A) | Correction dans le lot D |
+| --- | --- |
+| `! hb exec -T db bash -c "</dev/tcp/1.1.1.1/443"` acceptait toute erreur de `docker exec` | `qa_no_egress hb exec -T db` : exécution prouvée, puis `rc=1/124` rapporté par le conteneur |
+| `! hb exec -T app sh -c "touch /app/x"` : idem | `qa_readonly_fs /app hb exec -T app` : « Read-only file system » exigé |
+| « base injoignable depuis front » : `! front node …`, donc un `docker run` en échec passait | verdict rendu par node : `rc=10` (erreur réseau) ou `11` (délai) exigé |
+| Absences de secret : `! grep -qF`, donc un fichier absent (rc=2) valait absence | `absent_f` : `rc=1` exigé ; jeton illisible = échec |
+| Préflight et destruction par filtres docker, docker en échec = « rien » | `qa_kit_clean`, `qa_engine_check`, `check-ref`, `qa_assert_absent`, `qa_destroy` |
+| TLS pg : un `docker run` en échec donnait `refuse`, donc PASS sur les cas négatifs | `refuse` exige un démarrage réel suivi d'un arrêt en erreur (code ≠ 0). Sinon : `erreur-outillage` ou `arret-inattendu`. L'infrastructure (réseau, volume, PostgreSQL sain) est vérifiée avant tout cas. |
+
+Contrôles rejoués au SHA `9df5b7e` (journaux `logs/requalification-9df5b7e/`) :
+
+- TLS pg : **20 cas conformes + 1 observé** (rôle DML seul : refus `42501`, inchangé), nettoyage `qa_destroy` vérifié.
+- Repli Caddy : **12/12 PASS** (sonde de sortie `rc=1`, `/app` en lecture seule, nettoyage vérifié).
+
+Moteur : moteur Docker partagé de la machine, par **dérogation explicite** `INFAL105_MOTEUR_PARTAGE=accepte`, consignée dans chaque journal. Les ressources sont préfixées (`infal105-d-*`) et leur absence est prouvée avant et après chaque run. Le moteur isolé du lot A ne publie pas le port 18130 du repli.
+
 ## Documenté, non exécuté
 
 | Contrôle | Document | Statut |

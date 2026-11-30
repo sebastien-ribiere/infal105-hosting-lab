@@ -1,0 +1,16 @@
+app conteneur=faad799d6be63eea6360418715b876a3eb4abee738b4a29aca43b738b80aed38 ip_front=172.25.0.2 demarre=2026-11-30T23:10:09.731763029Z image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+{"ts":"2026-11-30T23:10:23.009Z","cmd":"setup","check":"creation-personnage","target":"frontal","address":"127.0.0.1","ok":true,"status":201,"player_id":"aefca872-4ccf-48ce-b775-8875b3405c4d"}
+{"ts":"2026-11-30T23:10:23.018Z","cmd":"setup","check":"accepter-welcome","target":"frontal","address":"127.0.0.1","ok":true,"status":200}
+{"ts":"2026-11-30T23:10:23.024Z","cmd":"setup","check":"parler-guildmaster","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T23:10:23.027Z","cmd":"setup","check":"etat-enregistre","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"aefca872-4ccf-48ce-b775-8875b3405c4d"}
+{"summary":{"cmd":"setup","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-11-30T23:10:23.114Z","cmd":"verify","check":"lecture-profil","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"aefca872-4ccf-48ce-b775-8875b3405c4d","quest":"complete"}
+{"ts":"2026-11-30T23:10:23.119Z","cmd":"verify","check":"lecture-inventaire","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T23:10:23.124Z","cmd":"verify","check":"rejeu-meme-cle","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T23:10:23.126Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-11-30T23:10:23.378Z","cmd":"verify","check":"lecture-profil","target":"app-interne","address":"172.25.0.2","ok":true,"status":200,"player_id":"aefca872-4ccf-48ce-b775-8875b3405c4d","quest":"complete"}
+{"ts":"2026-11-30T23:10:23.382Z","cmd":"verify","check":"lecture-inventaire","target":"app-interne","address":"172.25.0.2","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T23:10:23.388Z","cmd":"verify","check":"rejeu-meme-cle","target":"app-interne","address":"172.25.0.2","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T23:10:23.390Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app-interne","address":"172.25.0.2","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app-interne","address":"172.25.0.2"}],"checks":4,"failures":0,"status":"PASS"}}

@@ -1,0 +1,3 @@
+ssl=on min=TLSv1.2 PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+local all all trust
+hostssl all all all scram-sha-256
