@@ -56,28 +56,35 @@ Nettoyage courant : `docker compose down`. Nettoyage intégral volontaire d'un l
 Cette démonstration fonctionne sur un seul nœud mais ne fournit pas de haute disponibilité. Elle conserve **une seule base PostgreSQL**, pour pouvoir analyser les points uniques de panne.
 
 ```bash
-# Sur un poste dédié : conserver l'image locale, arrêter Compose et libérer :8080.
+# Après vérification du moteur dédié avec docker context show :
+# conserver l'image locale, arrêter Compose et libérer :8080.
 docker compose down
 # L'image locale doit exister sur le nœud manager avant de déployer.
 docker image inspect guildops-hosting-lab:local
 mkdir -p .local
 printf 'lab-only-change-me' > .local/db_password
 docker info --format '{{.Swarm.LocalNodeState}}'
-docker swarm init                  # uniquement si inactive, sur le moteur de laboratoire
-docker node ls                     # vérifier manager mono-nœud dédié
-docker stack ls                    # vérifier que guildops n'existe pas
+# Si inactive et moteur dédié : lancer docker swarm init séparément.
+```
+
+Vérifier ensuite le manager et l'absence de stack guildops avant de continuer :
+
+```bash
+docker node ls
+docker stack ls
+```
+
+Uniquement sur un manager mono-nœud dédié et sans stack guildops existant :
+
+```bash
 docker stack config -c swarm/stack.yaml  # valide le stack et le chemin du secret
 docker stack deploy --resolve-image never -c swarm/stack.yaml guildops
 docker stack services guildops
 docker service ps guildops_api
 docker service scale guildops_api=1
-# Attendre la convergence, puis observer et tester avant de passer à 3.
-docker service scale guildops_api=3
-docker service update --env-add LAB_RELEASE=v2 guildops_api
-docker service rollback guildops_api
 ```
 
-Suivre le protocole de mesure HTTP du [TP03](TP_ETUDIANTS.md#j1--tp03--swarm-mise-à-jour-et-rollback-90--45-min), en attendant la convergence entre les opérations. Les requêtes d'observation ne constituent pas un test de charge ou une preuve de HA.
+Pour la montée à trois répliques, la mise à jour et le rollback, suivre le protocole de mesure HTTP du [TP03](TP_ETUDIANTS.md#j1--tp03--swarm-mise-à-jour-et-rollback-90--45-min), en attendant la convergence entre les opérations. Les requêtes d'observation ne constituent pas un test de charge ou une preuve de HA.
 
 Sur plusieurs nœuds, **ne pas utiliser** `--resolve-image never` avec une image locale : il faut pousser l'image dans un **registre accessible à tous**, puis remplacer `image: guildops-hosting-lab:local` par sa référence publiée. `docker stack deploy` **ne construit pas** l'image. Si le service ne démarre pas sur un autre nœud, inspecter sa capacité à résoudre/puller l'image. La base est volontairement mono-instance.
 
@@ -86,6 +93,12 @@ Nettoyage **avant kind ou retour à Compose** : `docker stack rm guildops` ; att
 ## 3. Kubernetes / kind
 
 Depuis la racine, sur un cluster local jetable, après arrêt du stack Swarm et libération du port local 8080 :
+
+```bash
+kind get clusters
+```
+
+Si le cluster guildops-lab existe déjà, arrêter et demander au formateur. Sinon, créer le cluster et poursuivre uniquement si la création réussit :
 
 ```bash
 kind create cluster --name guildops-lab
