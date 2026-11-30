@@ -8,6 +8,55 @@ Ce laboratoire utilise une **API Web de test indépendante** du jeu Godot/C# hor
 
 **Sécurité des séances :** aucun compte bancaire personnel, aucune donnée réelle, aucun secret dans un dépôt ou une capture. Ne déployer dans le cloud qu'après validation des droits, de la région et du coût par le formateur. Les images, clusters et bases de données de ce kit sont **jetables**. Tous les tests destructifs se font exclusivement sur ce laboratoire.
 
+## Votre mission : héberger le Grand Tournoi GuildOps
+
+Castor & Chimères prépare le Grand Tournoi. Le studio vous demande de recommander une stratégie d'hébergement pour le service d'inscription et de suivi des scores, sur un horizon de **36 mois**. Vous jouez le rôle de l'équipe chargée de conseiller le studio. L'API du laboratoire permet d'expérimenter certains choix techniques ; elle ne représente ni le jeu réel ni un service prêt pour la production.
+
+### Ce que le studio annonce
+
+| Donnée | Hypothèse du scénario |
+| --- | --- |
+| Joueurs inscrits | 2 000 |
+| Trafic habituel | 20 requêtes/s |
+| Pic de trafic | 200 requêtes/s |
+| Disponibilité cible | 99,9 % par mois |
+| RPO (perte de données maximale acceptable) | 15 min |
+| RTO (durée cible de reprise) | 2 h |
+| Plafond de coût | TCO sur 36 mois divisé par 36 : 1 500 € HT/mois maximum |
+
+Ces valeurs sont des hypothèses pédagogiques, pas des mesures du laboratoire. Le studio n'a pas encore précisé toutes ses exigences. Il vous appartient de repérer les informations manquantes, de proposer des critères vérifiables et de signaler ce qui ne peut pas être démontré dans le laboratoire.
+
+### Atelier — Le client impossible (J1, avant TP01)
+
+À réaliser en binôme ou en équipe, pendant l'apport guidé « qualifier le besoin avant de choisir ». Ne choisissez pas encore de fournisseur ni de technologie.
+
+1. Reformulez le besoin du studio : quels usages et quelles données faut-il protéger ?
+2. Distinguez les contraintes impératives, les préférences et les hypothèses à valider. Quelles informations manquent pour interpréter les objectifs de trafic, de disponibilité, de RPO, de RTO et de coût ?
+3. Proposez des critères éliminatoires et, pour chaque critère retenu, une méthode de vérification. Repérez les éventuelles tensions entre les objectifs sans supposer qu'elles sont déjà résolues.
+4. Préparez trois questions prioritaires à poser au studio (joué par le formateur). Consignez ses réponses et les inconnues qui subsistent.
+
+**Livrable :** une fiche de besoins vérifiables, les hypothèses à mesurer, les critères éliminatoires proposés et les trois questions. Utilisez cette fiche comme point de départ du dossier final.
+
+| Exigence / besoin | Impératif, préférence ou hypothèse | Critère de réussite | Vérification prévue | Inconnue / question au studio |
+| --- | --- | --- | --- | --- |
+| À compléter | | | | |
+
+**Critère de réussite :** les exigences sont explicites, reliées à des preuves possibles et distinguées des hypothèses ; aucun fournisseur n'est retenu à ce stade. Une exigence non vérifiable doit rester signalée comme telle.
+
+### Comment les TP alimentent votre recommandation
+
+Conservez la même fiche de besoins pendant les trois jours. À chaque exercice, notez ce que vos observations changent dans votre compréhension des exigences du studio.
+
+| Travaux | Question de stratégie à éclairer |
+| --- | --- |
+| TP00 à TP02 | Savons-nous exécuter le service, conserver ses données et identifier ses protections et limites ? |
+| TP03 et TP04 | Quels incidents l'orchestration peut-elle absorber ? Quels points uniques de panne subsistent ? |
+| TP05 et TP06 (optionnel) | Quelles offres et quelles ressources sont réellement accessibles, à quel coût et sous quelles contraintes ? |
+| TP07 | Qui exploite le service et comment le reconstruire, le surveiller et le supprimer ? |
+| TP08 | Que pouvons-nous restaurer et quelles preuves manquent pour apprécier les objectifs RPO/RTO ? |
+
+Pour chaque observation utile, notez : **exigence concernée / hypothèse / manipulation ou source / résultat / limite / conséquence sur la décision**. Marquez explicitement les tests non réalisés. La recommandation finale s'appuiera sur ce dossier cumulatif ; une preuve locale ne garantit pas la tenue des objectifs en production.
+
 ## Comment utiliser ce cahier
 
 Pour chaque TP, le parcours est le même : **repérer les fichiers → lire la notion utile → prédire le résultat → exécuter → conserver une preuve**. Les commandes servent à vérifier une hypothèse. Une sortie de terminal, sans explication de ce qu'elle prouve, n'est pas un livrable suffisant.
