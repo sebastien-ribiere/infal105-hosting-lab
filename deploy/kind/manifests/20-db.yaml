@@ -1,0 +1,124 @@
+# Base PostgreSQL 17 UNIQUE : volume persistant (PVC), Service privé, StatefulSet à une réplique.
+#
+# Pourquoi un StatefulSet plutôt qu'un Deployment « strategy: Recreate » ?
+#   Recreate ne joue que lors d'un rollout. Si le Pod de base est supprimé (kubectl delete pod,
+#   éviction), le ReplicaSet d'un Deployment crée le remplaçant SANS attendre la fin de l'ancien :
+#   deux postgres peuvent alors ouvrir le même répertoire de données (volume RWO, même nœud).
+#   Le StatefulSet garantit au plus un Pod « guildops-db-0 » : le remplaçant n'est créé qu'après
+#   la disparition complète de l'ancien. On garde un PVC autonome (pas de volumeClaimTemplates)
+#   pour que le volume soit un objet visible, indépendant du StatefulSet.
+# Ce n'est PAS de la haute disponibilité : une seule instance, un seul volume, un seul nœud.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: guildops-db-data
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: db
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  accessModes: [ReadWriteOnce]
+  # StorageClass par défaut de kind (« standard », local-path) : répertoire sur le nœud.
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Service privé (ClusterIP) : la base n'est joignable que depuis le cluster, jamais publiée.
+apiVersion: v1
+kind: Service
+metadata:
+  name: guildops-db
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: db
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: guildops-db
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: db
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  serviceName: guildops-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: guildops
+      app.kubernetes.io/component: db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: guildops
+        app.kubernetes.io/component: db
+        app.kubernetes.io/part-of: infal105-tp04
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        # Utilisateur « postgres » de l'image (uid/gid 999) : pas de root, compatible « restricted ».
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          # postgres:17-bookworm figé par digest d'index (guildops.lock.json, base_images.postgres).
+          image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_NAME } }
+            - name: POSTGRES_USER
+              valueFrom: { configMapKeyRef: { name: guildops-config, key: DB_USER } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: guildops-db, key: POSTGRES_PASSWORD } }
+            # Sous-répertoire du volume : initdb exige un répertoire vide qui lui appartient.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          # Démarrage : marge pour initdb au premier lancement (jusqu'à 120 s).
+          startupProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""] }
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""] }
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 2
+          # Vivacité prudente (60 s de non-réponse) : un redémarrage de la base coupe tout le jeu.
+          livenessProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""] }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: guildops-db-data

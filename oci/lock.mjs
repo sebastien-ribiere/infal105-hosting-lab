@@ -99,6 +99,7 @@ if (cmd === 'env') {
     CADDY_IMAGE: pinned(lock.base_images?.caddy, 'base_images.caddy'),
     BUILDKIT_IMAGE: pinned(lock.build_tooling?.buildkit, 'build_tooling.buildkit'),
     REGISTRY_IMAGE: pinned(lock.build_tooling?.registry, 'build_tooling.registry'),
+    KIND_NODE_IMAGE: pinned(lock.build_tooling?.kind_node, 'build_tooling.kind_node'),
     GUILDOPS_IMAGE_REPO: repo,
     GUILDOPS_IMAGE_SOURCE: source,
     ...appRefs(repo),

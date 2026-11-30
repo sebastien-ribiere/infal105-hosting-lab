@@ -42,6 +42,14 @@
       "tag": "docker:29-dind",
       "index_digest": "sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679",
       "usage": "moteur Docker isolé : téléchargement à froid (lot A), manager Swarm dédié (lot B)"
+    },
+    "kind_node": {
+      "tag": "kindest/node:v1.27.3",
+      "index_digest": "sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72",
+      "linux/amd64": "sha256:9dd3392d79af1b084671b05bcf65b21de476256ad1dcc853d9f3b10b4ac52dde",
+      "kind_version": "v0.20.0",
+      "resolved_at": "2026-11-30",
+      "usage": "nœud du cluster kind dédié du TP04 (lot C) ; image par défaut de kind v0.20.0, Kubernetes v1.27.3"
     }
   },
   "application": {

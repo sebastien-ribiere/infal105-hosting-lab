@@ -1,0 +1,67 @@
+# Pod CLIENT du laboratoire, distinct de l'application : il exécute la sonde et le pilote
+# d'invariant DEPUIS le réseau du cluster (Service, IP de Pod). Image du MMO réutilisée
+# uniquement pour son Node 22 : les scripts ne sont pas dans l'image, ils sont montés depuis
+# la ConfigMap « guildops-outils » créée par commande à partir des fichiers sources :
+#
+#   kubectl --context kind-infal105-lab -n infal105 create configmap guildops-outils \
+#     --from-file=probe.mjs=<jeu>/scripts/probe.mjs \
+#     --from-file=common.mjs=<jeu>/scripts/lib/common.mjs \
+#     --from-file=invariant.mjs=qualification/lib/invariant.mjs
+#
+# Le label « component: outils » le tient hors du Service guildops-app.
+#
+# ATTENTION : une ConfigMap montée expose des LIENS SYMBOLIQUES. scripts/probe.mjs ne s'exécute
+# que s'il est le module principal (comparaison argv[1] / import.meta.url) : lancé tel quel, il
+# se termine SANS RIEN FAIRE, code 0, sans CSV (constaté en pilote). Toujours le lancer avec :
+#   node --preserve-symlinks-main /outils/probe.mjs --base http://guildops-app:8080 ...
+# (invariant.mjs n'a pas ce garde-fou et fonctionne sans l'option.)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: guildops-outils
+  labels:
+    app.kubernetes.io/name: guildops
+    app.kubernetes.io/component: outils
+    app.kubernetes.io/part-of: infal105-tp04
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: outils
+      image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "infinity"]
+      workingDir: /work
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { cpu: 500m, memory: 256Mi }
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: { drop: [ALL] }
+      volumeMounts:
+        - name: outils
+          mountPath: /outils
+          readOnly: true
+        - name: work          # traces CSV et état de l'invariant (jeton, mode 0600) : jamais versionnés
+          mountPath: /work
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: outils
+      configMap:
+        name: guildops-outils
+        items:   # probe.mjs importe ./lib/common.mjs : on reconstitue l'arborescence du jeu
+          - { key: probe.mjs, path: probe.mjs }
+          - { key: common.mjs, path: lib/common.mjs }
+          - { key: invariant.mjs, path: invariant.mjs }
+    - name: work
+      emptyDir: { sizeLimit: 64Mi }
+    - name: tmp
+      emptyDir: { sizeLimit: 16Mi }

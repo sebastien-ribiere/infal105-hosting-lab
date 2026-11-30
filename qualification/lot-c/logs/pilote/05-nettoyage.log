@@ -1,0 +1,19 @@
+== nettoyage 2026-11-30T15:26:26Z
+volume anonyme du nœud : 12e7de84b2d7e8ad3047117623f29bca77895a76f163dbd48f59ba90bbcf54fa
+Deleting cluster "infal105-lab" ...
+Deleted nodes: ["infal105-lab-control-plane"]
+registre déconnecté du réseau kind
+-- réseau kind (créé par ce lot, absent avant) :
+0 conteneur(s) attaché(s)
+kind
+réseau kind supprimé (vide, créé par ce lot)
+-- vérifications
+clusters kind : No kind clusters found.
+conteneurs du cluster : 0
+conteneurs infal105-lab* : 0
+volume anonyme du nœud supprimé
+réseau kind : 0
+registre : running réseaux=bridge 
+builder : running
+ports 18120-18129 libres
+port-forward/sondes : aucun processus (le compteur pgrep « 3 » comptait le shell de la commande elle-même ; vérifié par ps)

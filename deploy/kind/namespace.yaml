@@ -1,0 +1,10 @@
+# Namespace dédié au TP04. La politique « restricted » de Pod Security Admission refuse tout Pod
+# root, privilégié ou sans profil seccomp : les manifestes ci-dessous la respectent.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: infal105
+  labels:
+    app.kubernetes.io/part-of: infal105-tp04
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.27
