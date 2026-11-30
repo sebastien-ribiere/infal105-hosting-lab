@@ -178,8 +178,13 @@ docker compose down
 docker image inspect guildops-hosting-lab:local
 mkdir -p .local
 printf 'lab-only-change-me' > .local/db_password
+docker info --format '{{.Swarm.LocalNodeState}}'
+# Seulement si l'état est inactive et sur votre moteur de laboratoire :
 docker swarm init
-# Si le moteur est déjà membre d'un Swarm pédagogique autorisé, ne pas réinitialiser.
+# Si l'état est active, ne pas réinitialiser : vérifier le contexte et l'autorisation.
+docker node ls
+# Vérifier qu'il s'agit bien d'un manager mono-nœud dédié et que le stack guildops n'existe pas.
+docker stack ls
 docker stack config -c swarm/stack.yaml
 docker stack deploy --resolve-image never -c swarm/stack.yaml guildops
 docker stack services guildops
@@ -188,18 +193,65 @@ docker service ps guildops_api
 
 Sur Docker Desktop ou un poste à plusieurs interfaces, `docker swarm init` peut réclamer `--advertise-addr` ; demander quelle interface du **poste de laboratoire** convient. `--resolve-image never` ne convient qu'au cas **mono-nœud avec image locale déjà construite**. Pour plusieurs nœuds, utiliser un registre que tous peuvent joindre et retirer cette option. Si la commande `stack config` signale un fichier secret absent, vérifier `.local/db_password` et le chemin relatif à `swarm/stack.yaml`.
 
-La base du stack Swarm utilise **un autre volume** que Compose : les données créées dans TP01 ne migrent pas automatiquement. Après déploiement, vérifier l'API (`./scripts/verify.sh`) puis pratiquer :
+### Déployer et observer les répliques (dans les 90 premières minutes)
+
+La base du stack Swarm utilise **un autre volume** que Compose : les données créées dans TP01 ne migrent pas automatiquement. Attendre la convergence des services, puis vérifier l'API avec `./scripts/verify.sh`.
+
+Le manifeste démarre avec deux répliques API. Passez volontairement à une seule, observez les tâches et vérifiez le service, puis passez à trois :
 
 ```bash
+docker service scale guildops_api=1
+docker stack services guildops
+docker service ps guildops_api
+curl --fail --show-error http://127.0.0.1:8080/readyz
+
 docker service scale guildops_api=3
+docker stack services guildops
 docker service ps guildops_api
-docker service update --env-add LAB_RELEASE=v2 guildops_api
-curl -s http://127.0.0.1:8080/healthz
-docker service rollback guildops_api
-docker service ps guildops_api
+curl --fail --show-error http://127.0.0.1:8080/readyz
 ```
 
-Attendre la fin de chaque mise à jour avant de mesurer. **Critère :** nombre de tâches attendu et observation d'une réponse `release` cohérente avant/après rollback. Faire apparaître les **SPOF** (un seul hôte, une DB). La réplication d'API sur un manager unique n'est pas de la HA.
+Attendez le nombre de tâches attendu à chaque étape ; relevez le nombre de répliques et leur état. Que protège la réplication de l'API ? Qu'est-ce qu'elle ne protège pas sur ce manager unique ?
+
+### Mise à jour et rollback sous trafic d'observation (45 min)
+
+**Hypothèse à formuler avant le test :** une mise à jour progressive de trois répliques permet-elle de continuer à servir les requêtes ? Précisez ce que vous allez mesurer.
+
+Dans un premier terminal Bash, lancer une série bornée de requêtes (environ deux minutes hors délais de réponse). La réponse JSON de /healthz contient la version ; /readyz vérifie la connexion à la DB. Chaque erreur de transport est signalée et les codes HTTP sont conservés.
+
+```bash
+mkdir -p .local
+for i in $(seq 1 120); do
+  for endpoint in healthz readyz; do
+    printf '%s %s ' "$(date -u +%FT%TZ)" "$endpoint"
+    curl --silent --show-error --max-time 2 \
+      --write-out ' HTTP=%{http_code}\n' \
+      "http://127.0.0.1:8080/$endpoint" || printf 'ERREUR_TRANSPORT\n'
+  done
+  sleep 1
+done | tee .local/swarm-observation.log
+```
+
+Dans un second terminal, confirmer la version de départ, lancer la mise à jour et attendre sa convergence :
+
+```bash
+curl --fail --show-error http://127.0.0.1:8080/healthz
+docker service update --env-add LAB_RELEASE=v2 guildops_api
+docker service ps guildops_api
+docker service inspect --format '{{json .UpdateStatus}}' guildops_api
+curl --fail --show-error http://127.0.0.1:8080/healthz
+docker service rollback guildops_api
+docker service ps guildops_api
+docker service inspect --format '{{json .UpdateStatus}}' guildops_api
+curl --fail --show-error http://127.0.0.1:8080/healthz
+./scripts/verify.sh
+```
+
+Attendez la convergence après chaque opération. Si la série de requêtes se termine avant la fin du rollback, relancez-la en conservant séparément la première trace (renommez le fichier avant de relancer). Relevez les heures de début et de fin de chaque opération ; comparez les réponses v1/v2, les codes HTTP et les éventuelles erreurs de transport. Ne déduisez pas un taux de disponibilité mensuel ni une capacité à 200 req/s de cet échantillon.
+
+Comparez aussi le manifeste Swarm au Compose du TP02 : retrouvez l'absence de healthcheck explicite de l'API, ainsi que les protections d'exécution qui ne sont pas reprises. Le statut Running d'une tâche ne prouve pas sa disponibilité applicative. Le port publié en mode ingress peut être accessible au-delà du loopback ; garder le laboratoire sur un poste/réseau autorisé, sans exposition publique.
+
+**Preuves et critère :** état 1 puis 3 répliques, trace HTTP horodatée pendant update et rollback, retour à v1 après convergence, test de lecture/écriture et analyse des SPOF. Les échecs observés font partie du résultat : expliquez-les et rattachez-les aux exigences du studio. Trois tâches sur un manager unique ne démontrent ni la HA du service complet ni la résilience de PostgreSQL.
 
 **Nettoyage avant J2 :** `docker stack rm guildops`, attendre la fin des tâches avec `docker service ls`, confirmer que le port 8080 est libre. Ne quitter Swarm que si vous l'avez créé et que personne d'autre ne l'utilise. Les volumes Swarm peuvent survivre au retrait d'un stack : les identifier et décider explicitement de leur conservation/suppression.
 
@@ -214,27 +266,92 @@ Attendre la fin de chaque mise à jour avant de mesurer. **Critère :** nombre d
 
 **Question :** comment le plan de contrôle recrée-t-il un Pod, et qu'est-ce qui reste vulnérable ?
 
+### Déployer et comprendre les objets (110 min)
+
+Utilisez un cluster kind neuf, dédié à ce TP. Le contexte est explicitement indiqué dans toutes les commandes pour ne pas modifier un autre cluster.
+
 ```bash
 kind create cluster --name guildops-lab
+kubectl --context kind-guildops-lab get nodes
 docker build -t guildops-hosting-lab:local .
 kind load docker-image guildops-hosting-lab:local --name guildops-lab
-kubectl apply -f k8s/00-namespace.yaml
-kubectl -n guildops-lab create secret generic guildops-db --from-literal=password='lab-only-change-me'
-kubectl apply -f k8s/
-kubectl -n guildops-lab rollout status deployment/postgres --timeout=180s
-kubectl -n guildops-lab rollout status deployment/guildops-api --timeout=180s
-kubectl -n guildops-lab get deployments,replicasets,pods,services,pvc -o wide
-kubectl -n guildops-lab port-forward svc/guildops-api 8080:80
+kubectl --context kind-guildops-lab apply -f k8s/00-namespace.yaml
+kubectl --context kind-guildops-lab -n guildops-lab create secret generic guildops-db --from-literal=password='lab-only-change-me'
+kubectl --context kind-guildops-lab apply -f k8s/
+kubectl --context kind-guildops-lab -n guildops-lab rollout status deployment/postgres --timeout=180s
+kubectl --context kind-guildops-lab -n guildops-lab rollout status deployment/guildops-api --timeout=180s
+kubectl --context kind-guildops-lab -n guildops-lab get deployments,replicasets,pods,services,pvc -o wide
+kubectl --context kind-guildops-lab -n guildops-lab port-forward svc/guildops-api 8080:80
 ```
 
-Laisser le `port-forward` actif dans son terminal ; dans un second, lancer `./scripts/verify.sh` (PowerShell : `./scripts/verify.ps1`). Observer les labels et selectors de Service, ConfigMap, Secret, PVC, Deployment, les deux Pods API et la DB mono-instance.
+Si la création du cluster échoue parce que le nom existe déjà, arrêter la procédure et vérifier à qui appartient ce cluster ; ne pas le supprimer sans accord.
+
+Laisser le port-forward actif dans son terminal ; dans un second, lancer `./scripts/verify.sh` (PowerShell : `./scripts/verify.ps1`). Observer les labels et selectors de Service, ConfigMap, Secret (sans afficher sa valeur), PVC, Deployment, les deux Pods API et la DB mono-instance.
 
 ```bash
-kubectl -n guildops-lab delete pod -l app=guildops-api
-kubectl -n guildops-lab get pods -w
+kubectl --context kind-guildops-lab -n guildops-lab get pods -l app=guildops-api --show-labels
+kubectl --context kind-guildops-lab -n guildops-lab describe svc guildops-api
+kubectl --context kind-guildops-lab -n guildops-lab get endpointslices -l kubernetes.io/service-name=guildops-api -o wide
+kubectl --context kind-guildops-lab -n guildops-lab describe deployment guildops-api
 ```
 
-**Preuves :** état avant/après et schéma Services/Pods/volume. **Critère :** API disponible après recréation du Pod et distinction entre remplacement d'un Pod, sauvegarde des données et haute disponibilité. Nettoyer le cluster uniquement **après les preuves** : `kind delete cluster --name guildops-lab` (destructif pour ce cluster jetable).
+Dessinez la chaîne Deployment → ReplicaSet → Pods, séparément du Service qui sélectionne les Pods. Repérez les probes de liveness (/healthz) et readiness (/readyz), et expliquez leur effet attendu.
+
+### Observer la perte d'un seul Pod (55 min)
+
+Un port-forward vers un Service est attaché à un Pod choisi par kubectl. Sa rupture éventuelle ne signifie pas que le Service est indisponible. Arrêtez le port-forward avec Ctrl+C avant cette expérience. Pour observer le Service indépendamment du port-forward, créez un Pod de test dans le cluster, avec l'image locale déjà chargée :
+
+```bash
+kubectl --context kind-guildops-lab -n guildops-lab run guildops-probe \
+  --image=guildops-hosting-lab:local --image-pull-policy=Never \
+  --restart=Never --command -- python -c 'import time; time.sleep(3600)'
+kubectl --context kind-guildops-lab -n guildops-lab wait \
+  --for=condition=Ready pod/guildops-probe --timeout=90s
+```
+
+Dans un premier terminal, lancer la sonde bornée vers le DNS du Service. Elle utilise Python déjà présent dans l'image, sans télécharger d'autre image. Les erreurs ne stoppent pas l'observation.
+
+```bash
+mkdir -p .local
+kubectl --context kind-guildops-lab -n guildops-lab exec guildops-probe -- python -u -c '
+import datetime, time, urllib.request, urllib.error
+for _ in range(90):
+    for endpoint in ("healthz", "readyz"):
+        stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        try:
+            with urllib.request.urlopen("http://guildops-api/" + endpoint, timeout=2) as response:
+                print(stamp, endpoint, response.status, response.read().decode())
+        except urllib.error.HTTPError as error:
+            print(stamp, endpoint, error.code)
+        except Exception as error:
+            print(stamp, endpoint, type(error).__name__)
+    time.sleep(1)
+' | tee .local/kubernetes-observation.log
+```
+
+Dans un second terminal, relever les deux Pods API et leurs endpoints. Choisir **un seul** des noms affichés, copier ce nom dans la variable ci-dessous (ne pas copier le texte de remplacement), vérifier le Pod ciblé et supprimer uniquement celui-ci.
+
+```bash
+kubectl --context kind-guildops-lab -n guildops-lab get pods -l app=guildops-api -o wide
+POD_API='REMPLACER_PAR_UN_NOM_DE_POD_API'
+kubectl --context kind-guildops-lab -n guildops-lab get pod "$POD_API" --show-labels
+# Après vérification : le Pod choisi porte bien le label app=guildops-api.
+kubectl --context kind-guildops-lab -n guildops-lab delete pod "$POD_API" --wait=false
+kubectl --context kind-guildops-lab -n guildops-lab get pods -l app=guildops-api -w
+```
+
+Arrêtez l'observation des Pods avec Ctrl+C quand les deux répliques sont de nouveau Ready. Relevez les nouveaux noms, les endpoints et l'état du Deployment :
+
+```bash
+kubectl --context kind-guildops-lab -n guildops-lab get deploy,rs,pods -o wide
+kubectl --context kind-guildops-lab -n guildops-lab get endpointslices -l kubernetes.io/service-name=guildops-api -o wide
+```
+
+Comparez la trace HTTP interne avant, pendant et après l'incident. Si la sonde s'est arrêtée trop tôt, répétez l'expérience en préservant la première trace. Vérifiez le service depuis l'hôte en relançant le port-forward dans un terminal et `./scripts/verify.sh` dans un autre. Supprimez ensuite le Pod de test avec `kubectl --context kind-guildops-lab -n guildops-lab delete pod guildops-probe`.
+
+**Preuves et critère :** schéma des objets, état initial et final, un Pod effectivement remplacé, endpoints observés, codes HTTP pendant la perte du Pod et test de lecture/écriture final. Identifiez les limites de l'échantillon et les SPOF restants. La recréation d'un Pod ne prouve ni l'absence de coupure, ni la sauvegarde des données, ni la HA de PostgreSQL ou du cluster mono-nœud.
+
+**Nettoyage :** arrêter le port-forward et la sonde si encore actifs. Nettoyer le cluster uniquement après avoir conservé les preuves : `kind delete cluster --name guildops-lab` (destructif pour ce cluster jetable créé pour le TP).
 
 ## J2/J3 · TP05 — droits, registre et service cloud (35 + 80 + 55 min)
 
