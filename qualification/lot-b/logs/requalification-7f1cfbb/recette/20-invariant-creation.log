@@ -1,0 +1,9 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.slnqf58r7yj5pukymtzlvr9py tâche=slnqf58r7yj5pukymtzlvr9py ip_front=10.0.2.3 ip_back=10.0.1.6
+r2 conteneur=guildops_app.2.jeq3rkskaka0m8wimhikgkfpq tâche=jeq3rkskaka0m8wimhikgkfpq ip_front=10.0.2.4 ip_back=10.0.1.7
+r3 conteneur=guildops_app.3.vl4zqjf7g9c81i1ds5331ujxd tâche=vl4zqjf7g9c81i1ds5331ujxd ip_front=10.0.2.5 ip_back=10.0.1.8
+{"ts":"2026-11-30T23:23:08.298Z","cmd":"setup","check":"creation-personnage","target":"r1","address":"10.0.2.3","ok":true,"status":201,"player_id":"fdfd2fe1-b3c9-4a8b-a5d6-83d6626e7383"}
+{"ts":"2026-11-30T23:23:08.303Z","cmd":"setup","check":"accepter-welcome","target":"r1","address":"10.0.2.3","ok":true,"status":200}
+{"ts":"2026-11-30T23:23:08.307Z","cmd":"setup","check":"parler-guildmaster","target":"r1","address":"10.0.2.3","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T23:23:08.310Z","cmd":"setup","check":"etat-enregistre","target":"r1","address":"10.0.2.3","ok":true,"status":200,"player_id":"fdfd2fe1-b3c9-4a8b-a5d6-83d6626e7383"}
+{"summary":{"cmd":"setup","targets":[{"name":"r1","address":"10.0.2.3"}],"checks":4,"failures":0,"status":"PASS"}}

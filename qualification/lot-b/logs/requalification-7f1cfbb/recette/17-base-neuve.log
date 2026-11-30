@@ -1,0 +1,9 @@
+Creating network guildops_back
+Creating network guildops_front
+Creating service guildops_db
+Creating service guildops_app
+verify: Service vxaoypy6y4kuzhens68f85301 converged
+verify: Service 71ndxqvg1s279y1djct5ttr0m converged
+volume : guildops_db-data créé 2026-11-30T23:22:08Z
+tables publiques avant l'application : 0
+log_lock_waits=on deadlock_timeout=5ms

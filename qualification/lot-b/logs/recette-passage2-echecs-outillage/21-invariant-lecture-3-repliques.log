@@ -1,0 +1,15 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.qkgakjsbvdtck1wzwpo2cm0sb tâche=qkgakjsbvdtck1wzwpo2cm0sb ip_front=10.0.2.3 ip_back=10.0.1.6
+r2 conteneur=guildops_app.2.kll3ge3barp3zx5v1znlkdv9c tâche=kll3ge3barp3zx5v1znlkdv9c ip_front=10.0.2.4 ip_back=10.0.1.7
+r3 conteneur=guildops_app.3.b4qgltp7542ydj97f50rjr6s5 tâche=b4qgltp7542ydj97f50rjr6s5 ip_front=10.0.2.5 ip_back=10.0.1.8
+{"ts":"2026-11-30T16:17:06.839Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.0.2.3","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:17:06.847Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.0.2.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:17:06.855Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.0.2.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:17:06.865Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.0.2.4","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:17:06.872Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.0.2.4","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:17:06.882Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.0.2.4","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:17:06.892Z","cmd":"verify","check":"lecture-profil","target":"r3","address":"10.0.2.5","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:17:06.898Z","cmd":"verify","check":"lecture-inventaire","target":"r3","address":"10.0.2.5","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:17:06.907Z","cmd":"verify","check":"rejeu-meme-cle","target":"r3","address":"10.0.2.5","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:17:06.911Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.0.2.3","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.0.2.3"},{"name":"r2","address":"10.0.2.4"},{"name":"r3","address":"10.0.2.5"}],"checks":10,"failures":0,"status":"PASS"}}

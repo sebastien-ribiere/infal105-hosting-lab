@@ -1,0 +1,30 @@
+# Nettoyage de l'exploration — 2026-11-30T15:25:52Z
+Removing service guildops_db
+Removing network guildops_back
+Removing network guildops_front
+tâches de la pile terminées
+réseaux overlay de la pile supprimés
+guildops_db_password
+secret supprimé
+guildops_db-data
+volume guildops_db-data supprimé
+reste dans le dind : services=[] secrets=[] volumes=[] conteneurs=[]
+Node left the swarm.
+swarm quitté (dind)
+swarm=inactive
+dind infal105-b-explo-dind supprimé
+volume infal105-b-explo-data supprimé
+registre déconnecté de infal105-b-explo-net
+réseau infal105-b-explo-net supprimé
+dossier de travail local supprimé (certificats client TLS du dind, état du pilote)
+## Contrôle hôte (préfixe infal105-b)
+conteneurs=[]
+volumes=[]
+réseaux=[]
+registre : running réseaux=bridge kind 
+ports hôte 18110-18119 : 0 écoute(s)
+modules noyau chargés automatiquement par le dockerd du dind (non déchargés, droits root requis) :
+ip_vs_rr               12288  0
+xt_ipvs                16384  0
+ip_vs                 225280  3 ip_vs_rr,xt_ipvs
+vxlan                 159744  0

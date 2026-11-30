@@ -1,0 +1,64 @@
+2026-11-30T23:22:08.810952158Z guildops_db.1.josnxsog1lht@infal105-b-dind    | The files belonging to this database system will be owned by user "postgres".
+2026-11-30T23:22:08.810992504Z guildops_db.1.josnxsog1lht@infal105-b-dind    | This user must also own the server process.
+2026-11-30T23:22:08.810998289Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:08.811001399Z guildops_db.1.josnxsog1lht@infal105-b-dind    | The database cluster will be initialized with locale "en_US.utf8".
+2026-11-30T23:22:08.811004487Z guildops_db.1.josnxsog1lht@infal105-b-dind    | The default database encoding has accordingly been set to "UTF8".
+2026-11-30T23:22:08.811007492Z guildops_db.1.josnxsog1lht@infal105-b-dind    | The default text search configuration will be set to "english".
+2026-11-30T23:22:08.811010100Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:08.811012442Z guildops_db.1.josnxsog1lht@infal105-b-dind    | Data page checksums are disabled.
+2026-11-30T23:22:08.811014731Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:08.811019351Z guildops_db.1.josnxsog1lht@infal105-b-dind    | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-11-30T23:22:08.811444916Z guildops_db.1.josnxsog1lht@infal105-b-dind    | creating subdirectories ... ok
+2026-11-30T23:22:08.811450606Z guildops_db.1.josnxsog1lht@infal105-b-dind    | selecting dynamic shared memory implementation ... posix
+2026-11-30T23:22:08.829871143Z guildops_db.1.josnxsog1lht@infal105-b-dind    | selecting default "max_connections" ... 100
+2026-11-30T23:22:08.852317068Z guildops_db.1.josnxsog1lht@infal105-b-dind    | selecting default "shared_buffers" ... 128MB
+2026-11-30T23:22:08.863484810Z guildops_db.1.josnxsog1lht@infal105-b-dind    | selecting default time zone ... Etc/UTC
+2026-11-30T23:22:08.863869235Z guildops_db.1.josnxsog1lht@infal105-b-dind    | creating configuration files ... ok
+2026-11-30T23:22:08.943377785Z guildops_db.1.josnxsog1lht@infal105-b-dind    | running bootstrap script ... ok
+2026-11-30T23:22:09.166033675Z guildops_db.1.josnxsog1lht@infal105-b-dind    | performing post-bootstrap initialization ... ok
+2026-11-30T23:22:09.244138708Z guildops_db.1.josnxsog1lht@infal105-b-dind    | syncing data to disk ... ok
+2026-11-30T23:22:09.244220980Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.244232581Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.244238354Z guildops_db.1.josnxsog1lht@infal105-b-dind    | Success. You can now start the database server using:
+2026-11-30T23:22:09.244243897Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.244248672Z guildops_db.1.josnxsog1lht@infal105-b-dind    |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-11-30T23:22:09.244254430Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.244313537Z guildops_db.1.josnxsog1lht@infal105-b-dind    | initdb: warning: enabling "trust" authentication for local connections
+2026-11-30T23:22:09.244337783Z guildops_db.1.josnxsog1lht@infal105-b-dind    | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-11-30T23:22:09.295885794Z guildops_db.1.josnxsog1lht@infal105-b-dind    | waiting for server to start....2026-11-30 23:22:09.295 UTC [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-11-30T23:22:09.296491680Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.296 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-11-30T23:22:09.302080661Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.301 UTC [51] LOG:  database system was shut down at 2026-11-30 23:22:09 UTC
+2026-11-30T23:22:09.305216197Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.305 UTC [48] LOG:  database system is ready to accept connections
+2026-11-30T23:22:09.379722319Z guildops_db.1.josnxsog1lht@infal105-b-dind    |  done
+2026-11-30T23:22:09.379780783Z guildops_db.1.josnxsog1lht@infal105-b-dind    | server started
+2026-11-30T23:22:09.498996206Z guildops_db.1.josnxsog1lht@infal105-b-dind    | CREATE DATABASE
+2026-11-30T23:22:09.499849458Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.499867175Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.499887911Z guildops_db.1.josnxsog1lht@infal105-b-dind    | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-11-30T23:22:09.499899038Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.501129437Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.500 UTC [48] LOG:  received fast shutdown request
+2026-11-30T23:22:09.501766136Z guildops_db.1.josnxsog1lht@infal105-b-dind    | waiting for server to shut down....2026-11-30 23:22:09.501 UTC [48] LOG:  aborting any active transactions
+2026-11-30T23:22:09.503458037Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.503 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-11-30T23:22:09.503602641Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.503 UTC [49] LOG:  shutting down
+2026-11-30T23:22:09.504187119Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.504 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-11-30T23:22:09.536362137Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.536 UTC [49] LOG:  checkpoint complete: wrote 930 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.013 s, sync=0.017 s, total=0.033 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4311 kB, estimate=4311 kB; lsn=0/192EF00, redo lsn=0/192EF00
+2026-11-30T23:22:09.545141731Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.545 UTC [48] LOG:  database system is shut down
+2026-11-30T23:22:09.601291468Z guildops_db.1.josnxsog1lht@infal105-b-dind    |  done
+2026-11-30T23:22:09.601346985Z guildops_db.1.josnxsog1lht@infal105-b-dind    | server stopped
+2026-11-30T23:22:09.605000412Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.605051097Z guildops_db.1.josnxsog1lht@infal105-b-dind    | PostgreSQL init process complete; ready for start up.
+2026-11-30T23:22:09.605058085Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 
+2026-11-30T23:22:09.641388571Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.641 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-11-30T23:22:09.641416433Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.641 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-11-30T23:22:09.641448575Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.641 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-11-30T23:22:09.643221487Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.643 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-11-30T23:22:09.647226061Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.647 UTC [64] LOG:  database system was shut down at 2026-11-30 23:22:09 UTC
+2026-11-30T23:22:09.651985522Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:09.651 UTC [1] LOG:  database system is ready to accept connections
+2026-11-30T23:22:37.806698417Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:37.806 UTC [1] LOG:  received SIGHUP, reloading configuration files
+2026-11-30T23:22:37.807109546Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:37.807 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+2026-11-30T23:22:37.807126901Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:22:37.807 UTC [1] LOG:  parameter "deadlock_timeout" changed to "5ms"
+2026-11-30T23:23:05.568727192Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:23:05.568 UTC [1] LOG:  received SIGHUP, reloading configuration files
+2026-11-30T23:23:05.569034458Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:23:05.568 UTC [1] LOG:  parameter "log_lock_waits" removed from configuration file, reset to default
+2026-11-30T23:23:05.569048887Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:23:05.568 UTC [1] LOG:  parameter "deadlock_timeout" removed from configuration file, reset to default
+2026-11-30T23:27:09.669123015Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:27:09.668 UTC [62] LOG:  checkpoint starting: time
+2026-11-30T23:27:31.338700363Z guildops_db.1.josnxsog1lht@infal105-b-dind    | 2026-11-30 23:27:31.338 UTC [62] LOG:  checkpoint complete: wrote 220 buffers (1.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=21.653 s, sync=0.012 s, total=21.670 s; sync files=75, longest=0.008 s, average=0.001 s; distance=1341 kB, estimate=1341 kB; lsn=0/1A82638, redo lsn=0/1A7E630
