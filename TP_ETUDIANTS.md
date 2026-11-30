@@ -60,15 +60,17 @@ Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMA
 
 | TP | Activité et preuve cible | État |
 | --- | --- | --- |
-| TP00 — Préparer l'atelier | Vérifier les outils, le moteur, le port, la version Git | Démarrage documenté |
-| TP01 — Ouverture du premier guichet | Déployer Compose, jouer une quête, vérifier session et inventaire après recréation | Procédure source existante ; cahier à détailler |
-| TP02 — Fortifier le village | Inspecter image, ports, secrets, comparer les protections du fallback Caddy | Source existante ; cahier à détailler |
+| TP00 — Préparer l'atelier | Vérifier les outils, le moteur, le port, la version Git | [Fiche rédigée](docs/TP_SOCLE.md#tp00--préparer-latelier-20-min) ; recette à confirmer |
+| TP01 — Ouverture du premier guichet | Déployer Compose, jouer une quête, vérifier session et inventaire après recréation | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
+| TP02 — Fortifier le village | Inspecter image, ports, secrets, comparer les protections du fallback Caddy | Source existante ; fiche du socle rédigée ; recette à confirmer |
 | TP03 — Plusieurs portes vers le village | Swarm, réplication, update/rollback, sonde et charge bornée | Adaptation et recette requises |
 | TP04 — La faille dimensionnelle | kind, probes, Service, perte ciblée d'un Pod, preuve métier | Adaptation et recette requises |
 | TP05 — La Compagnie des Nuages | Jeu avec DB privée dans cloud autorisé, ou [fallback local](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/deploy/hebergeur-local/README.md) | Fallback historiquement qualifié ; cloud non qualifié |
 | TP06 — Kubernetes managé (optionnel) | Comparer les responsabilités et les quotas ; déployer seulement si autorisé | Non bloquant |
-| TP07 — Vous aviez promis 99,9 % | Sonde, métriques, SLI/SLO, responsabilités et reconstruction | Scripts source existants ; cahier à détailler |
-| TP08 — La Compagnie des Nuages ferme boutique | Dump, restauration dans une seconde pile, intégrité, session et récompense | Procédure source existante ; cahier à détailler |
+| TP07 — Vous aviez promis 99,9 % | Sonde, métriques, SLI/SLO, responsabilités et reconstruction | Scripts source existants ; fiche du socle rédigée ; recette à confirmer |
+| TP08 — La Compagnie des Nuages ferme boutique | Dump, restauration dans une seconde pile, intégrité, session et récompense | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
+
+Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; elles restent à qualifier sur les artefacts OCI retenus. Les fiches Swarm, kind et cloud attendent les résultats de l'implémentation.
 
 Le déroulé horaire reste à arbitrer selon la proposition de convergence. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
 
