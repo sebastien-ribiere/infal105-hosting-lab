@@ -1,0 +1,78 @@
+{
+  "buildx.build.provenance": {
+    "builder": {
+      "id": ""
+    },
+    "buildType": "https://mobyproject.org/buildkit@v1",
+    "materials": [
+      {
+        "uri": "pkg:docker/node@22-bookworm-slim?digest=sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb\u0026platform=linux%2Famd64",
+        "digest": {
+          "sha256": "be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb"
+        }
+      },
+      {
+        "uri": "http://buildkit-session/con0icale1aecvylb3ypc13te",
+        "digest": {
+          "sha256": "50b1f41412304415322371b2977ba846e704a2890d0bf1f41ea7b4791a7b3555"
+        }
+      }
+    ],
+    "invocation": {
+      "configSource": {
+        "uri": "http://buildkit-session/con0icale1aecvylb3ypc13te",
+        "digest": {
+          "sha256": "50b1f41412304415322371b2977ba846e704a2890d0bf1f41ea7b4791a7b3555"
+        },
+        "entryPoint": "Dockerfile"
+      },
+      "parameters": {
+        "frontend": "dockerfile.v0",
+        "args": {
+          "build-arg:SOURCE_DATE_EPOCH": "1795892573",
+          "context:node:22-bookworm-slim": "docker-image://node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+          "frontend.caps": "moby.buildkit.frontend.contexts+forward",
+          "label:infal105.revision": "b",
+          "label:org.opencontainers.image.base.name": "node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+          "label:org.opencontainers.image.created": "2026-11-28T19:02:53Z",
+          "label:org.opencontainers.image.revision": "5366851565468f589b68f44b72eea4050ace2d04",
+          "label:org.opencontainers.image.source": "https://github.com/sebastien-ribiere/mmo-GuildOps.git"
+        },
+        "root": {
+          "configSource": {
+            "uri": "http://buildkit-session/con0icale1aecvylb3ypc13te",
+            "digest": {
+              "sha256": "50b1f41412304415322371b2977ba846e704a2890d0bf1f41ea7b4791a7b3555"
+            },
+            "path": "Dockerfile"
+          },
+          "request": {
+            "args": {
+              "build-arg:SOURCE_DATE_EPOCH": "1795892573",
+              "context:node:22-bookworm-slim": "docker-image://node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+              "frontend.caps": "moby.buildkit.frontend.contexts+forward",
+              "label:infal105.revision": "b",
+              "label:org.opencontainers.image.base.name": "node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+              "label:org.opencontainers.image.created": "2026-11-28T19:02:53Z",
+              "label:org.opencontainers.image.revision": "5366851565468f589b68f44b72eea4050ace2d04",
+              "label:org.opencontainers.image.source": "https://github.com/sebastien-ribiere/mmo-GuildOps.git"
+            }
+          }
+        },
+        "compatibilityVersion": 30
+      },
+      "environment": {
+        "dockerfileVersion": "1.28.0",
+        "platform": "linux/amd64"
+      }
+    }
+  },
+  "buildx.build.ref": "infal105-builder/infal105-builder0/3a7tzo4yzzgzpqaumhk0tkehw",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "digest": "sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8",
+    "size": 856
+  },
+  "containerimage.digest": "sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8",
+  "image.name": "127.0.0.1:5105/infal105/guildops-mmo:infal105-b"
+}

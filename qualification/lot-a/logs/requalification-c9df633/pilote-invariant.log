@@ -1,0 +1,195 @@
+## Préflight
+kit_sha=c9df63380d0a1bc3ea660344a59f25cf638a7a54
+OK scripts exécutés = HEAD du kit
+3e68f6387dbe3ca55b4724543d2dcade968d2dd611ca83de30fccaf9c56af974  guildops.lock.json
+f019d8cf618e16c33701d9504f364c3f6fc318fb6a6b199daa9e9350debeae5f  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+87e3efccf1a719f53157038d543dae4a1a5448adb800d5623414195e23785b26  oci/lock.mjs
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+6b9466286eaa2d46084dfb3d9c7011f9fa903e136b91fc1ca63a74281b8cd4f3  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+e85f226c908d3a50ba5b870b9447fdb1954f1cd1f120d139ad92689e849c1638  qualification/lot-a/qualif-pilote-invariant.sh
+docker_server=29.10.1 linux/amd64 client=29.9.3
+moteur : DOCKER_HOST=tcp://172.24.0.3:2376 contexte=default id|nom|labels=c5514ef7-d4a7-4c67-a703-ad5b9c34abfc|infal105-qa-moteur|["infal105.moteur=isole"]
+OK moteur isolé (label infal105.moteur=isole)
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04 (attendu 5366851565468f589b68f44b72eea4050ace2d04)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+OK aucun conteneur, volume ni réseau « infal105-inv-dcccac74 »
+-> préflight PASS (image 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978)
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Network infal105-inv-dcccac74_default Creating 
+ Network infal105-inv-dcccac74_default Creating 
+ Volume infal105-inv-dcccac74_guildops-data Creating 
+ Volume infal105-inv-dcccac74_guildops-data Creating 
+ Volume infal105-inv-dcccac74_guildops-data Created 
+ Volume infal105-inv-dcccac74_guildops-data Created 
+ Network infal105-inv-dcccac74_default Created 
+ Network infal105-inv-dcccac74_default Created 
+ Container infal105-inv-dcccac74-db-1 Creating 
+ Container infal105-inv-dcccac74-db-1 Created 
+ Container infal105-inv-dcccac74-app-1 Creating 
+ Container infal105-inv-dcccac74-app-1 Created 
+ Container infal105-inv-dcccac74-db-1 Starting 
+ Container infal105-inv-dcccac74-db-1 Started 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Starting 
+ Container infal105-inv-dcccac74-app-1 Started 
+ Container infal105-inv-dcccac74-app-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Healthy 
+-> PASS
+## app_image
+OK image du service app = 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+-> PASS
+## second
+-> PASS
+## identities
+cible app1 = conteneur /infal105-inv-dcccac74-app-1 f53f3e9e8e50da7cdd118b22cdf00fe0b43227d040a45693c81d9d2fccf71000 ip=172.18.0.3
+cible app2 = conteneur /infal105-inv-dcccac74-app2 f82a8eb746147b93fe687f625ce1fe1e8b13d665640f698f3e97a29061fe59a9 ip=172.18.0.4
+-> PASS
+## drv setup --target app1=http://172.18.0.3:8080 --state /work/inv-state.json
+{"ts":"2026-11-30T22:45:04.763Z","cmd":"setup","check":"creation-personnage","target":"app1","address":"172.18.0.3","ok":true,"status":201,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0"}
+{"ts":"2026-11-30T22:45:04.775Z","cmd":"setup","check":"accepter-welcome","target":"app1","address":"172.18.0.3","ok":true,"status":200}
+{"ts":"2026-11-30T22:45:04.782Z","cmd":"setup","check":"parler-guildmaster","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T22:45:04.787Z","cmd":"setup","check":"etat-enregistre","target":"app1","address":"172.18.0.3","ok":true,"status":200,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0"}
+{"summary":{"cmd":"setup","targets":[{"name":"app1","address":"172.18.0.3"}],"checks":4,"failures":0,"status":"PASS"}}
+-> PASS
+## drv verify --target app1=http://172.18.0.3:8080 --target app2=http://172.18.0.4:8080 --state /work/inv-state.json
+{"ts":"2026-11-30T22:45:05.493Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.18.0.3","ok":true,"status":200,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0","quest":"complete"}
+{"ts":"2026-11-30T22:45:05.499Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T22:45:05.506Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.18.0.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T22:45:05.514Z","cmd":"verify","check":"lecture-profil","target":"app2","address":"172.18.0.4","ok":true,"status":200,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0","quest":"complete"}
+{"ts":"2026-11-30T22:45:05.519Z","cmd":"verify","check":"lecture-inventaire","target":"app2","address":"172.18.0.4","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T22:45:05.526Z","cmd":"verify","check":"rejeu-meme-cle","target":"app2","address":"172.18.0.4","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T22:45:05.530Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.18.0.3"},{"name":"app2","address":"172.18.0.4"}],"checks":7,"failures":0,"status":"PASS"}}
+-> PASS
+## drv concurrent --target app1=http://172.18.0.3:8080 --target app2=http://172.18.0.4:8080
+{"ts":"2026-11-30T22:45:06.235Z","cmd":"concurrent","check":"creation-personnage","target":"app1","address":"172.18.0.3","ok":true,"status":201,"player_id":"f11a2448-3bbe-4b2b-b22b-7059650964d6"}
+{"ts":"2026-11-30T22:45:06.246Z","cmd":"concurrent","check":"accepter-welcome","target":"app1","address":"172.18.0.3","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T22:45:06.265Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["app1","app2"],"statuts":[200,200],"identiques":true,"ms":[14,15]}
+{"ts":"2026-11-30T22:45:06.273Z","cmd":"concurrent","check":"badge-unique","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T22:45:06.279Z","cmd":"concurrent","check":"badge-unique","target":"app2","address":"172.18.0.4","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"app1","address":"172.18.0.3"},{"name":"app2","address":"172.18.0.4"}],"checks":5,"failures":0,"status":"PASS"}}
+-> PASS
+répétition 1 : PASS
+répétition 2 : PASS
+répétition 3 : PASS
+## Garde-fou : deux cibles identiques DOIVENT être refusées (code 2, aucun appel)
+refusé : deux cibles désignent la même URL
+usage : invariant.mjs setup|verify|concurrent --target NOM=URL [...] [--state FICHIER] [--timeout-ms N]
+-> OK refus attendu
+## Recréation de app1 et redémarrage de la base (volume conservé), puis relecture
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml up -d --force-recreate --wait app
+ Container infal105-inv-dcccac74-db-1 Running 
+ Container infal105-inv-dcccac74-app-1 Recreate 
+ Container infal105-inv-dcccac74-app-1 Recreated 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Starting 
+ Container infal105-inv-dcccac74-app-1 Started 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-app-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Healthy 
+-> PASS
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml restart db
+ Container infal105-inv-dcccac74-db-1 Restarting 
+ Container infal105-inv-dcccac74-db-1 Started 
+-> PASS
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Container infal105-inv-dcccac74-db-1 Running 
+ Container infal105-inv-dcccac74-app-1 Running 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-app-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Healthy 
+-> PASS
+## identities
+cible app1 = conteneur /infal105-inv-dcccac74-app-1 b03fc942734324a2c7c52e44f98b337066a55681c4158e5b23e07a9421a972f4 ip=172.18.0.3
+cible app2 = conteneur /infal105-inv-dcccac74-app2 f82a8eb746147b93fe687f625ce1fe1e8b13d665640f698f3e97a29061fe59a9 ip=172.18.0.4
+-> PASS
+{"ts":"2026-11-30T22:45:20.671Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.18.0.3","ok":true,"status":200,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0","quest":"complete"}
+{"ts":"2026-11-30T22:45:20.678Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T22:45:20.690Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.18.0.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T22:45:20.707Z","cmd":"verify","check":"lecture-profil","target":"app2","address":"172.18.0.4","ok":true,"status":200,"player_id":"9de3adee-757a-42e6-bd6b-9178ea9dedd0","quest":"complete"}
+{"ts":"2026-11-30T22:45:20.712Z","cmd":"verify","check":"lecture-inventaire","target":"app2","address":"172.18.0.4","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T22:45:20.719Z","cmd":"verify","check":"rejeu-meme-cle","target":"app2","address":"172.18.0.4","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T22:45:20.725Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.18.0.3","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.18.0.3"},{"name":"app2","address":"172.18.0.4"}],"checks":7,"failures":0,"status":"PASS"}}
+-> PASS relecture
+## Perte volontaire du volume (pile jetable de ce run) : le pilote DOIT échouer pour la BONNE raison
+## docker rm -f infal105-inv-dcccac74-app2
+infal105-inv-dcccac74-app2
+-> PASS
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml down -v
+ Container infal105-inv-dcccac74-app-1 Stopping 
+ Container infal105-inv-dcccac74-app-1 Stopped 
+ Container infal105-inv-dcccac74-app-1 Removing 
+ Container infal105-inv-dcccac74-app-1 Removed 
+ Container infal105-inv-dcccac74-db-1 Stopping 
+ Container infal105-inv-dcccac74-db-1 Stopped 
+ Container infal105-inv-dcccac74-db-1 Removing 
+ Container infal105-inv-dcccac74-db-1 Removed 
+ Volume infal105-inv-dcccac74_guildops-data Removing 
+ Network infal105-inv-dcccac74_default Removing 
+ Volume infal105-inv-dcccac74_guildops-data Removed 
+ Network infal105-inv-dcccac74_default Removed 
+-> PASS
+## docker compose -p infal105-inv-dcccac74 --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/inv.env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/dcccac74/images.env -f /home/seb/src/mentursidae/mmo-GuildOps/mmo-GuildOps-infal105/compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Network infal105-inv-dcccac74_default Creating 
+ Network infal105-inv-dcccac74_default Creating 
+ Volume infal105-inv-dcccac74_guildops-data Creating 
+ Volume infal105-inv-dcccac74_guildops-data Creating 
+ Volume infal105-inv-dcccac74_guildops-data Created 
+ Volume infal105-inv-dcccac74_guildops-data Created 
+ Network infal105-inv-dcccac74_default Created 
+ Network infal105-inv-dcccac74_default Created 
+ Container infal105-inv-dcccac74-db-1 Creating 
+ Container infal105-inv-dcccac74-db-1 Created 
+ Container infal105-inv-dcccac74-app-1 Creating 
+ Container infal105-inv-dcccac74-app-1 Created 
+ Container infal105-inv-dcccac74-db-1 Starting 
+ Container infal105-inv-dcccac74-db-1 Started 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Starting 
+ Container infal105-inv-dcccac74-app-1 Started 
+ Container infal105-inv-dcccac74-app-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Waiting 
+ Container infal105-inv-dcccac74-db-1 Healthy 
+ Container infal105-inv-dcccac74-app-1 Healthy 
+-> PASS
+## ready1
+OK readyz app1 après perte du volume = 200
+-> PASS
+{"ts":"2026-11-30T22:45:32.871Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.18.0.3","ok":false,"status":401}
+{"ts":"2026-11-30T22:45:32.878Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.18.0.3","ok":false,"status":401}
+{"ts":"2026-11-30T22:45:32.888Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.18.0.3","ok":false,"status":401,"identique":false}
+{"ts":"2026-11-30T22:45:32.891Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.18.0.3","ok":false,"status":401}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.18.0.3"}],"checks":4,"failures":4,"status":"FAIL"}}
+-> OK : données perdues détectées (401), échec attendu
+## Nettoyage (ressources de ce run uniquement)
+ Container infal105-inv-dcccac74-app-1 Stopping 
+ Container infal105-inv-dcccac74-app-1 Stopped 
+ Container infal105-inv-dcccac74-app-1 Removing 
+ Container infal105-inv-dcccac74-app-1 Removed 
+ Container infal105-inv-dcccac74-db-1 Stopping 
+ Container infal105-inv-dcccac74-db-1 Stopped 
+ Container infal105-inv-dcccac74-db-1 Removing 
+ Container infal105-inv-dcccac74-db-1 Removed 
+ Volume infal105-inv-dcccac74_guildops-data Removing 
+ Network infal105-inv-dcccac74_default Removing 
+ Volume infal105-inv-dcccac74_guildops-data Removed 
+ Network infal105-inv-dcccac74_default Removed 
+OK « infal105-inv-dcccac74 » détruit : aucun conteneur, volume ni réseau restant
+nettoyage d'urgence : aucune ressource infal105-inv-dcccac74
+RÉSULTAT : PASS (run dcccac74)

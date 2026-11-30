@@ -1,0 +1,27 @@
+OK « infal105-qa-moteur » détruit : aucun conteneur, volume ni réseau restant
+OK aucun conteneur, volume ni réseau « infal105-qa-moteur »
+Unable to find image 'node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb' locally
+docker.io/library/node@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb: Pulling from library/node
+6ab344e3c845: Pulling fs layer
+b1dd3d113aab: Pulling fs layer
+a91b0b7a8766: Pulling fs layer
+f1ba352bd2d9: Pulling fs layer
+39c6e77e2b8a: Pulling fs layer
+6ab344e3c845: Download complete
+a91b0b7a8766: Download complete
+f1ba352bd2d9: Download complete
+6a6531e582d1: Download complete
+b1dd3d113aab: Download complete
+413863576c1a: Download complete
+a91b0b7a8766: Pull complete
+b1dd3d113aab: Pull complete
+39c6e77e2b8a: Download complete
+39c6e77e2b8a: Pull complete
+6ab344e3c845: Pull complete
+f1ba352bd2d9: Pull complete
+Digest: sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+Status: Downloaded newer image for node@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+moteur isolé : dockerd 29.10.1 linux/amd64 (client 29.9.3)
+id=ba0d7bea-5b92-4979-8b09-ef90f0b3b78d nom=infal105-qa-moteur stockage=overlayfs labels=["infal105.moteur=isole"]
+ports publiés par l'hôte : 25433/tcp -> 127.0.0.1:15433 28105/tcp -> 127.0.0.1:18105 28106/tcp -> 127.0.0.1:18106 28107/tcp -> 127.0.0.1:18107 28443/tcp -> 127.0.0.1:18443 
+OK moteur isolé prêt : . /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/moteur/moteur.env

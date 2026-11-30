@@ -1,0 +1,7 @@
+# Contrôle négatif : verrou attendant config 5555… mais pointant le manifeste du build-1 (68bf…)
+OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo@sha256:68bf0d6f1e758225fb58825ffe8d1ef5a2f61ffc8c885ce85ca1602d9ca9102a
+OK label revision = 5366851565468f589b68f44b72eea4050ace2d04
+OK label infal105.revision = a
+OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+KO ID local sha256:3104e9a13ce1a68d87fa2c99da485015d00bd8794c7a964db82483540b43c328 != sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633
+rc=1 (attendu : non nul)

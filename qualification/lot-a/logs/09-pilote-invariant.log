@@ -1,0 +1,130 @@
+## docker compose -p infal105-inv --env-file <racine>/infal105-lot-a/qualification/lot-a/work/inv.env --env-file <racine>/infal105-lot-a/qualification/lot-a/work/images.env -f <racine>/mmo-GuildOps-infal105/compose.yaml -f <racine>/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Network infal105-inv_default Creating 
+ Volume infal105-inv_guildops-data Creating 
+ Volume infal105-inv_guildops-data Creating 
+ Network infal105-inv_default Creating 
+ Volume infal105-inv_guildops-data Created 
+ Volume infal105-inv_guildops-data Created 
+ Network infal105-inv_default Created 
+ Network infal105-inv_default Created 
+ Container infal105-inv-db-1 Creating 
+ Container infal105-inv-db-1 Created 
+ Container infal105-inv-app-1 Creating 
+ Container infal105-inv-app-1 Created 
+ Container infal105-inv-db-1 Starting 
+ Container infal105-inv-db-1 Started 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Starting 
+ Container infal105-inv-app-1 Started 
+ Container infal105-inv-app-1 Waiting 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Healthy 
+## second
+répliques : app1=172.24.0.3 (conteneur compose) app2=172.24.0.4 (infal105-inv-app2)
+## drv setup --target app1=http://172.24.0.3:8080 --state /work/inv-state.json
+{"ts":"2026-11-30T15:08:31.051Z","cmd":"setup","check":"creation-personnage","target":"app1","address":"172.24.0.3","ok":true,"status":201,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5"}
+{"ts":"2026-11-30T15:08:31.057Z","cmd":"setup","check":"accepter-welcome","target":"app1","address":"172.24.0.3","ok":true,"status":200}
+{"ts":"2026-11-30T15:08:31.060Z","cmd":"setup","check":"parler-guildmaster","target":"app1","address":"172.24.0.3","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T15:08:31.063Z","cmd":"setup","check":"etat-enregistre","target":"app1","address":"172.24.0.3","ok":true,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5"}
+{"summary":{"cmd":"setup","targets":[{"name":"app1","address":"172.24.0.3"}],"checks":4,"failures":0,"status":"PASS"}}
+## drv verify --target app1=http://172.24.0.3:8080 --target app2=http://172.24.0.4:8080 --state /work/inv-state.json
+{"ts":"2026-11-30T15:08:31.473Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.24.0.3","ok":true,"status":200,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5","quest":"complete"}
+{"ts":"2026-11-30T15:08:31.476Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.24.0.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:08:31.480Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.24.0.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:08:31.487Z","cmd":"verify","check":"lecture-profil","target":"app2","address":"172.24.0.4","ok":true,"status":200,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5","quest":"complete"}
+{"ts":"2026-11-30T15:08:31.492Z","cmd":"verify","check":"lecture-inventaire","target":"app2","address":"172.24.0.4","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:08:31.498Z","cmd":"verify","check":"rejeu-meme-cle","target":"app2","address":"172.24.0.4","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:08:31.501Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.24.0.3","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.24.0.3"},{"name":"app2","address":"172.24.0.4"}],"checks":7,"failures":0,"status":"PASS"}}
+## drv concurrent --target app1=http://172.24.0.3:8080 --target app2=http://172.24.0.4:8080
+{"ts":"2026-11-30T15:08:31.922Z","cmd":"concurrent","check":"creation-personnage","target":"app1","address":"172.24.0.3","ok":true,"status":201,"player_id":"bf3eb30d-9b57-4502-a5ec-817c53b14937"}
+{"ts":"2026-11-30T15:08:31.928Z","cmd":"concurrent","check":"accepter-welcome","target":"app1","address":"172.24.0.3","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T15:08:31.942Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["app1","app2"],"statuts":[200,200],"identiques":true,"ms":[11,12]}
+{"ts":"2026-11-30T15:08:31.948Z","cmd":"concurrent","check":"badge-unique","target":"app1","address":"172.24.0.3","ok":true,"badge":1}
+{"ts":"2026-11-30T15:08:31.955Z","cmd":"concurrent","check":"badge-unique","target":"app2","address":"172.24.0.4","ok":true,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"app1","address":"172.24.0.3"},{"name":"app2","address":"172.24.0.4"}],"checks":5,"failures":0,"status":"PASS"}}
+répétition 1 : PASS
+répétition 2 : PASS
+répétition 3 : PASS
+## Recréation de app1 et redémarrage de la base (volume conservé), puis relecture
+## docker compose -p infal105-inv --env-file <racine>/infal105-lot-a/qualification/lot-a/work/inv.env --env-file <racine>/infal105-lot-a/qualification/lot-a/work/images.env -f <racine>/mmo-GuildOps-infal105/compose.yaml -f <racine>/infal105-lot-a/oci/compose.pinned.yaml up -d --force-recreate --wait app
+ Container infal105-inv-db-1 Running 
+ Container infal105-inv-app-1 Recreate 
+ Container infal105-inv-app-1 Recreated 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Starting 
+ Container infal105-inv-app-1 Started 
+ Container infal105-inv-app-1 Waiting 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Healthy 
+## docker compose -p infal105-inv --env-file <racine>/infal105-lot-a/qualification/lot-a/work/inv.env --env-file <racine>/infal105-lot-a/qualification/lot-a/work/images.env -f <racine>/mmo-GuildOps-infal105/compose.yaml -f <racine>/infal105-lot-a/oci/compose.pinned.yaml restart db
+ Container infal105-inv-db-1 Restarting 
+ Container infal105-inv-db-1 Started 
+## docker compose -p infal105-inv --env-file <racine>/infal105-lot-a/qualification/lot-a/work/inv.env --env-file <racine>/infal105-lot-a/qualification/lot-a/work/images.env -f <racine>/mmo-GuildOps-infal105/compose.yaml -f <racine>/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Container infal105-inv-db-1 Running 
+ Container infal105-inv-app-1 Running 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-app-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Healthy 
+## cat <racine>/infal105-lot-a/qualification/lot-a/work/v.log
+{"ts":"2026-11-30T15:08:43.868Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.24.0.3","ok":true,"status":200,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5","quest":"complete"}
+{"ts":"2026-11-30T15:08:43.872Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.24.0.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:08:43.877Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.24.0.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:08:43.890Z","cmd":"verify","check":"lecture-profil","target":"app2","address":"172.24.0.4","ok":true,"status":200,"player_id":"9422595e-1070-405b-b9cd-2746d1c233c5","quest":"complete"}
+{"ts":"2026-11-30T15:08:43.893Z","cmd":"verify","check":"lecture-inventaire","target":"app2","address":"172.24.0.4","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:08:43.897Z","cmd":"verify","check":"rejeu-meme-cle","target":"app2","address":"172.24.0.4","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:08:43.899Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.24.0.3","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.24.0.3"},{"name":"app2","address":"172.24.0.4"}],"checks":7,"failures":0,"status":"PASS"}}
+## Perte volontaire du volume (pile jetable) : le pilote DOIT échouer
+## docker compose -p infal105-inv --env-file <racine>/infal105-lot-a/qualification/lot-a/work/inv.env --env-file <racine>/infal105-lot-a/qualification/lot-a/work/images.env -f <racine>/mmo-GuildOps-infal105/compose.yaml -f <racine>/infal105-lot-a/oci/compose.pinned.yaml up -d --wait
+ Volume infal105-inv_guildops-data Creating 
+ Volume infal105-inv_guildops-data Creating 
+ Network infal105-inv_default Creating 
+ Network infal105-inv_default Creating 
+ Volume infal105-inv_guildops-data Created 
+ Volume infal105-inv_guildops-data Created 
+ Network infal105-inv_default Created 
+ Network infal105-inv_default Created 
+ Container infal105-inv-db-1 Creating 
+ Container infal105-inv-db-1 Created 
+ Container infal105-inv-app-1 Creating 
+ Container infal105-inv-app-1 Created 
+ Container infal105-inv-db-1 Starting 
+ Container infal105-inv-db-1 Started 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Starting 
+ Container infal105-inv-app-1 Started 
+ Container infal105-inv-db-1 Waiting 
+ Container infal105-inv-app-1 Waiting 
+ Container infal105-inv-db-1 Healthy 
+ Container infal105-inv-app-1 Healthy 
+## [négatif attendu] drv verify --target app1=http://172.24.0.3:8080 --state /work/inv-state.json
+{"ts":"2026-11-30T15:08:54.850Z","cmd":"verify","check":"lecture-profil","target":"app1","address":"172.24.0.3","ok":false,"status":401}
+{"ts":"2026-11-30T15:08:54.853Z","cmd":"verify","check":"lecture-inventaire","target":"app1","address":"172.24.0.3","ok":false,"status":401}
+{"ts":"2026-11-30T15:08:54.857Z","cmd":"verify","check":"rejeu-meme-cle","target":"app1","address":"172.24.0.3","ok":false,"status":401,"identique":false}
+{"ts":"2026-11-30T15:08:54.859Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app1","address":"172.24.0.3","ok":false}
+{"summary":{"cmd":"verify","targets":[{"name":"app1","address":"172.24.0.3"}],"checks":4,"failures":4,"status":"FAIL"}}
+-> OK : échec détecté comme attendu
+## Nettoyage
+ Container infal105-inv-app-1 Stopping 
+ Container infal105-inv-app-1 Stopped 
+ Container infal105-inv-app-1 Removing 
+ Container infal105-inv-app-1 Removed 
+ Container infal105-inv-db-1 Stopping 
+ Container infal105-inv-db-1 Stopped 
+ Container infal105-inv-db-1 Removing 
+ Container infal105-inv-db-1 Removed 
+ Volume infal105-inv_guildops-data Removing 
+ Network infal105-inv_default Removing 
+ Volume infal105-inv_guildops-data Removed 
+ Network infal105-inv_default Removed 
+pile infal105-inv détruite
+RÉSULTAT : PASS

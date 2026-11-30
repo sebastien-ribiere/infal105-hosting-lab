@@ -8,7 +8,7 @@ Ce dépôt est le kit pédagogique de stratégie d'hébergement du véritable je
 
 - [Cahier étudiant en cours de convergence](TP_ETUDIANTS.md) : mandat, progression, état des parcours et étude finale.
 - [Démarrage sur la version épinglée](docs/DEMARRAGE_MMO.md) : seul parcours de démarrage actuellement documenté ici.
-- [Référence source](guildops.lock.json) : SHA Git fixe ; digests OCI encore à qualifier.
+- [Référence source et artefacts](guildops.lock.json) : SHA Git fixe, bases et image MMO figées par digest (`linux/amd64`) ; [procédure OCI](oci/README.md) et [qualification du lot A](qualification/lot-a/RAPPORT.md). Registre de diffusion encore à décider.
 - [Déroulé](DEROULE_3_JOURS.md) et [état de qualification](VALIDATION_ET_LIMITES.md).
 - [Comparatif cloud](cloud/COMPARATIF_OFFRES.csv) et [conditions de déploiement](cloud/DEPLIEMENT_GUIDE.md).
 

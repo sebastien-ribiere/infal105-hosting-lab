@@ -1,0 +1,13 @@
+ Container infal105-qa-04bf0691-restore-app-1 Stopping 
+ Container infal105-qa-04bf0691-restore-app-1 Stopped 
+ Container infal105-qa-04bf0691-restore-app-1 Removing 
+ Container infal105-qa-04bf0691-restore-app-1 Removed 
+ Container infal105-qa-04bf0691-restore-db-1 Stopping 
+ Container infal105-qa-04bf0691-restore-db-1 Stopped 
+ Container infal105-qa-04bf0691-restore-db-1 Removing 
+ Container infal105-qa-04bf0691-restore-db-1 Removed 
+ Volume infal105-qa-04bf0691-restore_guildops-data Removing 
+ Network infal105-qa-04bf0691-restore_default Removing 
+ Volume infal105-qa-04bf0691-restore_guildops-data Removed 
+ Network infal105-qa-04bf0691-restore_default Removed 
+OK « infal105-qa-04bf0691-restore » détruit : aucun conteneur, volume ni réseau restant

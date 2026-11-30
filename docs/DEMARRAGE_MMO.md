@@ -1,6 +1,6 @@
 # Démarrage — baseline MMO
 
-Parcours Bash Linux/WSL2, poste et moteur Docker dédiés, port local 8080 libre. Git, Docker Engine, Compose, curl, navigateur ; Node 22 sur le poste pour les outils de mesure. Le checkout source est figé ; les images de base ne le sont pas encore. Le formateur doit confirmer la disponibilité des outils et des accès réseau.
+Parcours Bash Linux/WSL2, poste et moteur Docker dédiés, port local 8080 libre. Git, Docker Engine, Compose, curl, navigateur ; Node 22 sur le poste pour les outils de mesure. Le checkout source est figé. Ce parcours construit l'image localement (exercice de build, bases par tag) ; la variante par artefacts figés par digest est décrite dans [oci/README.md](../oci/README.md). Le formateur doit confirmer la disponibilité des outils et des accès réseau.
 
 Depuis le dépôt étudiant, créer un répertoire de travail ignoré par Git. Exécuter les blocs séparément ; arrêter si une commande échoue. Ne pas écraser un checkout existant.
 
