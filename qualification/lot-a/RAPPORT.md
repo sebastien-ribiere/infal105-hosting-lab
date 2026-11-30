@@ -57,6 +57,7 @@ Journaux : [`logs/`](logs/) ; recette finale [`logs/recette/results.tsv`](logs/r
 | 19 | Fallback Caddy épinglé | CA-A1, CA-D5 | 11 contrôles du socle | images par digest, seul 127.0.0.1:18443 publié, HTTP→400, TLS strict→60, CA→200, /metrics 404 public / interne OK, DB sans sortie, rootfs RO + CapDrop ALL + uid node, parcours badge=1, logs JSON | PASS | recette/19 |
 | 20 | Navigateur 3D via le frontal HTTPS | CA-A1 | PASS | PASS | PASS | recette/20 |
 | 21 | Nettoyage des piles de recette | CA-A1 | aucun conteneur/volume/réseau restant | restore, hébergeur, qa détruites ; autres piles du moteur intactes | PASS | recette/17, 21, 22 |
+| 21b | Pilote d'invariant inter-répliques (outillage commun lots B/C) | docs/23 § 1 | invariant, rejeu, concurrence, reprise ; échec si données perdues | Compose + 2ᵉ instance de l'artefact : setup 4/4, verify 7/7 sur 2 processus, 4 × concurrence même clé = badge 1, relecture après recréation app + redémarrage DB PASS ; après perte du volume : 4/4 KO (401) comme attendu | PASS | 09 |
 | 22 | Publication registre approuvé | CA-A3 | artefact tirable du registre approuvé | registre non décidé ; jeton sans `write:packages` | **SKIP (bloqué)** | oci/README.md § 5 |
 | 23 | Poste CESI, Windows/WSL2, Docker Desktop, proxy, arm64 | CA-A5 | — | non exécuté | **NON TESTÉ** | — |
 
