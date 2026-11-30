@@ -41,10 +41,11 @@ Ouvrir `https://localhost:8443` après validation de la CA locale par le formate
 
 ```bash
 P ps                                                     # seul proxy publie un port, sur 127.0.0.1
-curl -s -o /dev/null https://localhost:$PORT/; echo "rc=$?"   # 60 : refus strict sans la CA
+curl -s -o /dev/null https://localhost:$PORT/; echo "rc=$?"   # 60 si CA non approuvée ; 0 si déjà approuvée ; autre = diagnostic
 curl --cacert hebergeur-root.crt -o /dev/null -w '%{http_code}\n' https://localhost:$PORT/metrics   # 404
 P exec app node -e "fetch('http://localhost:8080/metrics').then(r=>r.text()).then(t=>console.log(t.split('\n').filter(l=>l.startsWith('guildops_storage_ready')).join('\n')))"
-P exec db bash -c 'timeout 3 bash -c "</dev/tcp/1.1.1.1/443" && echo sortie || echo "pas de sortie"'
+( . "$KIT/qualification/lib/qa-lib.sh"; qa_no_egress P exec -T db )
+# Un code non nul signifie contrôle négatif en échec ou absence de verdict, pas isolation prouvée.
 docker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}' $(P ps -q app)
 P logs proxy --tail 3 --no-log-prefix                    # une ligne JSON par requête
 # Invariant commun par le frontal HTTPS (jeton conservé dans etat.json, jamais affiché) :
@@ -70,7 +71,7 @@ rm -f hebergeur.env images.env hebergeur-root.crt etat.json
 
 Sans `-p`, `down -v` viserait le projet par défaut du dossier, donc potentiellement une autre pile et son volume.
 
-## Recette automatisée
+## Recette automatisée (formateur uniquement, moteur dédié)
 
 [`recette.sh`](recette.sh) rejoue tous ces contrôles sur une pile dédiée (`-p infal105-d-hebergeur`, port 127.0.0.1:18130), plus : refus d'un nom d'hôte hors certificat, base injoignable depuis le réseau `front`, `/metrics` lu depuis un client du réseau privé, invariant relu par l'adresse interne de l'app avant et après recréation, absence de mot de passe et de jeton dans les journaux, volumes des autres piles intacts. Résultats : [`qualification/lot-d/RAPPORT.md`](../../qualification/lot-d/RAPPORT.md).
 
