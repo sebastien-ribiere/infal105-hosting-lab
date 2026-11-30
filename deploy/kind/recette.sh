@@ -14,8 +14,12 @@
 #   destructives : jamais dans le socle).
 # Toutes les commandes kubectl portent --context kind-infal105-lab et -n explicite.
 # Un contrôle en échec n'arrête pas la recette (preuve conservée) ; le code de sortie, si.
+# Fail-closed (corrections du lot A, qualification/lib/qa-lib.sh) : une erreur d'outillage (kubectl,
+# kind, docker, grep) n'est jamais lue comme « absence » ni comme l'échec attendu d'un négatif.
+# Les fonctions qa_* (qa_die) ne s'appellent que dans chk (sous-shell) : elles n'arrêtent pas la recette.
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../.." && pwd)
+. "$kit/qualification/lib/qa-lib.sh"
 game=$(cd "${1:?usage: recette.sh CHECKOUT_DU_JEU [SORTIE]}" && pwd)
 out=$(mkdir -p "${2:-$kit/qualification/lot-c/logs/recette}" && cd "${2:-$kit/qualification/lot-c/logs/recette}" && pwd)
 work="$kit/qualification/lot-c/work"; rm -rf "$work"; mkdir -p "$work/e2e"; chmod 700 "$work"
@@ -52,6 +56,12 @@ step() { # step NOM CRITERE fonction... : exécutée dans le shell courant (l'é
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$n" "$name" "$crit" "$st" "$(( $(date +%s)-t0 ))" "$log" >> "$results"
   echo "   -> $st"
 }
+# absent_k8s RESSOURCE... : la lecture doit échouer avec NotFound ; toute autre erreur = aucun verdict.
+absent_k8s() { local o; if o=$(kubectl --context "$CTX" "$@" 2>&1); then echo "encore présent : $*"; return 1; fi
+  grep -q 'NotFound' <<<"$o" || { echo "erreur d'outillage, aucun verdict : $(head -c 200 <<<"$o")"; return 2; }; }
+# out_ok COMMANDE... : sortie de la commande, échec si la commande échoue (jamais de sortie vide par erreur).
+out_ok() { local o; o=$("$@" 2>&1) || { echo "commande en échec : $*" >&2; return 2; }; printf '%s\n' "$o"; }
+kind_has_cluster() { local l; l=$(kind get clusters 2>&1) || qa_die "kind get clusters en échec : $l"; grep -qx "$CLUSTER" <<<"$l"; }
 chk() { # chk LIBELLÉ EXPRESSION : assertion journalisée, n'interrompt pas la fonction
   if ( eval "$2" ); then echo "OK  $1"; else echo "KO  $1"; CHK_FAIL=$((CHK_FAIL+1)); fi   # sous-shell : un « exit » n'arrête pas la recette
 }
@@ -111,7 +121,7 @@ preflight() {
   echo "date_utc=$(date -u +%FT%TZ)"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
   docker version --format 'docker_server={{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'
   kind version; kubectl version --client 2>&1 | head -1; node --version; google-chrome --version; jq --version; openssl version
-  echo "kit_sha=$(git -C "$kit" rev-parse HEAD) (arbre de travail : $(git -C "$kit" status --porcelain | wc -l) modif.)"
+  chk "scripts exécutés = HEAD du kit" 'qa_kit_clean "$kit" deploy/kind qualification/lib oci guildops.lock.json'
   node "$kit/oci/lock.mjs" check-checkout "$game" || CHK_FAIL=$((CHK_FAIL+1))
   grep -E 'IMAGE' "$work/images.env"
   local d="$kit/deploy/kind"
@@ -119,8 +129,8 @@ preflight() {
   chk "image app des manifestes = révision a du verrou" '[ "$(grep -hoE "image: 127\.0\.0\.1:5105/[^ ]+" "$d"/manifests/*.yaml "$d"/outils/*.yaml | sort -u)" = "image: $GUILDOPS_IMAGE_A" ]'
   chk "image postgres des manifestes = verrou" '[ "$(grep -hoE "image: postgres:[^ ]+" "$d"/manifests/*.yaml | sort -u)" = "image: $POSTGRES_IMAGE" ]'
   chk "aucun tag flottant (toute image a un digest)" '! grep -hE "^\s*image:" "$d"/kind-config.yaml "$d"/manifests/*.yaml "$d"/outils/*.yaml | grep -v "@sha256:"'
-  chk "aucun cluster kind $CLUSTER" '! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"'
-  chk "aucun conteneur du cluster" '[ -z "$(docker ps -aq --filter label=io.x-k8s.kind.cluster=$CLUSTER)" ]'
+  chk "aucun cluster kind $CLUSTER (kind interrogé avec succès)" '! kind_has_cluster'
+  chk "aucun conteneur, volume ni réseau $CLUSTER*" 'qa_assert_absent "$CLUSTER"'
   local busy=0; for p in $(seq 18120 18129); do ss -ltn "sport = :$p" | grep -q LISTEN && { echo "port $p occupé"; busy=1; }; done
   chk "ports 127.0.0.1:18120-18129 libres" '[ $busy = 0 ]'
   chk "registre de labo actif et révision a présente" '[ "$(curl -s -o /dev/null -w %{http_code} -H "Accept: application/vnd.oci.image.manifest.v1+json" http://127.0.0.1:5105/v2/infal105/guildops-mmo/manifests/${GUILDOPS_IMAGE_A##*@})" = 200 ]'
@@ -196,7 +206,7 @@ step pod-client-outils "CA-C2" tools_pod
 symlink_negative() {
   echo "## [négatif attendu] probe.mjs lancé SANS --preserve-symlinks-main depuis la ConfigMap (liens symboliques)"
   k exec guildops-outils -- node /outils/probe.mjs --base http://guildops-app:8080 --duration-s 2 --out /work/neg.csv; echo "code de sortie : $?"
-  chk "échec silencieux reproduit : aucun CSV produit" '! k exec guildops-outils -- test -e /work/neg.csv'
+  chk "échec silencieux reproduit : aucun CSV produit (exec prouvé, test -e rc=1)" 'qa_exec_proven k exec guildops-outils --; r=0; k exec guildops-outils -- test -e /work/neg.csv || r=$?; [ $r = 1 ]'
   echo "## avec --preserve-symlinks-main (contournement retenu)"
   k exec guildops-outils -- node --preserve-symlinks-main /outils/probe.mjs --base http://guildops-db:5432 --interval-ms 500 --duration-s 1 --out /work/pos.csv >/dev/null 2>&1
   run k exec guildops-outils -- head -2 /work/pos.csv
@@ -331,7 +341,7 @@ pod_loss() { # pod_loss ITERATION MODE (pf = Pod du port-forward, autre = l'autr
   run k get deployment guildops-app -o jsonpath='replicas={.status.replicas} pretes={.status.readyReplicas} disponibles={.status.availableReplicas}{"\n"}'
   local newpod; newpod=$(app_pods | awk -F'|' -v o="$other" '$1!=o && $6=="" {print $1}')
   echo "remplaçant : $newpod (uid $(k get pod "$newpod" -o jsonpath='{.metadata.uid}'))"
-  chk "victime disparue (UID $vuid absent)" '! k get pods -o jsonpath="{.items[*].metadata.uid}" | grep -q "$vuid"'
+  chk "victime disparue (UID $vuid absent)" 'u=$(out_ok k get pods -o jsonpath="{.items[*].metadata.uid}") && ! grep -q "$vuid" <<<"$u"'
   chk "survivante intacte (même UID, 0 redémarrage)" '[ "$(k get pod "$other" -o jsonpath="{.metadata.uid} {.status.containerStatuses[0].restartCount}")" = "$ouid 0" ]'
   chk "un remplaçant au nouvel UID" '[ -n "$newpod" ] && [ "$newpod" != "$victim" ]'
   chk "convergence : 2 répliques disponibles, 2 endpoints prêts" '[ "$(k get deployment guildops-app -o jsonpath={.status.availableReplicas})" = 2 ] && [ "$(k get endpointslices -l kubernetes.io/service-name=guildops-app -o jsonpath="{range .items[*].endpoints[?(@.conditions.ready==true)]}x{end}")" = xx ]'
@@ -408,7 +418,7 @@ db_outage() {
   echo "--- synthèse sonde Service"; synth "$out/panne-db-arret-service.csv"
   echo "--- événements Unhealthy des Pods app"; k get events --field-selector reason=Unhealthy -o jsonpath='{range .items[*]}{.involvedObject.name} x{.count} {.message}{"\n"}{end}' | grep guildops-app
   chk "liveness jamais déclenchée (aucun redémarrage app)" '[ "$(app_restarts)" = "$r0" ]'
-  chk "aucun événement d échec de liveness" '! k get events --field-selector reason=Unhealthy -o jsonpath="{range .items[*]}{.message}{\"\n\"}{end}" | grep -q Liveness'
+  chk "aucun événement d échec de liveness" 'e=$(out_ok k get events --field-selector reason=Unhealthy -o jsonpath="{range .items[*]}{.message}{\"\n\"}{end}") && ! grep -q Liveness <<<"$e"'
   chk "Pod DB recréé (nouvel UID), même PVC et volume" '[ "$(k get pod guildops-db-0 -o jsonpath={.metadata.uid})" != "$dbuid0" ] && [ "$(k get pvc guildops-db-data -o jsonpath="{.metadata.uid} {.spec.volumeName}")" = "$pvc0" ]'
   chk "reprise : 2 endpoints prêts" '[ "$(k get endpointslices -l kubernetes.io/service-name=guildops-app -o jsonpath="{range .items[*].endpoints[?(@.conditions.ready==true)]}x{end}")" = xx ]'
   echo "--- session et récompense après reprise (même jeton)"
@@ -457,7 +467,7 @@ volume_loss() {
   run kj delete statefulset guildops-db --wait=true
   run kj delete pvc guildops-db-data --wait=true
   for _ in $(seq 60); do kubectl --context "$CTX" -n "$NSJ" get pv "$pv" >/dev/null 2>&1 || break; sleep 1; done
-  chk "volume $pv détruit (reclaimPolicy Delete de local-path)" '! kubectl --context "$CTX" -n "$NSJ" get pv "$pv" >/dev/null 2>&1'
+  chk "volume $pv détruit (reclaimPolicy Delete de local-path, NotFound exigé)" '[ -n "$pv" ] && absent_k8s get pv "$pv"'
   run kj apply -f "$kit/deploy/kind/manifests/20-db.yaml"
   run kj rollout status statefulset/guildops-db --timeout=180s
   echo "nouveau volume : $(kj get pvc guildops-db-data -o jsonpath='{.spec.volumeName}')"
@@ -469,9 +479,13 @@ volume_loss() {
   run kj rollout restart deployment/guildops-app
   run kj rollout status deployment/guildops-app --timeout=180s
   echo "## [négatif attendu] relecture avec le jeton d'avant la perte : le pilote DOIT échouer"
-  if inv verify --target "jetable=$U" --state /work/jetable.json; then echo "KO : données retrouvées après perte du volume ?!"; CHK_FAIL=$((CHK_FAIL+1)); else echo "OK : session et récompense perdues avec le volume (échec attendu)"; fi
+  chk "contrôle positif préalable : readyz 200 du namespace jetable depuis le Pod client" '[ "$(k exec guildops-outils -- node -e "fetch(\"$U/readyz\").then(r=>console.log(r.status)).catch(()=>console.log(0))")" = 200 ]'
+  local r=0; inv verify --target "jetable=$U" --state /work/jetable.json > "$work/neg-volume.log" 2>&1 || r=$?
+  cat "$work/neg-volume.log"
+  # Attendu : code 1 (contrôles KO, pas une erreur d'usage ni d'exec), profil et inventaire refusés en 401, aucune requête sans réponse.
+  chk "données perdues détectées : rc=1, profil et inventaire en 401 (échec d outillage exclu)" '[ $r = 1 ] && grep -q "\"check\":\"lecture-profil\".*\"status\":401" "$work/neg-volume.log" && grep -q "\"check\":\"lecture-inventaire\".*\"status\":401" "$work/neg-volume.log" && ! grep -q "\"status\":0" "$work/neg-volume.log"'
   run kubectl --context "$CTX" -n "$NSJ" delete namespace "$NSJ" --wait=true --timeout=180s
-  chk "namespace jetable supprimé" '! kubectl --context "$CTX" -n "$NSJ" get namespace "$NSJ" >/dev/null 2>&1'
+  chk "namespace jetable supprimé (NotFound exigé)" 'absent_k8s get namespace "$NSJ"'
   chk "socle intact : 2/2 et invariant toujours PASS dans $NS" '[ "$(k get deployment guildops-app -o jsonpath={.status.availableReplicas})" = 2 ] && inv verify $(targets) --state /work/inv.json > /dev/null'
 }
 step perte-volume-namespace-jetable "CA-C4" volume_loss
@@ -495,9 +509,10 @@ cleanup_all() {
   if [ "$(docker inspect -f '{{json .NetworkSettings.Networks.kind}}' "$REG" 2>/dev/null)" != null ]; then run docker network disconnect kind "$REG"; fi
   if [ "${KIND_NET_PREEXISTING:-1}" = 0 ] && [ "$(docker network inspect kind -f '{{len .Containers}}' 2>/dev/null)" = 0 ]; then run docker network rm kind; fi
   rm -f "$KUBECONFIG"
-  chk "aucun cluster $CLUSTER" '! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"'
-  chk "aucun conteneur du cluster" '[ -z "$(docker ps -aq --filter label=io.x-k8s.kind.cluster=$CLUSTER)" ]'
-  chk "volume anonyme du nœud ($NODE_VOL) supprimé" '[ -n "$NODE_VOL" ] && ! docker volume inspect "$NODE_VOL" >/dev/null 2>&1'
+  chk "aucun cluster $CLUSTER (kind interrogé avec succès)" '! kind_has_cluster'
+  chk "aucun conteneur, volume ni réseau $CLUSTER*" 'qa_assert_absent "$CLUSTER"'
+  chk "aucun conteneur étiqueté du cluster" 'c=$(out_ok docker ps -aq --filter label=io.x-k8s.kind.cluster=$CLUSTER) && [ -z "$c" ]'
+  chk "volume anonyme du nœud ($NODE_VOL) supprimé" '[ -n "$NODE_VOL" ] && ! o=$(docker volume inspect "$NODE_VOL" 2>&1) && grep -qi "no such volume" <<<"$o"'
   chk "registre détaché du réseau kind, toujours actif" '[ "$(docker inspect -f "{{.State.Running}} {{json .NetworkSettings.Networks.kind}}" "$REG")" = "true null" ]'
   chk "réseau kind supprimé s il a été créé par la recette" '[ "${KIND_NET_PREEXISTING:-1}" = 1 ] || [ -z "$(docker network ls -q --filter name=^kind$)" ]'
   local busy=0; for p in $(seq 18120 18129); do ss -ltn "sport = :$p" | grep -q LISTEN && { echo "port $p encore en écoute"; busy=1; }; done
@@ -510,10 +525,12 @@ ALWAYS=1 step nettoyage-cluster "CA-C5" cleanup_all
 secrets_scan() {
   local f hits=0
   for s in "${DBPW:-}" "${DBPW_J:-}" "${INV_TOKEN:-}" "${JET_TOKEN:-}"; do
-    [ -n "$s" ] || continue; f=$(grep -rlF -- "$s" "$out" | wc -l); hits=$((hits+f))
+    [ -n "$s" ] || continue; local r=0 l; l=$(grep -rlF -- "$s" "$out") || r=$?
+    case $r in 0) f=$(wc -l <<<"$l");; 1) f=0;; *) echo "grep en erreur (rc=$r) : aucun verdict"; f=1;; esac; hits=$((hits+f))
   done
   echo "valeurs secrètes de la recette (2 mots de passe, 2 jetons) retrouvées dans $hits fichier(s)"
-  local pat; pat=$(grep -rlE 'BEGIN [A-Z ]*PRIVATE KEY|client-key-data|client-certificate-data|Authorization: Bearer|"token" *: *"' "$out" | wc -l)
+  local pat r=0 l; l=$(grep -rlE 'BEGIN [A-Z ]*PRIVATE KEY|client-key-data|client-certificate-data|Authorization: Bearer|"token" *: *"' "$out") || r=$?
+  case $r in 0) pat=$(wc -l <<<"$l");; 1) pat=0;; *) echo "grep en erreur (rc=$r) : aucun verdict"; pat=1;; esac
   echo "motifs génériques (clé privée, kubeconfig, en-tête Bearer, champ token) : $pat fichier(s)"
   chk "aucune valeur secrète dans les journaux" '[ $hits = 0 ]'
   chk "aucun motif de secret générique" '[ $pat = 0 ]'
