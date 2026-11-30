@@ -171,7 +171,7 @@ Chercher le `USER` non-root de l'API, les capacités supprimées, le système de
 - **Point à comprendre :** un *service* déclare un état attendu ; les *tasks* et conteneurs matérialisent cet état. Trois répliques sur un seul hôte ne créent pas une HA.
 
 
-**Attention à la transition :** garder l'image construite mais **arrêter Compose** avant Swarm pour libérer le port 8080. Travailler sur un Swarm personnel au laboratoire, jamais sur un cluster partagé sans accord.
+**Attention à la transition :** vérifier le moteur avec `docker context show` et `docker context ls` avant toute commande. Garder l'image construite mais **arrêter Compose** avant Swarm pour libérer le port 8080. Travailler sur un Swarm personnel au laboratoire, jamais sur un cluster partagé sans accord. Exécuter les blocs étape par étape et s'arrêter si une vérification échoue.
 
 ```bash
 docker compose down
@@ -179,12 +179,20 @@ docker image inspect guildops-hosting-lab:local
 mkdir -p .local
 printf 'lab-only-change-me' > .local/db_password
 docker info --format '{{.Swarm.LocalNodeState}}'
-# Seulement si l'état est inactive et sur votre moteur de laboratoire :
-docker swarm init
-# Si l'état est active, ne pas réinitialiser : vérifier le contexte et l'autorisation.
+# Si l'état est inactive ET le moteur dédié : exécuter docker swarm init séparément.
+# Si l'état est active : ne pas réinitialiser.
+```
+
+Sur le manager autorisé, vérifier ensuite les nœuds et stacks :
+
+```bash
 docker node ls
-# Vérifier qu'il s'agit bien d'un manager mono-nœud dédié et que le stack guildops n'existe pas.
 docker stack ls
+```
+
+Ne poursuivre que si le manager est mono-nœud, dédié au TP et qu'aucun stack guildops n'existe déjà. Sinon, demander au formateur.
+
+```bash
 docker stack config -c swarm/stack.yaml
 docker stack deploy --resolve-image never -c swarm/stack.yaml guildops
 docker stack services guildops
@@ -204,7 +212,11 @@ docker service scale guildops_api=1
 docker stack services guildops
 docker service ps guildops_api
 curl --fail --show-error http://127.0.0.1:8080/readyz
+```
 
+Une fois la convergence à 1/1 confirmée et le test HTTP réussi, passer à trois répliques :
+
+```bash
 docker service scale guildops_api=3
 docker stack services guildops
 docker service ps guildops_api
@@ -240,6 +252,11 @@ docker service update --env-add LAB_RELEASE=v2 guildops_api
 docker service ps guildops_api
 docker service inspect --format '{{json .UpdateStatus}}' guildops_api
 curl --fail --show-error http://127.0.0.1:8080/healthz
+```
+
+Vérifier que la mise à jour est terminée, que les trois tâches sont en fonctionnement et que la réponse indique v2. Si la mise à jour échoue ou revient automatiquement en arrière, relever l'erreur et demander au formateur avant de poursuivre : ne pas lancer un second rollback à l'aveugle.
+
+```bash
 docker service rollback guildops_api
 docker service ps guildops_api
 docker service inspect --format '{{json .UpdateStatus}}' guildops_api
@@ -269,6 +286,12 @@ Comparez aussi le manifeste Swarm au Compose du TP02 : retrouvez l'absence de he
 ### Déployer et comprendre les objets (110 min)
 
 Utilisez un cluster kind neuf, dédié à ce TP. Le contexte est explicitement indiqué dans toutes les commandes pour ne pas modifier un autre cluster.
+
+```bash
+kind get clusters
+```
+
+Si `guildops-lab` apparaît déjà, arrêter et demander au formateur. Sinon, créer le cluster ; ne poursuivre qu'après la réussite de la création.
 
 ```bash
 kind create cluster --name guildops-lab
@@ -335,8 +358,16 @@ Dans un second terminal, relever les deux Pods API et leurs endpoints. Choisir *
 kubectl --context kind-guildops-lab -n guildops-lab get pods -l app=guildops-api -o wide
 POD_API='REMPLACER_PAR_UN_NOM_DE_POD_API'
 kubectl --context kind-guildops-lab -n guildops-lab get pod "$POD_API" --show-labels
-# Après vérification : le Pod choisi porte bien le label app=guildops-api.
-kubectl --context kind-guildops-lab -n guildops-lab delete pod "$POD_API" --wait=false
+```
+
+Après vérification, exécuter le bloc suivant : le garde-fou refuse la suppression si le Pod est absent ou ne porte pas le label attendu.
+
+```bash
+if [ "$(kubectl --context kind-guildops-lab -n guildops-lab get pod "$POD_API" -o jsonpath='{.metadata.labels.app}')" = guildops-api ]; then
+  kubectl --context kind-guildops-lab -n guildops-lab delete pod "$POD_API" --wait=false
+else
+  printf 'STOP : le Pod choisi ne correspond pas à une réplique API.\n' >&2
+fi
 kubectl --context kind-guildops-lab -n guildops-lab get pods -l app=guildops-api -w
 ```
 
