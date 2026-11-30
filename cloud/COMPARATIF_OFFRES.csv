@@ -1,11 +1,18 @@
-Critère,AWS,Azure,Autre offre,Preuve/URL,date vérification
-Registre d'images,ECR,ACR,À renseigner,,
-Service conteneur,ECS/Fargate,Container Apps,À renseigner,,
-Kubernetes managé,EKS,AKS,À renseigner,,
-PostgreSQL managé,RDS,Flexible Server,À renseigner,,
-Contrôle identité,IAM,RBAC/Entra ID,À renseigner,,
-Réseau privé,VPC,VNet,À renseigner,,
-Stockage objets,S3,Blob Storage,À renseigner,,
-Quota du compte pédagogique,À vérifier,À vérifier,À vérifier,,
-Coût mensuel à périmètre égal,À estimer,À estimer,À estimer,,
-Procédure de réversibilité,À documenter,À documenter,À documenter,,
+Critère,AWS,Azure,Repli local (fallback),Preuve/URL,date vérification
+Statut du parcours,documenté non exécuté,documenté non exécuté,exécuté et qualifié localement,qualification/lot-d/RAPPORT.md,2026-11-30
+Registre d'images,ECR privé (tags immuables),ACR Basic (admin désactivé),registre de labo 127.0.0.1:5105,cloud/AWS_ECR_FARGATE.md § 2 ; cloud/AZURE_ACR_CONTAINER_APPS.md § 2,2026-11-30
+Service conteneur,ECS Fargate (service 1 tâche),Container Apps (Consommation 1 réplique),Docker Compose (app derrière Caddy),guides TP05,2026-11-30
+Kubernetes managé,EKS (hors TP05),AKS (hors TP05),kind (TP04),—,—
+PostgreSQL managé,RDS PostgreSQL 17 privée,Flexible Server PostgreSQL 17 accès privé VNet,PostgreSQL 17 conteneur réseau interne,guides TP05,2026-11-30
+TLS app→DB vérifié,verify-full + CA RDS fournie par adaptateur (CA non publique),verify-full sans fichier si chaîne DigiCert G2 / Microsoft RSA 2017 (présentes dans Node),non (réseau interne en clair) ; qualifié à part,qualification/lot-d/logs/tls-pg,2026-11-30
+Point d'entrée HTTPS,ALB + ACM (domaine requis) ou tunnel SSM (partiel),ingress HTTPS géré + restrictions d'IP,Caddy autorité locale 127.0.0.1,guides TP05,2026-11-30
+/metrics non publié,règle ALB 404,non sans frontal supplémentaire (décision D3),404 public / interne OK,guides TP05 ; logs/fallback,2026-11-30
+Contrôle identité,IAM : rôle d'exécution (ECR logs secret),Entra ID : identité managée AcrPull,aucun (non prouvé),—,—
+Réseau privé,VPC subnets SG app→db 5432,VNet sous-réseaux délégués + DNS privé,réseaux Compose front / back internal,—,—
+Secret DATABASE_URL,Secrets Manager → secrets ECS,secret Container Apps ou référence Key Vault,fichier env local mode 600,—,—
+Journaux,CloudWatch Logs (rétention 1 j),Log Analytics,docker logs (Caddy JSON),—,—
+Stockage objets,S3 (hors TP05),Blob Storage (hors TP05),—,—,—
+Quota du compte pédagogique,À vérifier au préflight,À vérifier au préflight,sans objet,—,—
+Coût estimé 3 h (hors base pour AWS),"≈0,1–0,4 $ selon option d'entrée + RDS non relevé (exemples us-east-1, à refaire pour la région)","≈0,2–0,5 € (B1ms 0,0171 €/h ; ACR 0,1496 €/j ; Container Apps dans l'octroi gratuit)",0,https://calculator.aws/ ; https://prices.azure.com/api/retail/prices (francecentral EUR),2026-11-30
+Coût si oublié (ordre de grandeur mensuel),RDS + IP + logs + ALB : continu (à calculer),"B1ms ≈12,5 € + stockage 32 Go ≈3,8 € + ACR ≈4,5 €",0,idem,2026-11-30
+Procédure de réversibilité,suppression ordonnée + inventaire par tag,suppression du groupe de ressources dédié,down -v -p explicite + inventaire,guides § 8 ; deploy/fallback/README.md,2026-11-30
