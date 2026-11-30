@@ -1,6 +1,6 @@
 # INFAL105 — TP du socle : le véritable MMO GuildOps
 
-**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Le lot A a qualifié le socle sur les artefacts épinglés (`linux/amd64`, registre de labo) ; la recette complète de ces fiches sur les postes CESI reste à faire. Le registre de diffusion n'est pas encore approuvé. Les durées proposées ne modifient pas encore les slides ni le déroulé officiel.
+**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Le lot A a qualifié le socle sur les artefacts épinglés (`linux/amd64`, registre de labo) ; la recette complète de ces fiches sur les postes CESI reste à faire. Le registre de diffusion n'est pas encore approuvé. Les créneaux correspondent aux slides ; les variantes et la soutenance restent à arbitrer par le formateur.
 
 ## Règles communes
 
@@ -16,7 +16,7 @@ Pour chaque expérience : hypothèse avant la commande, résultat daté, interpr
 
 Le formateur annonce **un seul mode** par binôme : `qualified` (artefact qualifié par digest, lorsque le registre est accessible) ou `local-build` (variante de construction du vrai jeu, non qualifiée par digest). Ne pas passer de l'un à l'autre sur la même pile et ne pas présenter un rebuild comme l'artefact qualifié. Le registre loopback du formateur n'est pas automatiquement accessible depuis les postes étudiants.
 
-Après le checkout du TP00, depuis `work/mmo-GuildOps`, définir ces fonctions Bash. Réexécuter ce bloc dans chaque nouveau terminal, avec le même mode. Les chemins supposent l'arborescence du kit ; les adapter si le formateur en utilise une autre.
+Après avoir réalisé le checkout du TP00 (plus bas), depuis `work/mmo-GuildOps`, définir ces fonctions Bash. Exécuter les blocs séparément et s'arrêter au premier échec ; ne pas recopier une suite de commandes après un préflight refusé. Réexécuter ce bloc dans chaque nouveau terminal, avec le même mode. Les chemins supposent l'arborescence du kit ; les adapter si le formateur en utilise une autre.
 
 ```bash
 KIT=$(cd ../.. && pwd)
@@ -35,7 +35,8 @@ tp_compose() {
         -f "$KIT/oci/compose.pinned.yaml" "$@"
       ;;
     local-build)
-      docker compose -p "$project" --env-file "$envfile" -f compose.yaml "$@"
+      docker compose -p "$project" --env-file "$envfile" -f compose.yaml \
+        -f "$KIT/work/compose.local-build.yaml" "$@"
       ;;
     *) echo "Mode TP inconnu" >&2; return 2 ;;
   esac
@@ -51,7 +52,13 @@ node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env"
 "$KIT/oci/verify-image.sh" a
 ```
 
-En mode `local-build`, aucun registre applicatif n'est requis ; les bases de Compose restent des tags, les digests observés et la limite sont à consigner. Ce repli conserve le scénario métier mais ne remplace pas les preuves de distribution du lot A. Ne pas utiliser les scripts destructifs de qualification sur une pile étudiante.
+En mode `local-build`, aucun registre applicatif n'est requis. Depuis le checkout du jeu, créer une surcouche locale partagée par les deux projets du binôme (le moteur doit être dédié) :
+
+```bash
+printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n' > "$KIT/work/compose.local-build.yaml"
+```
+
+Cette référence évite que la restauration reconstruise une autre image sous un nom de projet différent. Les bases restent des tags ; relever les ID locaux et ne pas reconstruire ni tirer une autre image pendant le parcours. La variante ne qualifie pas les digests. Ce repli conserve le scénario métier mais ne remplace pas les preuves de distribution du lot A. Ne pas utiliser les scripts destructifs de qualification sur une pile étudiante.
 
 ## TP00 — Préparer l'atelier (20 min)
 
@@ -71,13 +78,15 @@ docker compose version
 node --version
 curl --version
 openssl version
+jq --version
+docker buildx version
 docker compose ls
 docker ps --format 'table {{.Names}}\t{{.Ports}}'
 ```
 
-Node 22 est attendu pour les scripts de mesure. Vérifier le navigateur Chrome/Chromium ou équivalent et la disponibilité des ports 8080, 8081 et 18081. Sous Linux, `ss -ltn` permet d'inspecter les ports locaux ; sous WSL2 vérifier aussi les éventuels services du poste Windows. Ne pas arrêter un service tiers pour libérer un port.
+Node 22 est attendu pour les scripts de mesure. Vérifier le navigateur Chrome/Chromium ou équivalent et les ports 8080, 8081, 8443, 18081, 18120 et 18129. Pour le mode par digest, Compose doit accepter la surcouche `!reset` et buildx doit permettre la vérification d'image ; vérifier avec `tp config --quiet` et `verify-image.sh` avant démarrage. Sous Linux, `ss -ltn` permet d'inspecter les ports locaux ; sous WSL2 vérifier aussi les éventuels services du poste Windows. Ne pas arrêter un service tiers pour libérer un port.
 
-Pour les TP d'orchestration prévus, relever aussi `kind version` et `kubectl version --client` si installés. Leur qualification dépend des lots techniques en cours.
+Pour les TP d'orchestration prévus, relever aussi `kind version` et `kubectl version --client` si installés. Le lot C utilise kind v0.20.0 et Kubernetes v1.27.3 ; prévoir kubectl 1.26–1.28. Les outils et le registre doivent être préparés par le formateur avant la séance.
 
 ### 2. Récupérer la version du jeu (8 min)
 
@@ -90,7 +99,7 @@ git rev-parse HEAD
 git status --short
 ```
 
-Si le checkout existe déjà, ne pas le remplacer : vérifier son SHA et sa propreté. Comparer avec le lock du kit ; ne pas utiliser `git pull` pour faire évoluer le jeu. Si le formateur a fourni une version qualifiée ultérieure, suivre uniquement le lock mis à jour.
+Si le checkout existe déjà, ne pas le remplacer ni relancer le clone : entrer dans `work/mmo-GuildOps`, vérifier son SHA et sa propreté. Terminer TP00 en appliquant la convention de lancement ci-dessus, sans encore déployer la pile. Comparer avec le lock du kit ; ne pas utiliser `git pull` pour faire évoluer le jeu. Si le formateur a fourni une version qualifiée ultérieure, suivre uniquement le lock mis à jour.
 
 ### 3. Préparer le journal (4 min)
 
@@ -110,16 +119,18 @@ Dessiner navigateur → application Web/API → PostgreSQL. Relever image, utili
 
 ### 2. Construire, distribuer, démarrer et jouer
 
-Depuis le checkout MMO, vérifier que le projet `guildops-tp01` n'existe pas déjà. Créer `.env` uniquement s'il est absent, puis choisir un mot de passe de labo aléatoire hexadécimal (par exemple généré avec `openssl rand -hex 16`) et APP_PORT=8080. Ne pas coller le mot de passe dans le journal.
+Depuis le checkout MMO, vérifier que le projet `guildops-tp01` n'existe pas déjà (conteneurs, volumes et réseaux, y compris arrêtés). En cas de reprise, ne pas modifier le mot de passe du volume existant ; demander au formateur. Créer `.env` uniquement s'il est absent, puis choisir un mot de passe de labo aléatoire hexadécimal (par exemple généré avec `openssl rand -hex 16`) et APP_PORT=8080. Ne pas coller le mot de passe dans le journal.
 
 ```bash
+umask 077
 test -e .env || cp .env.example .env
+chmod 600 .env
 # Éditer .env avant de poursuivre ; ne pas écraser un fichier existant.
 tp config --quiet
 # Si TP_MODE=local-build : construire avec tp build app.
 # Si TP_MODE=qualified : la révision a a déjà été vérifiée ; ne pas la reconstruire.
 if [ "$TP_MODE" = local-build ]; then tp build app; fi
-tp up -d --wait
+tp up -d --no-build --wait
 tp ps
 curl -fsS http://127.0.0.1:8080/healthz
 curl -fsS http://127.0.0.1:8080/readyz
@@ -239,7 +250,7 @@ Attendre la reprise effective et laisser la sonde observer la période après re
 
 Compose est déjà une forme de configuration déclarative ; cet exercice ne prétend pas constituer une recette Terraform. Dessiner les dépendances entre image, projet, configuration, réseau, volume et DB.
 
-Vérifier que 8081 est libre et observer la configuration actuelle du port. Sur la pile dédiée, proposer le changement de port public sans modifier le port interne et sans toucher à la DB. Exécuter un bloc à la fois :
+Vérifier que 8081 est libre et observer la configuration actuelle du port. Sur la pile dédiée, proposer le changement de port publié sur le loopback sans modifier le port interne et sans toucher à la DB. Exécuter un bloc à la fois :
 
 ```bash
 tp config --quiet
@@ -248,7 +259,7 @@ tp ps
 curl -fsS http://127.0.0.1:8081/readyz
 ```
 
-Comparer le port déclaré, le port effectivement exposé et l'identité du conteneur. Le navigateur stocke sa session par origine : un autre port n'est pas une preuve de perte des données. Revenir au port initial, même si le test a échoué :
+Comparer le port déclaré, le port effectivement exposé et l'identité du conteneur. La surcharge de variable fait partie de la configuration déclarative de ce lancement ; elle n'écrit pas dans `.env`. Le navigateur stocke sa session par origine : un autre port n'est pas une preuve de perte des données. Revenir au port initial, même si le test a échoué :
 
 ```bash
 APP_PORT=8080 tp up -d --no-deps --wait app
@@ -272,13 +283,17 @@ Recharger la session à l'URL initiale et vérifier sa progression. Documenter l
 
 ### 1. Préparer la preuve (10 min)
 
-Vérifier que la pile source TP01 est saine, que 18081 est libre, et qu'aucun projet, conteneur, réseau ou volume de restauration homonyme ne préexiste. Réutiliser le même mode de lancement et relever les identités des images source et cible. Si c'est le cas, arrêter et choisir une cible neuve approuvée. Le navigateur ne partage pas automatiquement une session entre 8080 et 18081 : créer un personnage de test par l'API, afin de comparer le même identifiant et la même récompense entre les deux environnements sans extraire de jeton du navigateur.
+Vérifier que la pile source TP01 est saine, que 18081 est libre, et qu'aucun projet, conteneur, réseau ou volume de restauration homonyme ne préexiste. Si une ressource homonyme existe, arrêter et choisir une cible neuve approuvée. Réutiliser le même mode de lancement et relever les identités des images source et cible. Le navigateur ne partage pas automatiquement une session entre 8080 et 18081 : créer un personnage de test par l'API, afin de comparer le même identifiant et la même récompense entre les deux environnements sans extraire de jeton du navigateur.
 
 Dans un seul terminal Bash, sans trace shell (pas de set -x) :
 
 ```bash
-mkdir -p artifacts/tp08
 umask 077
+mkdir -p artifacts
+# Utiliser un dossier neuf ; si mkdir échoue, arrêter (ne pas écraser une sauvegarde).
+mkdir artifacts/tp08
+SOURCE_APP_IMAGE=$(docker inspect -f '{{.Image}}' "$(tp ps -q app)")
+SOURCE_DB_IMAGE=$(docker inspect -f '{{.Image}}' "$(tp ps -q db)")
 TOKEN=$(curl -fsS --max-time 10 -H 'Content-Type: application/json' \
   -d '{"name":"Temoin migration"}' http://127.0.0.1:8080/api/players \
   | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).token')
@@ -327,8 +342,11 @@ Vérifier que la DB cible est neuve : aucun volume de restauration préexistant 
 
 ```bash
 time restore exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump
-restore up -d --wait app
+restore up -d --no-build --wait app
 restore ps
+# Comparer les ID réellement utilisés, avant toute validation métier.
+test "$(docker inspect -f '{{.Image}}' "$(restore ps -q app)")" = "$SOURCE_APP_IMAGE"
+test "$(docker inspect -f '{{.Image}}' "$(restore ps -q db)")" = "$SOURCE_DB_IMAGE"
 curl -fsS http://127.0.0.1:18081/readyz
 restore exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-restore.txt
 diff -u artifacts/tp08/integrity-source.txt artifacts/tp08/integrity-restore.txt
@@ -361,10 +379,12 @@ Après validation du formateur et confirmation que le projet de restauration est
 
 ```bash
 restore down -v --remove-orphans
-docker volume ls --filter label=com.docker.compose.project=guildops-restore
+docker ps -aq --filter label=com.docker.compose.project=guildops-restore
+docker volume ls -q --filter label=com.docker.compose.project=guildops-restore
+docker network ls -q --filter label=com.docker.compose.project=guildops-restore
 tp ps
 ```
 
-Conserver les preuves expurgées et traiter les fichiers locaux (dump, secret, réponses) selon la consigne du formateur ; ne rien pousser sur Git. Ne jamais supprimer le volume source sans accord explicite.
+Les trois inventaires de la copie doivent être vides ; une commande en erreur ne prouve pas l'absence. Conserver les preuves expurgées et traiter les fichiers locaux (dump, secret, réponses) selon la consigne du formateur ; ne rien pousser sur Git. Ne jamais supprimer le volume source sans accord explicite.
 
 **Preuves :** chronologie, empreinte du dump, comparaison intégrité et identité/inventaire, critères Go/No-Go, temps mesurés et plan de retour arrière. Une restauration logique réussie sur la même machine ne garantit pas la résilience géographique.
