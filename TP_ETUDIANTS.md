@@ -54,6 +54,10 @@ Conservez la même fiche de besoins pendant les trois jours. À chaque exercice,
 Pour chaque observation utile, notez : **exigence concernée / hypothèse / manipulation ou source / résultat / limite / conséquence sur la décision**. Marquez explicitement les tests non réalisés. La recommandation finale s'appuiera sur ce dossier cumulatif ; une preuve locale ne garantit pas la tenue des objectifs en production.
 
 
+## Votre dossier de travail cumulatif
+
+Utilisez les [modèles de livrables](livrables/README.md) dès l'atelier client : fiche d'exigences E-xx, journal de preuves P-xx, calculs et décision, architecture/exploitation/migration, ADR et synthèse. Référencez les preuves plutôt que de recopier vos résultats à chaque TP. Les modèles sont des aides de travail, pas des livrables supplémentaires notés. Le sujet final, son barème et la limite de quatre pages hors annexes restent inchangés.
+
 ## Parcours et ressources
 
 Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMARRAGE_MMO.md) et le [README du vrai jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md). Travailler en binôme sur un environnement dédié. Les ressources indiquées ci-dessous sont celles de la version figée, qui possède une quête jouable. L'état de qualification est décrit dans [VALIDATION_ET_LIMITES.md](VALIDATION_ET_LIMITES.md).
