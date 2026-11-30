@@ -1,0 +1,92 @@
+== préflight
+date_utc=2026-11-30T23:09:43Z
+kit_sha=9df5b7e3c38c12f38217a0c73c60fcf9a1e1c81b
+OK scripts exécutés = HEAD du kit
+3e68f6387dbe3ca55b4724543d2dcade968d2dd611ca83de30fccaf9c56af974  guildops.lock.json
+f019d8cf618e16c33701d9504f364c3f6fc318fb6a6b199daa9e9350debeae5f  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+87e3efccf1a719f53157038d543dae4a1a5448adb800d5623414195e23785b26  oci/lock.mjs
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+6b9466286eaa2d46084dfb3d9c7011f9fa903e136b91fc1ca63a74281b8cd4f3  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+5a153bf3aa5b8b480fa0676a40e3661c5fd62d64193a34d23ecd9964114a79d6  qualification/lot-d/tls-pg.sh
+docker_server=29.9.3 linux/amd64 client=29.9.3
+moteur : DOCKER_HOST=<socket local> contexte=default id|nom|labels=b87971d6-47b7-4e52-988b-f60c12d78672|seb-XPS-15-9530|[]
+AVERTISSEMENT moteur non isolé accepté explicitement (INFAL105_MOTEUR_PARTAGE=accepte)
+OK  référence applicative 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 = verrou
+app=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+postgres=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+OK aucun conteneur, volume ni réseau « infal105-d-tls »
+node=v22.23.5 pg=8.16.3 pg-connection-string=2.14.1 openssl=3.5.9
+== magasin de CA intégré à Node dans l'artefact (quelles racines publiques sont reconnues sans fichier ?)
+racines intégrées : 116
+présente DigiCert Global Root G2
+présente Microsoft RSA Root Certificate Authority 2017
+présente Microsoft ECC Root Certificate Authority 2017
+ABSENTE  DigiCert Global Root CA
+présente DigiCert Global Root G3
+ABSENTE  Baltimore CyberTrust Root
+présente Amazon Root CA 1
+ABSENTE  Amazon RDS
+== CA de labo, mauvaise CA, certificat serveur (SAN DNS:db-tls uniquement)
+subject=CN = db-tls
+issuer=CN = INFAL105 ca de labo (jetable)
+X509v3 Subject Alternative Name: 
+    DNS:db-tls
+server.crt: OK
+contrôle openssl : bonne CA OK, mauvaise CA refusée
+== PostgreSQL 17 (image du verrou) en TLS, hostssl uniquement, réseau interne sans port publié
+ssl=on min=TLSv1.2 PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+== cas (une instance de l'artefact par cas, verdict = démarrage réel de l'application)
+[1] verify-full-bonne-ca : attendu=accepte observé=accepte -> PASS
+[2] verify-full-mauvaise-ca : attendu=refuse observé=refuse -> PASS
+[3] verify-full-mauvais-nom : attendu=refuse observé=refuse -> PASS
+[4] verify-full-sans-ca : attendu=refuse observé=refuse -> PASS
+[5] require-sans-ca : attendu=refuse observé=refuse -> PASS
+[6] require-bonne-ca-mauvais-nom : attendu=refuse observé=refuse -> PASS
+[7] require-bonne-ca : attendu=accepte observé=accepte -> PASS
+[8] libpqcompat-require-sans-ca : attendu=accepte observé=accepte -> PASS
+[9] extra-ca-bonne : attendu=accepte observé=accepte -> PASS
+[10] extra-ca-mauvaise : attendu=refuse observé=refuse -> PASS
+[11] extra-ca-mauvais-nom : attendu=refuse observé=refuse -> PASS
+[12] pgsslmode-env-extra-ca : attendu=accepte observé=accepte -> PASS
+[13] sans-sslmode : attendu=refuse observé=refuse -> PASS
+[14] sslmode-disable : attendu=refuse observé=refuse -> PASS
+[15] ca-variable-bonne : attendu=accepte observé=accepte -> PASS
+[16] ca-variable-mauvaise : attendu=refuse observé=refuse -> PASS
+[17] ca-variable-mauvais-nom : attendu=refuse observé=refuse -> PASS
+== permissions des migrations au démarrage (rôles NON superutilisateurs, comme sur RDS/Azure), TLS verify-full
+[18] perm-role-sans-create-base-vide : attendu=refuse observé=refuse -> PASS
+[19] perm-proprietaire-premier-demarrage : attendu=accepte observé=accepte -> PASS
+[20] perm-role-dml-seul-tables-existantes : attendu=observer observé=refuse -> OBSERVE
+[21] perm-proprietaire-redemarrage : attendu=accepte observé=accepte -> PASS
+== nettoyage
+OK « infal105-d-tls » détruit : aucun conteneur, volume ni réseau restant
+
+n   cas                                   hote          parametres                                                                                                                                                               attendu   observe  statut   detail
+1   verify-full-bonne-ca                  db-tls        sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               accepte   accepte  PASS     ssl=true TLSv1.3
+2   verify-full-mauvaise-ca               db-tls        sslmode=verify-full&sslrootcert=/ca/autre-ca.crt                                                                                                                         refuse    refuse   PASS     Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+3   verify-full-mauvais-nom               pg-autre-nom  sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               refuse    refuse   PASS     Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+4   verify-full-sans-ca                   db-tls        sslmode=verify-full                                                                                                                                                      refuse    refuse   PASS     Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+5   require-sans-ca                       db-tls        sslmode=require                                                                                                                                                          refuse    refuse   PASS     (node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'. code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+6   require-bonne-ca-mauvais-nom          pg-autre-nom  sslmode=require&sslrootcert=/ca/ca.crt                                                                                                                                   refuse    refuse   PASS     (node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'. code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+7   require-bonne-ca                      db-tls        sslmode=require&sslrootcert=/ca/ca.crt                                                                                                                                   accepte   accepte  PASS     ssl=true TLSv1.3 ; (node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+8   libpqcompat-require-sans-ca           db-tls        uselibpqcompat=true&sslmode=require                                                                                                                                      accepte   accepte  PASS     ssl=true TLSv1.3
+9   extra-ca-bonne                        db-tls        sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt                                                                                                                    accepte   accepte  PASS     ssl=true TLSv1.3
+10  extra-ca-mauvaise                     db-tls        sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/autre-ca.crt                                                                                                              refuse    refuse   PASS     Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+11  extra-ca-mauvais-nom                  pg-autre-nom  sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt                                                                                                                    refuse    refuse   PASS     Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+12  pgsslmode-env-extra-ca                db-tls        <aucun> -e PGSSLMODE=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt                                                                                                       accepte   accepte  PASS     ssl=true TLSv1.3
+13  sans-sslmode                          db-tls        <aucun>                                                                                                                                                                  refuse    refuse   PASS     error: no pg_hba.conf entry for host  code: '28000'
+14  sslmode-disable                       db-tls        sslmode=disable                                                                                                                                                          refuse    refuse   PASS     error: no pg_hba.conf entry for host  code: '28000'
+15  ca-variable-bonne                     db-tls        sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM ca de labo> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'  accepte   accepte  PASS     ssl=true TLSv1.3
+16  ca-variable-mauvaise                  db-tls        sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM autre-ca> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'    refuse    refuse   PASS     Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+17  ca-variable-mauvais-nom               pg-autre-nom  sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM ca de labo> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'  refuse    refuse   PASS     Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+18  perm-role-sans-create-base-vide       db-tls        sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               refuse    refuse   PASS     error: permission denied for schema public code: '42501'
+19  perm-proprietaire-premier-demarrage   db-tls        sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               accepte   accepte  PASS     ssl=true TLSv1.3
+20  perm-role-dml-seul-tables-existantes  db-tls        sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               observer  refuse   OBSERVE  error: permission denied for schema public code: '42501'
+21  perm-proprietaire-redemarrage         db-tls        sslmode=verify-full&sslrootcert=/ca/ca.crt                                                                                                                               accepte   accepte  PASS     ssl=true TLSv1.3
+cas en écart : 0

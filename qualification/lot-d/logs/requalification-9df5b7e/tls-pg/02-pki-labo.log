@@ -1,0 +1,6 @@
+subject=CN = db-tls
+issuer=CN = INFAL105 ca de labo (jetable)
+X509v3 Subject Alternative Name: 
+    DNS:db-tls
+server.crt: OK
+contrôle openssl : bonne CA OK, mauvaise CA refusée

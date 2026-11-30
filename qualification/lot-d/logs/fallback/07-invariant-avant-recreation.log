@@ -1,0 +1,16 @@
+app conteneur=2029a8fda78ff9f3c15c89422fa62e4687774d4f9340c13470dc21ab50faa2f5 ip_front=172.26.0.2 demarre=2026-11-30T15:24:42.195519947Z image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+{"ts":"2026-11-30T15:25:02.137Z","cmd":"setup","check":"creation-personnage","target":"frontal","address":"127.0.0.1","ok":true,"status":201,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566"}
+{"ts":"2026-11-30T15:25:02.153Z","cmd":"setup","check":"accepter-welcome","target":"frontal","address":"127.0.0.1","ok":true,"status":200}
+{"ts":"2026-11-30T15:25:02.160Z","cmd":"setup","check":"parler-guildmaster","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T15:25:02.169Z","cmd":"setup","check":"etat-enregistre","target":"frontal","address":"127.0.0.1","ok":true,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566"}
+{"summary":{"cmd":"setup","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-11-30T15:25:02.369Z","cmd":"verify","check":"lecture-profil","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566","quest":"complete"}
+{"ts":"2026-11-30T15:25:02.391Z","cmd":"verify","check":"lecture-inventaire","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:25:02.415Z","cmd":"verify","check":"rejeu-meme-cle","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:25:02.431Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"frontal","address":"127.0.0.1","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-11-30T15:25:02.996Z","cmd":"verify","check":"lecture-profil","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566","quest":"complete"}
+{"ts":"2026-11-30T15:25:03.003Z","cmd":"verify","check":"lecture-inventaire","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:25:03.011Z","cmd":"verify","check":"rejeu-meme-cle","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:25:03.015Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app-interne","address":"172.26.0.2","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app-interne","address":"172.26.0.2"}],"checks":4,"failures":0,"status":"PASS"}}

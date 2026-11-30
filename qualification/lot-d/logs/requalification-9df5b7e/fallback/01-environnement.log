@@ -1,0 +1,46 @@
+date_utc=2026-11-30T23:10:05Z
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker_server=29.9.3 linux/amd64
+Docker Compose version v5.7.0
+v22.22.1
+Google Chrome 157.0.8103.38 
+jq-1.7
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=9df5b7e3c38c12f38217a0c73c60fcf9a1e1c81b
+OK scripts exécutés = HEAD du kit
+1de745d0343d7545624e4ca84cb5261f75503b68bc46a2b74b1c87cbc50bc08c  deploy/fallback/README.md
+2ad291ad95961dbf90328ede9567f9c7ae2d24adf7c191fc88812ef358d60b8c  deploy/fallback/recette.sh
+3e68f6387dbe3ca55b4724543d2dcade968d2dd611ca83de30fccaf9c56af974  guildops.lock.json
+f019d8cf618e16c33701d9504f364c3f6fc318fb6a6b199daa9e9350debeae5f  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+87e3efccf1a719f53157038d543dae4a1a5448adb800d5623414195e23785b26  oci/lock.mjs
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+6b9466286eaa2d46084dfb3d9c7011f9fa903e136b91fc1ca63a74281b8cd4f3  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+docker_server=29.9.3 linux/amd64 client=29.9.3
+moteur : DOCKER_HOST=<socket local> contexte=default id|nom|labels=b87971d6-47b7-4e52-988b-f60c12d78672|seb-XPS-15-9530|[]
+AVERTISSEMENT moteur non isolé accepté explicitement (INFAL105_MOTEUR_PARTAGE=accepte)
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04 (attendu 5366851565468f589b68f44b72eea4050ace2d04)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+OK  référence applicative 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 = verrou
+GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+GUILDOPS_COMMIT=5366851565468f589b68f44b72eea4050ace2d04
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+GUILDOPS_IMAGE_REPO=127.0.0.1:5105/infal105/guildops-mmo
+GUILDOPS_IMAGE_SOURCE=lab
+GUILDOPS_IMAGE_A=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+GUILDOPS_IMAGE_B=127.0.0.1:5105/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+GUILDOPS_IMAGE=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+port 18130 libre
+OK aucun conteneur, volume ni réseau « infal105-d-hebergeur »
+volumes du moteur avant : 33

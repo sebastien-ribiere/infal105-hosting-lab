@@ -1,0 +1,19 @@
+cas=verify-full-mauvaise-ca role=guildops base=guildops hote=db-tls parametres=sslmode=verify-full&sslrootcert=/ca/autre-ca.crt options_docker=<aucune> attendu=refuse
+image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (commande par défaut du Dockerfile sauf adaptateur indiqué)
+--- journal de l'application (octets bruts du certificat omis) :
+/app/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error: unable to verify the first certificate
+    at /app/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transaction (file:///app/src/postgres.mjs:12:18)
+    at async createPostgresGame (file:///app/src/postgres.mjs:29:7)
+    at async file:///app/src/server.mjs:87:43 {
+  code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+}
+
+Node.js v22.23.5
+--- état : running=false exit=1
+observe=refuse

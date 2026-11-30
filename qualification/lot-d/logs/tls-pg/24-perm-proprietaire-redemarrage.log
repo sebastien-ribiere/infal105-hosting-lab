@@ -1,0 +1,9 @@
+cas=perm-proprietaire-redemarrage role=guildops_owner base=guildops_perm hote=db-tls parametres=sslmode=verify-full&sslrootcert=/ca/ca.crt options_docker=<aucune> attendu=accepte
+image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (commande par défaut du Dockerfile sauf adaptateur indiqué)
+--- journal de l'application (octets bruts du certificat omis) :
+GuildOps Web prêt — postgresql
+--- état : running=true exit=0
+--- pg_stat_ssl côté serveur (connexions clientes réseau) :
+client=172.26.0.3 ssl=true TLSv1.3 TLS_AES_256_GCM_SHA384
+tables: interactions(proprietaire guildops_owner), inventory(proprietaire guildops_owner), players(proprietaire guildops_owner)
+observe=accepte

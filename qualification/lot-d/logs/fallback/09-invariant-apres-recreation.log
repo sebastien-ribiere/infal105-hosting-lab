@@ -1,0 +1,10 @@
+{"ts":"2026-11-30T15:25:22.088Z","cmd":"verify","check":"lecture-profil","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566","quest":"complete"}
+{"ts":"2026-11-30T15:25:22.105Z","cmd":"verify","check":"lecture-inventaire","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:25:22.125Z","cmd":"verify","check":"rejeu-meme-cle","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:25:22.132Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"frontal","address":"127.0.0.1","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-11-30T15:25:22.729Z","cmd":"verify","check":"lecture-profil","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"player_id":"27ffc26f-1256-4267-8fb6-872ef0991566","quest":"complete"}
+{"ts":"2026-11-30T15:25:22.735Z","cmd":"verify","check":"lecture-inventaire","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T15:25:22.748Z","cmd":"verify","check":"rejeu-meme-cle","target":"app-interne","address":"172.26.0.2","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T15:25:22.756Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app-interne","address":"172.26.0.2","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app-interne","address":"172.26.0.2"}],"checks":4,"failures":0,"status":"PASS"}}
