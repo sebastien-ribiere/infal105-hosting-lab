@@ -19,6 +19,7 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 - [ ] Confirmer le choix pratique du formateur (fallback si aucun accès cloud autorisé), le registre accessible sur les postes et le filtrage réseau Swarm. Utiliser un kubectl compatible avec Kubernetes 1.27 (±1 version mineure). Recettes automatisées réservées au formateur, sur environnement dédié. Leur succès en laboratoire ne garantit pas la sécurité de chaque scénario d'échec ni la reproductibilité sur poste CESI.
 - [ ] Vérifier Windows/WSL2, proxy, téléchargement à froid et durée réelle des TP.
 - [x] Raccorder les fiches TP00–TP08 et les guides techniques au cahier Markdown.
-- [ ] Rejouer les commandes étudiantes de bout en bout ; aligner supports et versions PDF/DOCX.
+- [x] Relecture statique du parcours étudiant : chemins, mode d'image Compose et restauration, garde-fous de nettoyage, budget de temps kind et liens du cahier.
+- [ ] Rejouer les commandes étudiantes de bout en bout ; produire les exports PDF/DOCX après résolution de la diffusion. Contrôle visuel des copies Slides jugé OK par le formateur.
 
 Aucune déclaration de GO intégral tant que les contrôles requis ne sont pas attestés ou que le formateur n'a pas explicitement arbitré les substitutions.
