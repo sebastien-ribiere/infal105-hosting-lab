@@ -1,0 +1,30 @@
+$ kubectl --context kind-infal105-lab -n infal105 get svc -o wide
+NAME           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+guildops-app   ClusterIP   10.96.213.115   <none>        8080/TCP   8s    app.kubernetes.io/component=app,app.kubernetes.io/name=guildops
+guildops-db    ClusterIP   10.96.90.162    <none>        5432/TCP   45s   app.kubernetes.io/component=db,app.kubernetes.io/name=guildops
+$ kubectl --context kind-infal105-lab -n infal105 describe svc guildops-app
+Name:                     guildops-app
+Namespace:                infal105
+Labels:                   app.kubernetes.io/component=app
+                          app.kubernetes.io/name=guildops
+                          app.kubernetes.io/part-of=infal105-tp04
+Annotations:              <none>
+Selector:                 app.kubernetes.io/component=app,app.kubernetes.io/name=guildops
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.213.115
+IPs:                      10.96.213.115
+Port:                     http  8080/TCP
+TargetPort:               http/TCP
+Endpoints:                10.244.0.8:8080,10.244.0.9:8080
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+$ kubectl --context kind-infal105-lab -n infal105 get endpointslices -l kubernetes.io/service-name=guildops-app -o wide
+NAME                 ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+guildops-app-8vqtw   IPv4          8080    10.244.0.8,10.244.0.9   9s
+conditions : guildops-app-7c4656489c-w8vcp@10.244.0.8 ready=true serving=true terminating=false; guildops-app-7c4656489c-2ldz7@10.244.0.9 ready=true serving=true terminating=false; 
+OK  Services en ClusterIP uniquement
+OK  2 endpoints prêts
+OK  endpoints = IP des deux Pods app

@@ -1,0 +1,32 @@
+date_utc=2026-11-30T16:07:54Z
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker_server=29.9.3 linux/amd64
+kind v0.20.0 go1.20.4 linux/amd64
+Client Version: v1.36.0
+v22.22.1
+Google Chrome 157.0.8103.38 
+jq-1.7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=1b386c4365c5b08751b7cc55cf2165bb9c808127 (arbre de travail : 3 modif.)
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+GUILDOPS_IMAGE_REPO=127.0.0.1:5105/infal105/guildops-mmo
+GUILDOPS_IMAGE_A=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+GUILDOPS_IMAGE_B=127.0.0.1:5105/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+OK  nœud kind = verrou (kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72)
+OK  image app des manifestes = révision a du verrou
+OK  image postgres des manifestes = verrou
+OK  aucun tag flottant (toute image a un digest)
+OK  aucun cluster kind infal105-lab
+OK  aucun conteneur du cluster
+OK  ports 127.0.0.1:18120-18129 libres
+OK  registre de labo actif et révision a présente
+réseau docker kind préexistant : 0 (0 = sera créé par kind et supprimé au nettoyage s'il est vide)
