@@ -8,6 +8,8 @@ Les commandes Bash sont destinées à Linux ou WSL2 avec Docker en mode conteneu
 
 La convention retenue est un projet Compose dédié nommé `guildops-tp01`, port 8080, et une copie de restauration nommée `guildops-restore`, port 18081. Si le formateur attribue d'autres noms/ports, les remplacer partout, y compris les URL. Sur un moteur partagé, ne pas utiliser ces noms par défaut. Ne pas lancer deux piles concurrentes sur le même port.
 
+Utiliser le [journal de preuves cumulatif](../livrables/JOURNAL_PREUVES.md) et les [modèles d'annexes](../livrables/README.md) tout au long des TP. Attribuer une référence P-xx à chaque observation utile et la relier aux exigences E-xx.
+
 Pour chaque expérience : hypothèse avant la commande, résultat daté, interprétation, limite et conséquence sur la décision finale. Un résultat négatif correctement expliqué est une preuve utile. Ne jamais supprimer un volume nécessaire au TP suivant.
 
 ## TP00 — Préparer l'atelier (20 min)
