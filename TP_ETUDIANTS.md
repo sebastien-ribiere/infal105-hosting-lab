@@ -301,6 +301,124 @@ Si aucune ressource cloud n'est disponible, produire le même inventaire **proje
 
 Rendre une synthèse d'architecture pour le scénario GuildOps Hosting Lab : objectifs, exigences et hypothèses, comparaison des solutions A/B/C, contraintes éliminatoires, matrice pondérée, TCO, sécurité/conformité, exploitation, stratégie de sauvegarde et de sortie, ADR final, preuves expérimentales datées. Si un critère manque de données, écrire **« non vérifié »** et proposer une mesure plutôt que d'inventer un chiffre.
 
+### 1. Architectures candidates
+
+Reprenez la fiche de besoins établie lors de l'atelier « Le client impossible » et les preuves accumulées au fil des TP. Comparez les trois options sur le même périmètre : API Web, PostgreSQL, accès des joueurs, sauvegardes et exploitation.
+
+| Option | Architecture proposée |
+| --- | --- |
+| A — VM | VM et PostgreSQL administrés par le studio. |
+| B — Managé | API et PostgreSQL managés dans un cloud public. |
+| C — Privé | Infrastructure privée exploitée en interne. |
+
+Pour chacune, précisez les responsabilités, la localisation des données, la redondance, les dépendances, les accès, la sauvegarde et le support. Les architectures ne sont pas déclarées conformes ou disponibles par défaut : indiquez les preuves nécessaires avant de pouvoir les retenir.
+
+### 2. Évaluer le coût complet sur 36 mois
+
+Les chiffres ci-dessous sont les données fictives de l'étude de cas du cours, et non des tarifs fournisseurs. Tous les montants sont en euros HT.
+
+| Poste | A — VM | B — Managé | C — Privé |
+| --- | ---: | ---: | ---: |
+| Installation (unique) | 2 400 | 1 200 | 14 500 |
+| Calcul + DB / mois | 390 | 610 | 220 |
+| Réseau / mois | 90 | 140 | 35 |
+| Stockage + sauvegarde / mois | 120 | 130 | 115 |
+| Supervision + support / mois | 100 | 100 | 95 |
+| Personnel / mois | 360 | 180 | 650 |
+| Sortie (unique) | 1 200 | 2 000 | 2 000 |
+
+Calculez pour chaque option :
+
+- Le coût récurrent mensuel (somme des cinq postes mensuels).
+- Le TCO sur 36 mois = installation + 36 × coût récurrent mensuel + sortie.
+- Le TCO mensualisé = TCO sur 36 mois / 36.
+
+| Résultat à calculer | A | B | C |
+| --- | ---: | ---: | ---: |
+| Coût récurrent mensuel | | | |
+| TCO 36 mois | | | |
+| TCO mensualisé | | | |
+| Respect du plafond de 1 500 € HT/mois | | | |
+
+Justifiez le traitement des coûts ponctuels. Identifiez les postes incertains et les éléments qui pourraient changer en cas de croissance ou de migration. Distinguez ce calcul sur données fictives des éventuelles estimations fournisseurs du TP05, sourcées et datées.
+
+### 3. Filtrer puis comparer les options
+
+Reprenez vos critères éliminatoires avant de calculer les scores. Pour chacun, indiquez le statut de chaque option : conforme sur les preuves disponibles, non conforme, ou non vérifié. Justifiez toute élimination ; une information manquante ne constitue pas une preuve de conformité.
+
+| Critère éliminatoire | Seuil / obligation | A | B | C | Preuve ou vérification à prévoir |
+| --- | --- | --- | --- | --- | --- |
+| À compléter | | | | | |
+
+Le studio fournit également les notes illustratives suivantes (sur 5). Elles ne proviennent pas de benchmarks. Elles servent à travailler le calcul et la sensibilité de la décision, sans dispenser de vérifier les contraintes impératives.
+
+| Critère | Poids initial | A — VM | B — Managé | C — Privé | Poids du scénario alternatif |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Coût (TCO) | 30 % | 5 | 4 | 2 | 50 % |
+| Exploitation | 30 % | 2 | 4 | 2 | 10 % |
+| Performance | 25 % | 3 | 3 | 3 | 25 % |
+| Évolutivité | 15 % | 2 | 4 | 2 | 15 % |
+| Total des poids | 100 % | — | — | — | 100 % |
+
+Pour obtenir un score sur 100, calculez la somme de (note / 5 × poids exprimé en points de pourcentage). Calculez le score de chaque option pour le scénario initial et le scénario alternatif, puis comparez le classement des options admissibles. Une option éliminée peut être calculée à titre pédagogique, mais son score ne la rend pas admissible.
+
+| Score à calculer | A | B | C |
+| --- | ---: | ---: | ---: |
+| Scénario initial / 100 | | | |
+| Scénario alternatif / 100 | | | |
+
+Expliquez l'effet du changement de poids, les limites des notes fournies et les preuves nécessaires pour remplacer ces hypothèses par des données observées. Ne confondez pas classement illustratif et décision de mise en production.
+
+### 4. Construire la recommandation
+
+Présentez un schéma de l'architecture cible et les responsabilités du studio et de ses éventuels fournisseurs. Appuyez-vous sur votre journal de preuves pour expliquer les risques, la sécurité, la conformité, l'impact environnemental, la capacité, les points uniques de panne et les limites du laboratoire.
+
+Définissez un pilote avec critères Go/No-Go, les étapes de migration, la validation de la bascule, les conditions de rollback et un scénario de sortie. Distinguez les résultats réellement observés des objectifs de disponibilité, RPO et RTO qui restent à démontrer. Produisez aussi un graphe des dépendances de reconstruction (sources, CI, artefacts, identités, secrets, données et sauvegardes).
+
+### 5. Travaux à remettre
+
+**Note de stratégie : 4 pages maximum**, structurée en neuf rubriques :
+
+1. Synthèse exécutive et recommandation.
+2. Besoins, hypothèses et critères éliminatoires.
+3. Architectures candidates et périmètre.
+4. TCO sur 36 mois et matrice pondérée.
+5. Risques, sécurité, conformité et environnement.
+6. Architecture cible et responsabilités.
+7. Migration, sortie et rollback.
+8. Exploitation, supervision et restauration.
+9. ADR, jalons, preuves manquantes et réexamen.
+
+**Annexes :** fiche de besoins, journal de preuves datées des TP, tableaux de calcul et de décision, schéma cible, graphe des dépendances et plan de mise en œuvre (pilote, Go/No-Go, migration, rollback et exploitation).
+
+**ADR — fiche de décision à compléter :**
+
+| Rubrique | À renseigner |
+| --- | --- |
+| Titre, date et statut | |
+| Contexte et exigences | |
+| Options étudiées et raisons des exclusions | |
+| Décision proposée et conditions | |
+| Conséquences, compromis et risques | |
+| Preuves disponibles et tests manquants | |
+| Critères Go/No-Go du pilote | |
+| Date ou déclencheurs de réexamen | |
+
+**Soutenance :** défendez votre recommandation et ses limites en 8 minutes, puis répondez aux questions pendant 5 minutes. Le sujet projeté prévoit 90 minutes de travail en équipe ; le déroulé global réserve 100 minutes à la préparation et aux soutenances. Le formateur annoncera le temps de préparation effectif et l'organisation des passages en fonction du nombre d'équipes, sans dépasser l'enveloppe prévue. Préparez votre dossier progressivement pendant les TP.
+
+### 6. Barème d'évaluation (/20)
+
+| Domaine évalué | Points |
+| --- | ---: |
+| Besoins et critères éliminatoires | 4 |
+| Calculs TCO, matrice et sensibilité | 5 |
+| Architecture, risques et environnement | 4 |
+| Migration, exploitation et plan de preuves | 4 |
+| ADR, qualité de décision et soutenance | 3 |
+| **Total** | **20** |
+
+Ne présentez jamais un test prévu comme un test réussi. Une recommandation conditionnelle et argumentée est recevable ; indiquez ce qui doit être vérifié avant de décider.
+
 **Checklist avant remise :** étapes reproductibles, commandes et erreurs pertinentes, résultats HTTP/ressources capturés sans secrets, tests de panne/rollback/restore, analyse des points uniques de panne, estimation de coûts avec sources et date, preuves de nettoyage, arbitrage conditionnel et questions ouvertes.
 
 ## Dépannage rapide
