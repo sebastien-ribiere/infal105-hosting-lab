@@ -8,8 +8,12 @@
 # Pile créée : projet Compose infal105-d-hebergeur (jetable, détruite en fin de recette). TOUS les appels
 # Compose passent par hb() : même -p, mêmes --env-file, mêmes -f.
 # Un contrôle en échec n'arrête pas la recette (preuve négative conservée) ; le code de sortie, si.
+# Fail-closed (corrections du lot A, qualification/lib/qa-lib.sh) : une erreur d'outillage (docker
+# exec, grep, inventaire) n'est jamais lue comme l'échec attendu d'un contrôle négatif.
+# Moteur : isolé exigé (qa_engine_check) ; INFAL105_MOTEUR_PARTAGE=accepte le lève, consigné au journal.
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../.." && pwd)
+. "$kit/qualification/lib/qa-lib.sh"
 game=$(cd "${1:?usage: recette.sh CHECKOUT_DU_JEU [SORTIE]}" && pwd)
 out=$(mkdir -p "${2:-$kit/qualification/lot-d/logs/fallback}" && cd "${2:-$kit/qualification/lot-d/logs/fallback}" && pwd)
 work="$kit/qualification/lot-d/work/fallback"; rm -rf "$work"; mkdir -p "$work"/{etat,e2e}; chmod 700 "$work" "$work/etat"
@@ -36,7 +40,9 @@ step() { # step NOM commande... (exécutée depuis le checkout du jeu, journal m
   echo "   -> $st"
 }
 fails=0
-chk() { if eval "$2"; then echo "OK $1"; else echo "KO $1"; fails=$((fails+1)); fi; }
+chk() { if ( eval "$2" ); then echo "OK $1"; else echo "KO $1"; fails=$((fails+1)); fi; }
+# absent_f MOTIF CHEMIN... : grep rc=1 exigé (aucune occurrence) ; rc>=2 (fichier absent, E/S) = échec.
+absent_f() { local r=0; grep -rqF -- "$@" || r=$?; [ $r = 1 ] || { [ $r = 0 ] && echo "motif trouvé" || echo "grep en erreur (rc=$r)"; return 1; }; }
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 # Client du réseau privé « front » (même image que l'app, lecture seule, sans capacités) : seul moyen
 # de joindre l'API directement, puisqu'elle n'est pas publiée sur l'hôte.
@@ -48,13 +54,14 @@ env_report() {
   echo "date_utc=$(date -u +%FT%TZ)"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
   docker version --format 'docker_server={{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'; docker compose version
   node --version; google-chrome --version; jq --version; curl --version | head -1; openssl version
-  echo "kit_sha=$(git -C "$kit" rev-parse HEAD) (arbre de travail : $(git -C "$kit" status --porcelain | wc -l) modif.)"
+  qa_kit_clean "$kit" deploy/fallback qualification/lib oci guildops.lock.json
+  qa_engine_check
   node "$kit/oci/lock.mjs" check-checkout "$game" || return 1
+  node "$kit/oci/lock.mjs" check-ref "$GUILDOPS_IMAGE" || return 1
   grep -v PASSWORD "$work/images.env"; echo "GUILDOPS_IMAGE=$GUILDOPS_IMAGE"
   ss -ltn "sport = :$PORT" | grep -q LISTEN && { echo "port $PORT occupé"; return 1; }; echo "port $PORT libre"
-  [ -z "$(docker ps -aq --filter label=com.docker.compose.project=$PROJ; docker volume ls -q --filter label=com.docker.compose.project=$PROJ; docker network ls -q --filter label=com.docker.compose.project=$PROJ)" ] \
-    || { echo "projet $PROJ déjà présent : arrêt"; return 1; }; echo "aucun projet homonyme"
-  docker volume ls -q | sort > "$work/volumes-avant.txt"; echo "volumes du moteur avant : $(wc -l < "$work/volumes-avant.txt")"
+  qa_assert_absent "$PROJ"   # nom ET projet Compose ; inventaire impossible = échec
+  docker volume ls -q | sort > "$work/volumes-avant.txt" || return 1; echo "volumes du moteur avant : $(wc -l < "$work/volumes-avant.txt")"
 }
 step environnement env_report
 [ "$(cut -f3 "$results" | tail -1)" = PASS ] || { echo "préflight en échec, arrêt"; exit 1; }
@@ -90,12 +97,13 @@ controls() {
   chk "en-têtes de sécurité du frontal (HSTS, nosniff, sans Server)" 'h=$(curl -sI --cacert $CA $U/healthz); echo "$h" | grep -qi "^strict-transport-security" && echo "$h" | grep -qi "^x-content-type-options: nosniff" && ! echo "$h" | grep -qi "^server:"'
   chk "/metrics public -> 404" '[ "$(code --cacert $CA $U/metrics)" = 404 ]'
   chk "/metrics interne disponible (client du réseau privé front)" 'front node -e "fetch(\"http://app:8080/metrics\").then(r=>r.text()).then(t=>{console.log(t.split(\"\\n\").filter(l=>/^guildops_storage_ready/.test(l)).join(\" \"));process.exit(/guildops_storage_ready\\{[^}]*\\} 1/.test(t)?0:1)})"'
-  chk "base injoignable depuis le réseau front" '! front node -e "const s=require(\"net\").connect(5432,\"db\");s.on(\"connect\",()=>process.exit(0));s.on(\"error\",e=>{console.log(\"db depuis front :\",e.code);process.exit(1)});setTimeout(()=>process.exit(1),3000)"'
-  chk "base sans sortie réseau" '! hb exec -T db bash -c "timeout 3 bash -c \"</dev/tcp/1.1.1.1/443\"" 2>/dev/null'
+  # Verdict rendu par node dans le conteneur : 10 = erreur réseau, 11 = délai, 1 = connecté ; tout autre code (docker run en échec) = aucun verdict.
+  chk "base injoignable depuis le réseau front" 'r=0; front node -e "const s=require(\"net\").connect(5432,\"db\");s.on(\"connect\",()=>process.exit(1));s.on(\"error\",e=>{console.log(\"db depuis front :\",e.code);process.exit(10)});setTimeout(()=>process.exit(11),3000)" || r=$?; echo "verdict sonde : rc=$r"; [ $r = 10 ] || [ $r = 11 ]'
+  chk "base sans sortie réseau (sonde exécutée prouvée)" 'qa_no_egress hb exec -T db'
   echo "réseaux : $(docker network inspect -f '{{.Name}} internal={{.Internal}}' ${PROJ}_front ${PROJ}_back | paste -sd ' ')"
   chk "réseau back interne (sans route sortante)" '[ "$(docker network inspect -f "{{.Internal}}" ${PROJ}_back)" = true ]'
   for s in proxy app db; do docker inspect -f "$s rootfs_ro={{.HostConfig.ReadonlyRootfs}} cap_drop={{.HostConfig.CapDrop}} cap_add={{.HostConfig.CapAdd}} user={{.Config.User}} secopt={{.HostConfig.SecurityOpt}} mem={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}}" $(hb ps -q $s); done
-  chk "app : rootfs RO, CapDrop ALL, no-new-privileges, uid node(1000)" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}} {{.HostConfig.SecurityOpt}}" $(hb ps -q app))" = "true [ALL] node [no-new-privileges:true]" ] && [ "$(hb exec -T app id -u)" = 1000 ] && ! hb exec -T app sh -c "touch /app/x" 2>/dev/null'
+  chk "app : rootfs RO, CapDrop ALL, no-new-privileges, uid node(1000)" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}} {{.HostConfig.SecurityOpt}}" $(hb ps -q app))" = "true [ALL] node [no-new-privileges:true]" ] && [ "$(hb exec -T app id -u)" = 1000 ] && qa_readonly_fs /app hb exec -T app'
   chk "proxy : rootfs RO, CapDrop ALL + NET_BIND_SERVICE seul, no-new-privileges" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.CapAdd}} {{.HostConfig.SecurityOpt}}" $(hb ps -q proxy))" = "true [ALL] [CAP_NET_BIND_SERVICE] [no-new-privileges:true]" ]'
   chk "quotas mémoire appliqués (proxy 128M, app 256M, db 512M)" '[ "$(for s in proxy app db; do docker inspect -f "{{.HostConfig.Memory}}" $(hb ps -q $s); done | paste -sd " ")" = "134217728 268435456 536870912" ]'
   echo "db : système de fichiers inscriptible, capacités par défaut (configuration du jeu, limite consignée)"
@@ -143,8 +151,8 @@ logs_check() {
   echo "--- statuts HTTP vus par le frontal :"; grep '"request"' "$work/proxy.log" | jq -r .status | sort | uniq -c
   chk "app : démarrage en mode postgresql (pas volatile)" 'grep -q "GuildOps Web prêt — postgresql" "$work/app.log" && ! grep -qi volatile "$work/app.log"'
   chk "frontal : une ligne JSON par requête" 'grep "\"request\"" "$work/proxy.log" | tail -5 | jq -e .request >/dev/null'
-  local tok; tok=$(jq -r .token "$work/etat/inv.json")
-  chk "aucun mot de passe ni jeton dans les journaux des 3 services" '! grep -qF "$PW" "$work"/app.log "$work"/proxy.log "$work"/db.log && ! grep -qF "$tok" "$work"/app.log "$work"/proxy.log "$work"/db.log'
+  local tok; tok=$(jq -er .token "$work/etat/inv.json") || tok=''
+  chk "aucun mot de passe ni jeton dans les journaux des 3 services" '[ -n "$tok" ] && absent_f "$PW" "$work"/app.log "$work"/proxy.log "$work"/db.log && absent_f "$tok" "$work"/app.log "$work"/proxy.log "$work"/db.log'
   cp "$work/proxy.log" "$out/journal-proxy.jsonl"; redact < "$work/app.log" > "$out/journal-app.log"
   [ $fails = 0 ]
 }
@@ -152,10 +160,8 @@ step journaux logs_check
 
 # --- 7. Destruction vérifiée ---
 destroy() {
-  hb down -v --remove-orphans
-  local left; left=$(docker ps -aq --filter label=com.docker.compose.project=$PROJ; docker volume ls -q --filter label=com.docker.compose.project=$PROJ; docker network ls -q --filter label=com.docker.compose.project=$PROJ)
-  [ -z "$left" ] || { echo "RESTE : $left"; return 1; }; echo "aucun conteneur, volume ni réseau $PROJ restant"
-  docker volume ls -q | sort > "$work/volumes-apres.txt"
+  ( qa_destroy "$PROJ" hb down -v --remove-orphans ) || return 1
+  docker volume ls -q | sort > "$work/volumes-apres.txt" || return 1
   local gone; gone=$(comm -23 "$work/volumes-avant.txt" "$work/volumes-apres.txt" | grep -v "^${PROJ}_")
   echo "volumes d'autres piles disparus pendant la recette : ${gone:-aucun}"
   [ -z "$(echo "$gone" | grep -Ev '^(infal105-b|infal105-c|infal105-lab)' )" ]
@@ -164,8 +170,8 @@ step destruction destroy
 
 # --- 8. Hygiène des preuves ---
 hygiene() {
-  local tok; tok=$(jq -r .token "$work/etat/inv.json")
-  ! grep -rqF "$PW" "$out" && ! grep -rqF "$tok" "$out" && echo "ni mot de passe ni jeton dans $(basename "$out")/"
+  local tok; tok=$(jq -er .token "$work/etat/inv.json") || { echo "jeton illisible : aucun verdict"; return 1; }
+  absent_f "$PW" "$out" && absent_f "$tok" "$out" && echo "ni mot de passe ni jeton dans $(basename "$out")/"
 }
 step hygiene-preuves hygiene
 rm -rf "$work"

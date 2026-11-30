@@ -12,8 +12,12 @@
 # Ressources (toutes préfixées infal105-d-tls, étiquetées infal105.lot=d, détruites en fin) :
 #   réseau interne infal105-d-tls-net, volume infal105-d-tls-certs, conteneurs infal105-d-tls-*.
 # Aucun port publié sur l'hôte. Aucun secret affiché : le mot de passe de labo est masqué dans les journaux.
+# Fail-closed (corrections du lot A, qualification/lib/qa-lib.sh) : un cas « refuse » n'est PASS que si
+# l'artefact a réellement démarré puis s'est arrêté en erreur ; un docker run en échec est une erreur
+# d'outillage. Préflight et nettoyage par inventaire (nom ou projet), inventaire impossible = échec.
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../.." && pwd)
+. "$kit/qualification/lib/qa-lib.sh"
 out=$(mkdir -p "${1:-$kit/qualification/lot-d/logs/tls-pg}" && cd "${1:-$kit/qualification/lot-d/logs/tls-pg}" && pwd)
 work="$kit/qualification/lot-d/work/tls"; rm -rf "$work"; mkdir -p "$work"/{ca,srv,env}; chmod 700 "$work"
 P=infal105-d-tls NET=infal105-d-tls-net VOL=infal105-d-tls-certs DB=infal105-d-tls-db LBL=infal105.lot=d
@@ -25,16 +29,20 @@ results="$out/results.tsv"; printf 'n\tcas\thote\tparametres\tattendu\tobserve\t
 n=0 failed=0
 exec > >(redact | tee "$out/00-deroulement.log") 2>&1
 
-cleanup() {
-  docker ps -aq --filter label=$LBL --filter name=$P | xargs -r docker rm -f >/dev/null
-  docker volume rm $VOL >/dev/null 2>&1; docker network rm $NET >/dev/null 2>&1
+cleanup() { # ressources de ce script uniquement : préfixe $P ET label $LBL ; absence vérifiée par l'appelant
+  local ids r=0; ids=$(docker ps -aq --filter label=$LBL --filter name=$P) || return 1
+  [ -z "$ids" ] || docker rm -f $ids >/dev/null || r=1
+  if docker volume inspect $VOL >/dev/null 2>&1; then docker volume rm $VOL >/dev/null || r=1; fi
+  if docker network inspect $NET >/dev/null 2>&1; then docker network rm $NET >/dev/null || r=1; fi
+  return $r
 }
 
 echo "== préflight"
-echo "date_utc=$(date -u +%FT%TZ) kit_sha=$(git -C "$kit" rev-parse HEAD) modifs_kit=$(git -C "$kit" status --porcelain | wc -l)"
-echo "app=$APP_IMAGE"; echo "postgres=$POSTGRES_IMAGE"; openssl version; docker version --format 'docker_server={{.Server.Version}}'
-if [ -n "$(docker ps -aq --filter name=$P)$(docker volume ls -q --filter name=$P)$(docker network ls -q --filter name=$P)" ]; then
-  echo "ressources $P déjà présentes : arrêt (rien supprimé)"; exit 1; fi
+echo "date_utc=$(date -u +%FT%TZ)"
+( qa_kit_clean "$kit" qualification/lot-d/tls-pg.sh qualification/lib oci guildops.lock.json && qa_engine_check ) || { echo "préflight en échec : arrêt (rien créé)"; exit 1; }
+node "$kit/oci/lock.mjs" check-ref "$APP_IMAGE" || { echo "image applicative hors verrou : arrêt"; exit 1; }
+echo "app=$APP_IMAGE"; echo "postgres=$POSTGRES_IMAGE"; openssl version
+( qa_assert_absent "$P" ) || { echo "ressources $P déjà présentes ou inventaire impossible : arrêt (rien supprimé)"; exit 1; }
 docker run --rm --entrypoint node "$APP_IMAGE" -p '"node="+process.version+" pg="+require("/app/node_modules/pg/package.json").version+" pg-connection-string="+require("/app/node_modules/pg-connection-string/package.json").version+" openssl="+process.versions.openssl'
 
 echo "== magasin de CA intégré à Node dans l'artefact (quelles racines publiques sont reconnues sans fichier ?)"
@@ -63,16 +71,19 @@ gen() {
 gen | tee "$out/02-pki-labo.log"; [ "${PIPESTATUS[0]}" = 0 ] || { echo "génération PKI en échec"; exit 1; }
 
 echo "== PostgreSQL 17 (image du verrou) en TLS, hostssl uniquement, réseau interne sans port publié"
-docker network create --internal --label $LBL $NET >/dev/null
-docker volume create --label $LBL $VOL >/dev/null
+trap 'cleanup' EXIT
+infra_ko() { echo "infrastructure de test en échec ($1) : aucun cas exécuté"; exit 1; }
+docker network create --internal --label $LBL $NET >/dev/null || infra_ko "réseau"
+docker volume create --label $LBL $VOL >/dev/null || infra_ko "volume"
 docker run --rm --label $LBL --name $P-init -v $VOL:/certs -v "$work/srv":/src:ro --entrypoint sh "$POSTGRES_IMAGE" -c \
-  'cp /src/server.crt /src/server.key /src/pg_hba.conf /certs/ && chown postgres:postgres /certs/* && chmod 600 /certs/server.key && chmod 644 /certs/server.crt /certs/pg_hba.conf'
+  'cp /src/server.crt /src/server.key /src/pg_hba.conf /certs/ && chown postgres:postgres /certs/* && chmod 600 /certs/server.key && chmod 644 /certs/server.crt /certs/pg_hba.conf' || infra_ko "copie des certificats"
 docker run -d --name $DB --label $LBL --network $NET --network-alias db-tls --network-alias pg-autre-nom \
   -e POSTGRES_USER=guildops -e POSTGRES_DB=guildops --env-file <(printf 'POSTGRES_PASSWORD=%s\n' "$PW") \
   -v $VOL:/certs:ro --health-cmd 'pg_isready -U guildops -d guildops' --health-interval 2s \
   "$POSTGRES_IMAGE" -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key \
-  -c hba_file=/certs/pg_hba.conf -c ssl_min_protocol_version=TLSv1.2 >/dev/null
+  -c hba_file=/certs/pg_hba.conf -c ssl_min_protocol_version=TLSv1.2 >/dev/null || infra_ko "démarrage PostgreSQL"
 for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' $DB)" = healthy ] && break; sleep 1; done
+[ "$(docker inspect -f '{{.State.Health.Status}}' $DB)" = healthy ] || infra_ko "PostgreSQL non sain"
 docker exec $DB psql -U guildops -d guildops -Atc "select 'ssl='||current_setting('ssl')||' min='||current_setting('ssl_min_protocol_version')||' '||version()" | tee "$out/03-serveur.log"
 docker exec $DB cat /certs/pg_hba.conf >> "$out/03-serveur.log"
 
@@ -90,10 +101,15 @@ case_run() {
   {
     echo "cas=$name role=${CU:-guildops} base=${CDB:-guildops} hote=$host parametres=${query:-<aucun>} options_docker=${shown:-<aucune>} attendu=$expect"
     echo "image=$APP_IMAGE (commande par défaut du Dockerfile sauf adaptateur indiqué)"
-    docker run -d --name "$c" --label $LBL --network $NET --read-only --tmpfs /tmp --cap-drop ALL \
-      --security-opt no-new-privileges -v "$work/ca":/ca:ro --env-file "$work/env/$name.env" "$@" "$APP_IMAGE" "${after[@]}" >/dev/null
+    if ! docker run -d --name "$c" --label $LBL --network $NET --read-only --tmpfs /tmp --cap-drop ALL \
+      --security-opt no-new-privileges -v "$work/ca":/ca:ro --env-file "$work/env/$name.env" "$@" "$APP_IMAGE" "${after[@]}" >/dev/null; then
+      obs=erreur-outillage; echo "docker run en échec : aucun verdict"
+    fi
     for i in $(seq 40); do
-      if [ "$(docker inspect -f '{{.State.Running}}' "$c")" != true ]; then obs=refuse; break; fi
+      [ -z "$obs" ] || break
+      local stt; stt=$(docker inspect -f '{{.State.Running}} {{.State.ExitCode}}' "$c") || { obs=erreur-outillage; echo "docker inspect en échec"; break; }
+      # refus = l'application s'est ARRÊTÉE en erreur (code ≠ 0) ; un arrêt à 0 n'est pas un refus TLS.
+      if [ "${stt% *}" != true ]; then [ "${stt#* }" != 0 ] && obs=refuse || obs=arret-inattendu; break; fi
       if docker exec "$c" node -e "fetch('http://localhost:8080/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then obs=accepte; break; fi
       sleep 0.5
     done
@@ -107,7 +123,7 @@ case_run() {
       [ "${CDB:-guildops}" = guildops ] || docker exec $DB psql -U guildops -d "$CDB" -Atc "select 'tables: '||string_agg(tablename||'(proprietaire '||tableowner||')', ', ' order by tablename) from pg_tables where schemaname='public'"
     fi
     echo "observe=$obs"
-    docker rm -f "$c" >/dev/null
+    docker rm -f "$c" >/dev/null 2>&1
   } > "$raw" 2>&1
   redact < "$raw" > "$out/$log"; rm -f "$raw"
   obs=$(sed -n 's/^observe=//p' "$out/$log" | tail -1)
@@ -171,9 +187,8 @@ CU=guildops_owner CPW=$OPW CDB=guildops_perm case_run perm-proprietaire-redemarr
 redact < "$out/30-roles-permissions.log" > "$work/p.log" && mv "$work/p.log" "$out/30-roles-permissions.log"
 
 echo "== nettoyage"
-cleanup
-left=$(docker ps -aq --filter name=$P; docker volume ls -q --filter name=$P; docker network ls -q --filter name=$P)
-[ -z "$left" ] && echo "aucun conteneur, volume ni réseau $P restant" || { echo "RESTE : $left"; failed=$((failed+1)); }
+trap - EXIT
+( qa_destroy "$P" cleanup ) || failed=$((failed+1))
 rm -rf "$work"
 echo; column -t -s $'\t' "$results"
 echo "cas en écart : $failed"
