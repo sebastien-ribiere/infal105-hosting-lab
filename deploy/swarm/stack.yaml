@@ -58,6 +58,8 @@ services:
     # « $$ » échappe l'interpolation de docker stack deploy. Le processus node reçoit la
     # variable dans son environnement (visible par docker exec, donc par le propriétaire du
     # moteur) ; elle n'apparaît pas dans la spécification du service (docker service inspect).
+    # application_name = guildops-<ID court du conteneur> : identifie chaque tâche dans
+    # pg_stat_activity, car la VIP Swarm masque l'adresse source (NAT du répartiteur IPVS).
     entrypoint:
       - /bin/sh
       - -c
@@ -65,7 +67,7 @@ services:
         set -eu
         pw=$$(cat /run/secrets/db_password)
         case "$$pw" in ''|*[!0-9a-f]*) echo "secret db_password : valeur hexadécimale attendue" >&2; exit 64;; esac
-        export DATABASE_URL="postgres://guildops:$$pw@db:5432/guildops"
+        export DATABASE_URL="postgres://guildops:$$pw@db:5432/guildops?application_name=guildops-$${HOSTNAME:-inconnu}"
         unset pw
         exec node src/server.mjs
     secrets:

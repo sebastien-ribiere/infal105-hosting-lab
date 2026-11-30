@@ -263,7 +263,8 @@ ingress_demo() {
   echo "hôte -> 127.0.0.1:$INGRESS_PORT : HTTP $via_lo   (000 = refusé : rien n'est publié sur l'hôte)"
   echo "écoutes de l'hôte sur $INGRESS_PORT : $hostss ; docker port $DIND : [$(docker port $DIND)]"
   echo "écoutes de l'hôte sur les ports Swarm 2377/7946 : $(ss -ltnH | grep -cE ':(2377|7946) ')"
-  D service update --detach=false --publish-rm $INGRESS_PORT ${STACK}_app 2>&1 | quiet
+  # Le retrait désigne le port CIBLE (8080) : avec le port publié, rien n'est retiré (constaté au passage 2).
+  D service update --detach=false --publish-rm 8080 ${STACK}_app 2>&1 | quiet
   wait_tasks 1
   echo "après retrait : Endpoint.Ports=$(D service inspect ${STACK}_app --format '{{json .Endpoint.Ports}}')"
   [ "$via_ip" = 200 ] && [ "$via_lo" = 000 ] && [ "$hostss" = 0 ] && [ -z "$(docker port $DIND)" ] && endpoint_none ${STACK}_app
@@ -357,14 +358,17 @@ step demarrage-simultane-3-repliques CA-B2 simultane
 
 connexions_pg() {
   echo "max_connections=$(psql_ -c 'show max_connections') ; pool pg du jeu : max 10 par réplique"
-  echo "## pg_stat_activity : connexions clientes par adresse source (réseau back) et état"
-  psql_ -F ' ' -c "select coalesce(host(client_addr),'socket-local'), state, count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' and pid <> pg_backend_pid() group by 1,2 order by 1,2"
-  echo "## correspondance IP back -> tâche"; app_tasks | awk '{print $4, $1}'
-  local addrs ips total; addrs=$(psql_ -c "select distinct host(client_addr) from pg_stat_activity where backend_type='client backend' and datname='guildops' and client_addr is not null" | sort)
-  ips=$(app_tasks | awk '{print $4}' | sort)
+  echo "## pg_stat_activity : connexions clientes par application_name (= guildops-<ID du conteneur>), adresse source et état"
+  psql_ -F ' ' -c "select application_name, coalesce(host(client_addr),'socket-local'), state, count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' and pid <> pg_backend_pid() group by 1,2,3 order by 1,2,3"
+  echo "## conteneurs applicatifs en cours (ID court = HOSTNAME) et adresses de tâche sur le réseau back"
+  for c in $(D ps -q --filter label=com.docker.swarm.service.name=${STACK}_app --filter status=running); do D inspect "$c" --format "$c {{.Name}} back={{(index .NetworkSettings.Networks \"${STACK}_back\").IPAddress}}"; done
+  local names ids total addrs; names=$(psql_ -c "select distinct application_name from pg_stat_activity where backend_type='client backend' and datname='guildops' and application_name like 'guildops-%'" | sort)
+  ids=$(D ps -q --filter label=com.docker.swarm.service.name=${STACK}_app --filter status=running | sed 's/^/guildops-/' | sort)
+  addrs=$(psql_ -c "select string_agg(distinct host(client_addr), ' ') from pg_stat_activity where backend_type='client backend' and datname='guildops'")
   total=$(psql_ -c "select count(*) from pg_stat_activity where backend_type='client backend' and pid <> pg_backend_pid()")
+  echo "adresses sources vues par PostgreSQL : $addrs (via la VIP de « db », IPVS masque l'adresse des tâches : NAT du répartiteur)"
   echo "connexions clientes : $total ; budget 3 x 10 = 30 (40 pendant un update start-first) <= max_connections"
-  [ "$addrs" = "$ips" ] && [ "$total" -le 30 ]
+  [ -n "$names" ] && [ "$names" = "$ids" ] && [ "$total" -le 30 ]
 }
 step connexions-pg-3-repliques CA-B2 connexions_pg
 
@@ -394,7 +398,7 @@ charge() { # charge REPLIQUES REPETITION
   echo "node scripts/load.mjs --base http://app:8080 --journeys 50 --concurrency 5 (client dans le réseau front, cible = VIP du service)"
   cli node /scripts/load.mjs --base http://app:8080 --journeys 50 --concurrency 5 --out /out/$base; local rc=$?
   echo "## connexions PostgreSQL juste après la charge (pool : connexions inactives gardées 10 s)"
-  psql_ -F ' ' -c "select coalesce(host(client_addr),'local'), count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' and pid <> pg_backend_pid() group by 1 order by 1"
+  psql_ -F ' ' -c "select application_name, count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' and pid <> pg_backend_pid() group by 1 order by 1"
   cli node /swarm/analyse-mesures.mjs metriques $ips > "$work/m1.jsonl"
   echo "## requêtes /api servies par chaque tâche pendant la charge (compteurs /metrics par processus)"
   jq -rn --slurpfile a "$work/m0.jsonl" --slurpfile b "$work/m1.jsonl" '$b[] as $x | ($a[] | select(.ip == $x.ip)) as $y | "\($x.ip) \($x.requetes_api - $y.requetes_api)"'
@@ -426,6 +430,7 @@ sonde_start() {
   local first; first=$(grep -m1 ',game,200,true,' "$out/sonde/sonde.csv" | cut -d, -f1)
   echo "sonde : scripts/probe.mjs toutes les 250 ms (healthz, readyz, route de jeu) vers la VIP app:8080"
   echo "premier succès constaté (route de jeu) : $first"; ev sonde-active
+  echo "référence de 10 s avant tout changement"; sleep 10
   [ -n "$first" ]
 }
 pg_sampler() { # échantillonne pg_stat_activity chaque seconde jusqu'à l'arrêt (fichier CSV)

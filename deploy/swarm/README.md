@@ -121,10 +121,11 @@ Pour observer des démarrages simultanés sur une base neuve, supprimez la pile 
 
 ```bash
 docker exec $(docker ps -q -f label=com.docker.swarm.service.name=guildops_db) psql -U guildops -d guildops -c \
- "select host(client_addr), state, count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' group by 1,2 order by 1"
+ "select application_name, host(client_addr), state, count(*) from pg_stat_activity where backend_type='client backend' and datname='guildops' group by 1,2,3 order by 1"
+docker ps -q -f label=com.docker.swarm.service.name=guildops_app      # ID courts = suffixes des application_name
 ```
 
-Budget : un pool de 10 connexions au plus par réplique, soit 3 × 10 = 30, et 40 pendant une mise à jour `start-first`, qui ajoute une 4ᵉ tâche. C'est sous la limite PostgreSQL par défaut (`max_connections` = 100). Les adresses sont celles des tâches sur le réseau `back`.
+Budget : un pool de 10 connexions au plus par réplique, soit 3 × 10 = 30, et 40 pendant une mise à jour `start-first`, qui ajoute une 4ᵉ tâche. C'est sous la limite PostgreSQL par défaut (`max_connections` = 100). Toutes les connexions semblent venir de **la même adresse** : l'application joint la base par l'adresse virtuelle du service `db`, et le répartiteur IPVS de Swarm remplace l'adresse source (NAT). L'adaptateur de lancement ajoute donc `application_name=guildops-<ID du conteneur>` à `DATABASE_URL`, ce qui permet d'attribuer chaque connexion à une tâche.
 
 ## 7. Prouver la conservation du joueur entre répliques (15 min)
 
