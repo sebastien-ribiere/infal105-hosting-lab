@@ -10,51 +10,54 @@
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../../.." && pwd)
 . "$kit/qualification/lib/qa-lib.sh"
+. "$kit/qualification/lot-a/tests/lib-tests.sh"
 game=$(cd "${1:?usage: outillage.sh CHECKOUT_DU_JEU [SORTIE]}" && pwd)
 out=$(mkdir -p "${2:-$kit/qualification/lot-a/logs/outillage}" && cd "${2:-$kit/qualification/lot-a/logs/outillage}" && pwd)
-R=$(openssl rand -hex 3)
+R=${INFAL105_TOUT_ID:-$(openssl rand -hex 3)}
+[[ "$R" =~ ^[a-z0-9]{6}$ ]] || { echo "INFAL105_TOUT_ID invalide (6 caractères a-z0-9)"; exit 2; }
 tmp="$kit/qualification/lot-a/work/tout-$R"; mkdir -p "$tmp"; chmod 700 "$kit/qualification/lot-a/work" "$tmp"
 results="$out/results.tsv"; printf 'n\tcas\tattendu\tstatut\tjournal\n' > "$results"
 n=0 failed=0 SUITE_OK=0
 STACK=infal105-qa-tout-$R
+PREFIXES=("infal105-qa-t1$R" "infal105-qa-t9$R" "infal105-qa-t2${R}a" "infal105-qa-t2${R}b" "$STACK" "intrus-$R" "orphelin-t2$R")
+STACK_CREEE=0
+# Nettoyage : uniquement après un préflight réussi ; uniquement les ressources ENREGISTRÉES et
+# possédées (étiquette infal105.tout=R, projet Compose de la pile) ; commandes exactes ; absence
+# vérifiée. Un nettoyage en échec rend la suite rouge.
 cleanup() {
-  docker rm -f "intrus-$R" >/dev/null 2>&1
-  docker compose -p "$STACK" down -v --remove-orphans >/dev/null 2>&1
-  for v in "infal105-qa-t2$R""a_guildops-data"; do docker volume rm "$v" >/dev/null 2>&1; done
-  docker network rm "orphelin-t2$R" >/dev/null 2>&1
+  local clean=1 p left
+  if [ "$STACK_CREEE" = 1 ]; then
+    left=$(qa_resources "$STACK") || { echo "!! inventaire $STACK impossible"; clean=0; }
+    if [ $clean = 1 ] && [ -n "$left" ]; then
+      if grep -Ev "	$STACK\$" <<<"$left" | grep -q .; then echo "!! ressources « $STACK » hors projet : $(tr '\n' ';' <<<"$left")"; fi
+      "${S[@]}" down -v --remove-orphans >/dev/null 2>&1 || { echo "!! down de la pile de test en échec"; clean=0; }
+    fi
+  fi
+  [ -f "$tmp/crees" ] && { tac "$tmp/crees" > "$tmp/crees.inv"; tac_crees="$tmp/crees.inv" detruire_crees "$R" || clean=0; }
+  for p in "${PREFIXES[@]}"; do
+    left=$(qa_resources "$p") || { echo "!! inventaire $p impossible"; clean=0; continue; }
+    [ -z "$left" ] || { echo "!! restes « $p » : $(tr '\n' ';' <<<"$left")"; clean=0; }
+  done
   rm -rf "$tmp"
   echo; column -t -s $'\t' "$results"
-  # Verdict positif seulement si la suite est allée à son terme, sans écart (jamais « 0 cas = conforme »).
-  if [ "$SUITE_OK" = 1 ] && [ "$failed" = 0 ] && [ "$n" -gt 0 ]; then echo "RÉSULTAT OUTILLAGE : TOUS LES DÉFAUTS DÉTECTÉS ($n cas)"
-  else echo "RÉSULTAT OUTILLAGE : ÉCHEC ($failed cas non conforme(s) sur $n exécuté(s) ; suite $([ "$SUITE_OK" = 1 ] && echo complète || echo INCOMPLÈTE))"; exit 1; fi
+  [ $clean = 1 ] && echo "nettoyage de la suite vérifié : aucune ressource restante" || echo "NETTOYAGE DE LA SUITE EN ÉCHEC"
+  # Verdict positif seulement si la suite est allée à son terme, sans écart, nettoyage compris.
+  if [ "$SUITE_OK" = 1 ] && [ "$failed" = 0 ] && [ "$n" -gt 0 ] && [ $clean = 1 ]; then echo "RÉSULTAT OUTILLAGE : TOUS LES DÉFAUTS DÉTECTÉS ($n cas)"
+  else echo "RÉSULTAT OUTILLAGE : ÉCHEC ($failed cas non conforme(s) sur $n exécuté(s) ; suite $([ "$SUITE_OK" = 1 ] && echo complète || echo INCOMPLÈTE) ; nettoyage $([ $clean = 1 ] && echo vérifié || echo EN ÉCHEC))"; exit 1; fi
 }
-trap cleanup EXIT
 
-# cas NOM ATTENDU fonction : la fonction renvoie 0 si le comportement attendu est constaté.
-cas() {
-  local name=$1 want=$2; shift 2; n=$((n+1)); local log; log=$(printf '%02d-%s.log' "$n" "$name")
-  echo "== [$n] $name — attendu : $want"
-  ( set -o pipefail; "$@" ) > "$out/$log" 2>&1; local rc=$?
-  local st=CONFORME; [ $rc = 0 ] || { st="NON-CONFORME(rc=$rc)"; failed=$((failed+1)); }
-  printf '%s\t%s\t%s\t%s\t%s\n' "$n" "$name" "$want" "$st" "$log" >> "$results"; echo "   -> $st"
+# Préflight de la suite : AVANT tout piège de nettoyage. Refus = arrêt sans aucune mutation.
+suite_preflight() {
+  ( qa_kit_clean "$kit" qualification/lib 'qualification/lot-a/*.sh' qualification/lot-a/tests oci guildops.lock.json ) || return 1
+  ( qa_engine_check ) || return 1
+  local p; for p in "${PREFIXES[@]}"; do ( qa_assert_absent "$p" ) || return 1; done
 }
-# doit_echouer LIBELLÉ MOTIF commande... : rc≠0, MOTIF présent, aucun PASS final dans la sortie.
-doit_echouer() {
-  local l=$1 pat=$2 o rc=0; shift 2
-  o=$("$@" 2>&1) || rc=$?
-  printf '%s\n' "$o" | sed 's/^/    | /'
-  if [ $rc = 0 ]; then echo "ÉCART [$l] : succès (rc=0) alors qu'un échec était attendu"; return 1; fi
-  if ! grep -Eq -- "$pat" <<<"$o"; then echo "ÉCART [$l] : échec rc=$rc sans le motif attendu « $pat » (cause inattendue)"; return 1; fi
-  if grep -Eq 'VERDICT PASS|RÉSULTAT : PASS|^OK relevés identiques|^OK identité et inventaire restaurés|^OK « [^»]* » détruit' <<<"$o"; then echo "ÉCART [$l] : PASS trompeur dans la sortie"; return 1; fi
-  echo "DÉTECTÉ [$l] : rc=$rc, motif « $pat »"
-}
-doit_reussir() { local l=$1 rc=0; shift; ( "$@" ) > "$tmp/pos.log" 2>&1 || rc=$?; sed 's/^/    | /' "$tmp/pos.log"; [ $rc = 0 ] && echo "CONTRÔLE POSITIF [$l] : OK" || { echo "CONTRÔLE POSITIF [$l] en échec (rc=$rc) : le cas ne prouverait rien"; return 1; }; }
-aucune_ressource() { local left; left=$(qa_resources "$1") || return 1; [ -z "$left" ] && echo "aucune ressource « $1 » créée" || { echo "ÉCART : ressources « $1 » : $left"; return 1; }; }
-
-# Préflight de la suite
-( set -e; qa_kit_clean "$kit" qualification/lib 'qualification/lot-a/*.sh' qualification/lot-a/tests oci guildops.lock.json; qa_engine_check ) > "$out/00-preflight.log" 2>&1 \
-  || { cat "$out/00-preflight.log"; echo "préflight de la suite en échec"; exit 1; }
+if ! suite_preflight > "$out/00-preflight.log" 2>&1; then
+  cat "$out/00-preflight.log"; rm -rf "$tmp"
+  echo "RÉSULTAT OUTILLAGE : ÉCHEC (préflight refusé : aucune ressource créée ni détruite)"; exit 1
+fi
 cat "$out/00-preflight.log"
+trap cleanup EXIT
 
 # ------------------------------------------------------------------------------------------
 # 1. Mauvais SHA applicatif : arrêt au préflight, aucune ressource créée ni détruite
@@ -79,12 +82,12 @@ cas reference-hors-verrou "arrêt préflight" t_ref_hors_verrou
 # 2. Volume (et réseau) préexistants : refus, et la ressource étrangère n'est PAS détruite
 t_volume_preexistant() {
   local run=t2${R}a vol="infal105-qa-t2${R}a_guildops-data"
-  docker volume create "$vol" >/dev/null || return 1
+  cree volume "$vol"; docker volume create --label infal105.tout="$R" "$vol" >/dev/null || return 1
   docker run --rm -v "$vol:/d" "$(node "$kit/oci/lock.mjs" env | sed -n 's/^POSTGRES_IMAGE=//p')" sh -c 'echo donnees-etrangeres > /d/temoin' || return 1
   INFAL105_RUN_ID=$run doit_echouer "volume préexistant" "ressources « infal105-qa-$run » présentes.*$vol" "$kit/qualification/lot-a/recette.sh" "$game" "$tmp/out-t2" || return 1
   docker volume inspect "$vol" >/dev/null && echo "volume étranger conservé : $vol" || { echo "ÉCART : volume détruit"; return 1; }
   # Réseau orphelin rattaché au projet par son label (nom différent) : détecté aussi.
-  docker network create --label com.docker.compose.project="infal105-qa-t2${R}b" "orphelin-t2$R" >/dev/null || return 1
+  cree reseau "orphelin-t2$R"; docker network create --label infal105.tout="$R" --label com.docker.compose.project="infal105-qa-t2${R}b" "orphelin-t2$R" >/dev/null || return 1
   INFAL105_RUN_ID=t2${R}b doit_echouer "réseau orphelin étiqueté" "orphelin-t2$R" "$kit/qualification/lot-a/recette.sh" "$game" "$tmp/out-t2b" || return 1
   docker network inspect "orphelin-t2$R" >/dev/null && echo "réseau étranger conservé" || return 1
 }
@@ -98,6 +101,7 @@ S=(docker compose -p "$STACK" --env-file "$tmp/s.env" --env-file "$tmp/images.en
 psql_s() { "${S[@]}" exec -T db psql -U guildops -d guildops "$@"; }
 SQL="$game/scripts/integrity.sql"
 printf 'Authorization: Bearer demo-token-termine\n' > "$tmp/demo.hdr"; printf 'Authorization: Bearer jeton-inconnu\n' > "$tmp/bad.hdr"
+STACK_CREEE=1
 pile() { qa_assert_absent "$STACK" && "${S[@]}" up -d --wait && "${S[@]}" exec -T app node src/seed.mjs --yes; }
 cas pile-de-test "pile saine (contrôle positif)" doit_reussir "pile de test" pile
 
@@ -189,7 +193,7 @@ cas deux-cibles-identiques "refus (code 2) avant tout appel" t_cibles
 # 6. Échec de nettoyage
 t_nettoyage() {
   # a) un conteneur étranger au projet retient le volume : « down -v » ne peut pas tout supprimer
-  docker run -d --name "intrus-$R" -v "${STACK}_guildops-data:/d" "$(sed -n 's/^POSTGRES_IMAGE=//p' "$tmp/images.env")" sleep 600 >/dev/null || return 1
+  cree conteneur "intrus-$R"; docker run -d --name "intrus-$R" --label infal105.tout="$R" -v "${STACK}_guildops-data:/d" "$(sed -n 's/^POSTGRES_IMAGE=//p' "$tmp/images.env")" sleep 600 >/dev/null || return 1
   doit_echouer "volume retenu" "restes « $STACK ».*${STACK}_guildops-data|destruction « $STACK »" qa_destroy "$STACK" "${S[@]}" down -v --remove-orphans || return 1
   # b) commande de destruction en échec alors qu'il ne reste rien
   docker rm -f "intrus-$R" >/dev/null; docker volume rm "${STACK}_guildops-data" >/dev/null || return 1

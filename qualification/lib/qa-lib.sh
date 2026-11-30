@@ -20,8 +20,10 @@ qa_must() { local l=$1; shift; if "$@"; then qa_ok "$l"; else qa_die "$l (rc=$?)
 qa_http_code() { local u=$1; shift; curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@" "$u" || true; }
 
 # --- Ressources Docker d'un run -------------------------------------------------------------
-# qa_resources PRÉFIXE : liste « type nom » de tout conteneur, volume ou réseau dont le NOM ou le
-# projet Compose commence par PRÉFIXE suivi de rien, « - » ou « _ ». Échoue si docker échoue.
+# qa_resources PRÉFIXE : liste « type<TAB>nom<TAB>projet » de tout conteneur, volume ou réseau dont
+# le NOM ou le projet Compose commence par PRÉFIXE suivi de rien, « - » ou « _ ».
+# Code 0 : inventaire établi (sortie vide = aucune ressource). Code ≠ 0 : inventaire IMPOSSIBLE
+# (docker en échec) — à ne jamais confondre avec « aucune ressource ».
 qa_resources() {
   local p=$1 c v n
   [[ "$p" =~ ^[a-z0-9][a-z0-9-]{5,}$ ]] || qa_die "préfixe de ressources invalide « $p »"
@@ -30,11 +32,27 @@ qa_resources() {
   n=$(docker network ls --format '{{.Name}}	{{.Label "com.docker.compose.project"}}') || qa_die "docker network ls en échec"
   local re="^${p}([-_].*)?\$"
   { sed 's/^/conteneur	/' <<<"$c"; sed 's/^/volume	/' <<<"$v"; sed 's/^/reseau	/' <<<"$n"; } |
-    awk -F'\t' -v re="$re" 'NF>=2 && ($2 ~ re || $3 ~ re) { print $1, $2 }'
+    awk -F'\t' -v re="$re" 'NF>=2 && ($2 ~ re || $3 ~ re) { print $1 "\t" $2 "\t" $3 }'
+}
+# qa_owned RUN "PROJETS..." < inventaire : 0 si CHAQUE ressource appartient au run — projet Compose
+# du run, ou conteneur étiqueté infal105.run=RUN. Les ressources étrangères sont listées, code 1 ;
+# label illisible = code 2. Un nom ne suffit jamais à établir la propriété.
+qa_owned() {
+  local run=$1 projects=" $2 " t name proj lab foreign=0
+  while IFS=$'\t' read -r t name proj; do
+    [ -n "$name" ] || continue
+    [ -n "$proj" ] && [[ "$projects" == *" $proj "* ]] && continue
+    if [ "$t" = conteneur ]; then
+      lab=$(docker inspect -f '{{index .Config.Labels "infal105.run"}}' "$name" 2>/dev/null) || { echo "label illisible : $t $name" >&2; return 2; }
+      [ "$lab" = "$run" ] && continue
+    fi
+    echo "non possédée par le run $run : $t $name (projet « $proj »)" >&2; foreign=1
+  done
+  return $foreign
 }
 # qa_assert_absent PRÉFIXE : aucune ressource du préfixe ; échoue sinon (ou si docker échoue).
 qa_assert_absent() {
-  local left; left=$(qa_resources "$1") || exit 1
+  local left; left=$(qa_resources "$1") || qa_die "inventaire des ressources « $1 » impossible"
   [ -z "$left" ] || qa_die "ressources « $1 » présentes : $(tr '\n' ';' <<<"$left")"
   qa_ok "aucun conteneur, volume ni réseau « $1 »"
 }
@@ -127,4 +145,56 @@ qa_kit_clean() {
     echo "AVERTISSEMENT kit modifié accepté : preuve NON rattachée au SHA"
   else qa_ok "scripts exécutés = HEAD du kit"; fi
   (cd "$k" && git ls-files -z -- "$@" | xargs -0 sha256sum)
+}
+
+# --- Contrôles d'isolation dans un conteneur ------------------------------------------------
+# Un échec de « docker exec » (moteur indisponible, conteneur absent, outil manquant) n'est JAMAIS
+# une preuve d'isolation : chaque contrôle exige d'abord une exécution prouvée (contrôle positif),
+# puis le code ou le motif attendu, rapporté par le conteneur lui-même.
+# qa_exec_proven EXEC... : « EXEC sh -c 'echo exec-ok' » doit afficher exactement exec-ok.
+qa_exec_proven() {
+  local o rc=0; o=$("$@" sh -c 'echo exec-ok' 2>&1) || rc=$?
+  [ "$rc" = 0 ] && [ "$o" = exec-ok ] || qa_die "erreur d'outillage : exécution impossible dans le conteneur (rc=$rc : $(head -c 200 <<<"$o"))"
+}
+# qa_no_egress EXEC... : aucune connexion TCP sortante vers 1.1.1.1:443 (refus, réseau injoignable
+# ou délai de 3 s), constaté par bash DANS le conteneur.
+qa_no_egress() {
+  qa_exec_proven "$@"
+  local o rc=0; o=$("$@" bash -c 'timeout 3 bash -c "</dev/tcp/1.1.1.1/443" 2>/dev/null; echo "rc=$?"' 2>&1) || rc=$?
+  [ "$rc" = 0 ] || qa_die "erreur d'outillage : sonde de sortie non exécutée (exec rc=$rc : $(head -c 200 <<<"$o"))"
+  case "$o" in
+    rc=0) qa_die "sortie réseau POSSIBLE (connexion 1.1.1.1:443 établie)";;
+    rc=1|rc=124) qa_ok "aucune sortie réseau (sonde $o : refus/injoignable ou délai)";;
+    *) qa_die "résultat de sonde inattendu « $o »";;
+  esac
+}
+# qa_readonly_fs CHEMIN EXEC... : l'écriture dans CHEMIN échoue avec « Read-only file system ».
+qa_readonly_fs() {
+  local d=$1; shift
+  qa_exec_proven "$@"
+  local o rc=0; o=$("$@" sh -c "touch '$d/.qa-ecriture' 2>&1; echo \"rc=\$?\"" 2>&1) || rc=$?
+  [ "$rc" = 0 ] || qa_die "erreur d'outillage : sonde d'écriture non exécutée (exec rc=$rc)"
+  case "$o" in
+    *"Read-only file system"*"rc=1") qa_ok "$d en lecture seule (Read-only file system)";;
+    *"rc=0") "$@" sh -c "rm -f '$d/.qa-ecriture'" >/dev/null 2>&1; qa_die "$d INSCRIPTIBLE";;
+    *) qa_die "résultat de sonde inattendu « $(tr '\n' ' ' <<<"$o") »";;
+  esac
+}
+
+# --- Nettoyage d'urgence -------------------------------------------------------------------
+# qa_emergency_cleanup PRÉFIXE RUN "PROJETS" FONCTION : à n'appeler qu'après un préflight réussi
+# (absence initiale prouvée). Inventaire impossible = échec (jamais « rien à nettoyer ») ; si une
+# ressource n'appartient pas au run (qa_owned), AUCUNE destruction ; sinon FONCTION (commandes
+# exactes du run) doit réussir et plus rien ne doit rester.
+qa_emergency_cleanup() {
+  local p=$1 run=$2 projects=$3 fn=$4 inv r=0
+  inv=$(qa_resources "$p") || { echo "!! inventaire des ressources $p IMPOSSIBLE : état inconnu, nettoyage non vérifié"; return 1; }
+  [ -z "$inv" ] && { echo "nettoyage d'urgence : aucune ressource $p"; return 0; }
+  echo "!! nettoyage d'urgence ; ressources présentes :"; sed 's/^/!!   /' <<<"$inv"
+  qa_owned "$run" "$projects" <<<"$inv" || { echo "!! propriété non établie : AUCUNE destruction"; return 1; }
+  "$fn" "$inv" || { echo "!! commande de destruction en échec"; r=1; }
+  inv=$(qa_resources "$p") || { echo "!! inventaire après nettoyage IMPOSSIBLE"; return 1; }
+  [ -z "$inv" ] || { echo "!! restes après nettoyage :"; sed 's/^/!!   /' <<<"$inv"; return 1; }
+  [ $r = 0 ] && echo "!! nettoyage d'urgence vérifié : aucune ressource $p restante"
+  return $r
 }

@@ -15,12 +15,11 @@ RUN=${INFAL105_RUN_ID:-$(openssl rand -hex 4)}
 PFX=infal105-inv-$RUN; APP2=$PFX-app2; net=${PFX}_default
 work="$kit/qualification/lot-a/work/$RUN"; mkdir -p "$work"; chmod 700 "$kit/qualification/lot-a/work" "$work"
 rc=0 PREFLIGHT_OK=0
+# Destruction du run : commandes exactes (même tableau P que pour la création).
+destroy_run() { if docker inspect "$APP2" >/dev/null 2>&1; then docker rm -f "$APP2" >/dev/null || return 1; fi; "${P[@]}" down -v --remove-orphans; }
 finish() {
   local r=$?
-  if [ "$PREFLIGHT_OK" = 1 ] && [ -n "$(qa_resources "$PFX" 2>/dev/null)" ]; then
-    echo "!! nettoyage d'urgence $PFX"; docker rm -f "$APP2" >/dev/null 2>&1; "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
-    [ -z "$(qa_resources "$PFX" 2>&1)" ] || { echo "!! restes $PFX"; rc=1; }
-  fi
+  if [ "$PREFLIGHT_OK" = 1 ]; then qa_emergency_cleanup "$PFX" "$RUN" "$PFX" destroy_run || rc=1; fi
   rm -rf "$work"
   [ "$r" = 0 ] && [ "$rc" = 0 ] || rc=1
   echo "RÉSULTAT : $([ $rc = 0 ] && echo PASS || echo FAIL) (run $RUN)"; exit $rc
@@ -28,19 +27,30 @@ finish() {
 trap finish EXIT
 trap 'exit 130' INT TERM
 
+# Préflight : chaque contrôle propage EXPLICITEMENT son code (pas d'errexit sous « || ») ;
+# en cas de refus, arrêt sans rien créer ni détruire (PREFLIGHT_OK reste 0).
+refuse() { echo "KO préflight : $*"; echo "préflight en échec : arrêt, rien créé ni détruit"; exit 1; }
 echo "## Préflight"
-( set -e
-  qa_kit_clean "$kit" qualification/lib qualification/lot-a/qualif-pilote-invariant.sh oci guildops.lock.json
-  qa_engine_check
-  node "$kit/oci/lock.mjs" check-checkout "$game"
-  node "$kit/oci/lock.mjs" env > "$work/images.env"
-  docker ps --format '{{.Ports}}' | grep -q ':18107->' && qa_die "port 18107 déjà publié dans le moteur"
-  qa_assert_absent "$PFX" ) || { echo "préflight en échec : arrêt, rien créé ni détruit"; exit 1; }
+( qa_kit_clean "$kit" qualification/lib qualification/lot-a/qualif-pilote-invariant.sh oci guildops.lock.json ) || refuse "scripts du kit"
+( qa_engine_check ) || refuse "moteur"
+node "$kit/oci/lock.mjs" check-checkout "$game" || refuse "checkout du jeu non conforme au verrou"
+node "$kit/oci/lock.mjs" env > "$work/images.env" || refuse "verrou invalide"
+GUILDOPS_IMAGE_A=$(sed -n 's/^GUILDOPS_IMAGE_A=//p' "$work/images.env"); [ -n "$GUILDOPS_IMAGE_A" ] || refuse "révision a absente du verrou"
+# Le pilote est qualifié sur la révision a : un GUILDOPS_IMAGE hérité ne doit pas la remplacer.
+if [ -n "${GUILDOPS_IMAGE:-}" ] && [ "$GUILDOPS_IMAGE" != "$GUILDOPS_IMAGE_A" ]; then
+  node "$kit/oci/lock.mjs" check-ref "$GUILDOPS_IMAGE" || true
+  refuse "GUILDOPS_IMAGE hérité ($GUILDOPS_IMAGE) différent de la révision a du verrou"
+fi
+pubs=$(docker ps --format '{{.Ports}}') || refuse "docker ps en échec"
+! grep -q ':18107->' <<<"$pubs" || refuse "port 18107 déjà publié dans le moteur"
+( qa_assert_absent "$PFX" ) || refuse "ressources du run préexistantes"
 set -a; . "$work/images.env"; set +a
-PREFLIGHT_OK=1
+export GUILDOPS_IMAGE=$GUILDOPS_IMAGE_A
+echo "-> préflight PASS (image $GUILDOPS_IMAGE)"
 umask 077
 pw=$(openssl rand -hex 16); printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18107\n' "$pw" > "$work/inv.env"
 P=(docker compose -p "$PFX" --env-file "$work/inv.env" --env-file "$work/images.env" -f "$game/compose.yaml" -f "$kit/oci/compose.pinned.yaml")
+PREFLIGHT_OK=1   # P défini : le nettoyage d'urgence peut reprendre les commandes exactes du run
 drv() { docker run --rm --network "$net" -v "$kit/qualification/lib:/drv:ro" -v "$work:/work" --user "$(id -u)" "$GUILDOPS_IMAGE_A" node /drv/invariant.mjs "$@"; }
 second() {
   docker run -d --name "$APP2" --label infal105.run="$RUN" --network "$net" -e DATABASE_URL="postgres://guildops:$pw@db:5432/guildops" "$GUILDOPS_IMAGE_A" >/dev/null || return 1
@@ -60,6 +70,8 @@ identities() { # preuve d'identité des cibles, côté orchestrateur
 }
 
 t "${P[@]}" up -d --wait
+app_image() ( qa_eq "image du service app" "$GUILDOPS_IMAGE_A" "$("${P[@]}" ps app --format '{{.Image}}')" )
+t app_image
 t second
 t identities
 t drv setup --target app1=http://$A1:8080 --state /work/inv-state.json
@@ -97,4 +109,4 @@ if [ $r = 1 ] && grep -q '"check":"lecture-profil".*"status":401' "$work/neg.log
 else echo "-> KO : échec absent ou dû à l'outillage (rc=$r)"; rc=1; fi
 
 echo "## Nettoyage (ressources de ce run uniquement)"
-( qa_destroy "$PFX" bash -c 'docker rm -f "$1" >/dev/null 2>&1; shift; "$@" down -v --remove-orphans' _ "$APP2" "${P[@]}" ) || rc=1
+( qa_destroy "$PFX" destroy_run ) || rc=1

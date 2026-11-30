@@ -39,15 +39,21 @@ step() { # step NOM commande...
   echo "   -> $st"
 }
 last_ok() { [ "$(tail -1 "$results" | cut -f3)" = PASS ]; }
+# Nettoyage d'urgence : seulement après un préflight réussi (absence initiale prouvée), seulement
+# des ressources dont la PROPRIÉTÉ est établie (projet Compose du run ou label infal105.run), avec
+# les commandes exactes du run (fichiers, env, cwd) ; retour et absence vérifiés. Un inventaire
+# impossible est un échec, jamais « rien à nettoyer ».
+destroy_run() { # $1 = inventaire établi ; commandes exactes du run, depuis le checkout du jeu
+  local r=0
+  ( cd "$game" && hb down -v --remove-orphans ) || { echo "!! down $P_HB en échec"; r=1; }
+  ( cd "$game" && rs down -v --remove-orphans ) || { echo "!! down $P_RS en échec"; r=1; }
+  ( cd "$game" && qa docker compose down -v --remove-orphans ) || { echo "!! down $P_QA en échec"; r=1; }
+  if grep -q $'^conteneur\t'"$TESTDB"$'\t' <<<"$1"; then docker rm -f "$TESTDB" >/dev/null || { echo "!! rm $TESTDB en échec"; r=1; }; fi
+  return $r
+}
 finish() {
   local rc=$?
-  # Ne détruit QUE les piles de ce run, et seulement si le préflight a établi qu'elles n'existaient pas.
-  if [ "$PREFLIGHT_OK" = 1 ] && [ -n "$(qa_resources "$PFX" 2>/dev/null)" ]; then
-    echo "!! nettoyage d'urgence des ressources $PFX"
-    for p in "$P_HB" "$P_RS" "$P_QA"; do docker compose -p "$p" down -v --remove-orphans >/dev/null 2>&1; done
-    docker rm -f "$TESTDB" >/dev/null 2>&1
-    left=$(qa_resources "$PFX" 2>&1); [ -z "$left" ] || { echo "!! restes : $left"; rc=1; }
-  fi
+  if [ "$PREFLIGHT_OK" = 1 ]; then qa_emergency_cleanup "$PFX" "$RUN" "$P_QA $P_RS $P_HB" destroy_run || rc=1; fi
   rm -rf "$work"
   [ -s "$results" ] && { echo; column -t -s $'\t' "$results"; }
   [ "$failed" = 0 ] || rc=1
@@ -85,7 +91,6 @@ preflight() {
 }
 step preflight preflight
 last_ok || { sed 's/^/   | /' "$out/01-preflight.log"; echo "préflight en échec : arrêt, aucune ressource créée ni détruite"; exit 1; }
-PREFLIGHT_OK=1
 set -a; . "$work/images.env"; set +a; export GUILDOPS_IMAGE=${GUILDOPS_IMAGE:-$GUILDOPS_IMAGE_A}
 REV=a; [ "$GUILDOPS_IMAGE" = "${GUILDOPS_IMAGE_B:-}" ] && REV=b
 umask 077
@@ -99,6 +104,7 @@ QA_FILES="compose.yaml:$kit/oci/compose.pinned.yaml"
 qa()  { COMPOSE_PROJECT_NAME=$P_QA COMPOSE_FILE=$QA_FILES COMPOSE_ENV_FILES="$work/qa.env,$work/images.env" "$@"; }
 rs()  { docker compose -p "$P_RS" --env-file "$work/restore.env" --env-file "$work/images.env" -f compose.yaml -f "$kit/oci/compose.pinned.yaml" "$@"; }
 hb()  { docker compose -p "$P_HB" --env-file "$work/hebergeur.env" --env-file "$work/images.env" -f deploy/hebergeur-local/compose.yaml -f "$kit/oci/hebergeur.pinned.yaml" "$@"; }
+PREFLIGHT_OK=1   # wrappers définis : le nettoyage d'urgence reprend les commandes exactes du run
 
 # --- 0. Artefacts du verrou : tirage par digest, plateforme, chaîne et provenance ---
 images() {
@@ -226,15 +232,20 @@ hebergeur_checks() {
   hb cp proxy:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null
   [ -s "$ca" ] || qa_die "CA locale du frontal non exportée"
   hb ps --format '{{.Service}} {{.Image}} {{.Ports}}'
-  chk "images épinglées (3 par digest)" '[ "$(hb ps --format "{{.Image}}" | grep -c "@sha256:")" = 3 ]'
+  chk "image proxy = verrou" '[ "$(hb ps proxy --format "{{.Image}}")" = "$CADDY_IMAGE" ]'
+  chk "image db = verrou" '[ "$(hb ps db --format "{{.Image}}")" = "$POSTGRES_IMAGE" ]'
+  chk "image app = verrou" '[ "$(hb ps app --format "{{.Image}}")" = "$GUILDOPS_IMAGE" ]'
   chk "seul le frontal est publié (127.0.0.1:18443)" '[ "$(hb ps --format "{{.Ports}}" | grep -c "127.0.0.1:")" = 1 ] && hb ps proxy --format "{{.Ports}}" | grep -q "127.0.0.1:18443"'
   chk "HTTP clair sur le port HTTPS -> 400" '[ "$(qa_http_code http://localhost:18443/)" = 400 ]'
   chk "TLS strict sans CA locale refusé (curl 60)" 'curl -s -o /dev/null --max-time 10 $u/readyz; [ $? = 60 ]'
   chk "HTTPS avec CA exportée -> 200" '[ "$(qa_http_code $u/readyz --cacert $ca)" = 200 ]'
   chk "/metrics public -> 404" '[ "$(qa_http_code $u/metrics --cacert $ca)" = 404 ]'
   chk "/metrics interne disponible" 'hb exec -T app node -e "fetch(\"http://localhost:8080/metrics\").then(r=>r.text()).then(t=>process.exit(/guildops_storage_ready\\{[^}]*\\} 1/.test(t)?0:1))"'
-  chk "base sans sortie réseau" '! hb exec -T db bash -c "timeout 3 bash -c \"</dev/tcp/1.1.1.1/443\"" 2>/dev/null'
-  chk "API : rootfs lecture seule, CapDrop ALL, uid 1000" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}" $(hb ps -q app))" = "true [ALL] node" ] && ! hb exec -T app sh -c "touch /app/x" 2>/dev/null'
+  # Isolation : exécution prouvée dans le conteneur, puis code/motif attendu (qa-lib.sh) ; une erreur
+  # de docker exec est une erreur d'outillage, jamais une preuve d'isolation.
+  chk "base sans sortie réseau" '( qa_no_egress hb exec -T db )'
+  chk "API : CapDrop ALL, uid node, ReadonlyRootfs" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}" "$(hb ps -q app)")" = "true [ALL] node" ]'
+  chk "API : /app réellement en lecture seule" '( qa_readonly_fs /app hb exec -T app )'
   # Parcours métier par le frontal (jeton gardé dans un fichier 0600, jamais affiché)
   local tok
   tok=$(curl -fsS --cacert $ca -X POST $u/api/players -d '{"name":"Recette A"}' | jq -r '.token // empty') || true
