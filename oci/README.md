@@ -46,11 +46,21 @@ Le script construit à partir de `git archive` du commit (aucun fichier local no
 ## 3. Tirer et vérifier (étudiants)
 
 ```bash
-oci/verify-image.sh a      # tire par digest, vérifie labels, calques de base Node, ID local, provenance
-oci/verify-image.sh b
+oci/verify-image.sh a      # tire par digest, vérifie plateforme, labels, ID local, chaîne index -> manifeste -> config,
+oci/verify-image.sh b      # calques de base Node et attestation de provenance
 ```
 
-Sortie non nulle au premier écart (preuve négative dans `qualification/lot-a/logs/07-verify-negatif.log`).
+Dernière ligne `VERDICT PASS|KO|DEGRADE` :
+
+| Verdict | Code | Sens |
+| --- | --- | --- |
+| `PASS` | 0 | tous les contrôles, registre compris (index, manifeste amd64, config, attestation avec la base Node épinglée) |
+| `KO` | 1 | arrêt au premier écart ; **registre injoignable ou provenance absente = KO** |
+| `DEGRADE` | 3 | seulement avec `--degrade-local` et registre injoignable : contrôles locaux seuls, **non qualifiant** |
+
+L'attestation de provenance BuildKit relie l'image au digest de sa base et au contexte de build. Elle n'est pas signée et ne prouve pas l'identité de celui qui a construit l'image. Preuves négatives : `qualification/lot-a/logs/07-verify-negatif.log` et `qualification/lot-a/logs/outillage/` (provenance absente, index injoignable, mode dégradé).
+
+`lock.mjs` valide le schéma du verrou et la grammaire de chaque référence avant d'émettre quoi que ce soit (`--export` produit des valeurs entre apostrophes). Dépôt applicatif retenu, par priorité : `--repo` explicite, `approved_registry` s'il est décidé, sinon `lab_registry_repository` (variable `GUILDOPS_IMAGE_SOURCE` = `override`, `approved` ou `lab`). Le contenu reste imposé par le digest du verrou, quel que soit le dépôt.
 
 ## 4. Utiliser les images figées sans modifier le jeu
 

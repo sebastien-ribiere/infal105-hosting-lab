@@ -4,85 +4,146 @@
 # Aucune nouvelle suite métier : tests, smoke, E2E, charge, intégrité et procédures sont ceux du jeu.
 #
 # Usage : qualification/lot-a/recette.sh CHECKOUT_DU_JEU [DOSSIER_SORTIE]
-# Prérequis : moteur Docker de labo, ports 127.0.0.1:{15433,18105,18106,18443} libres,
-#             artefacts du verrou tirables, Node 22, Chrome, jq, openssl.
-# Piles créées (toutes jetables, détruites en fin de recette, -p explicite partout) :
-#   infal105-qa-testdb, infal105-qa, infal105-qa-restore, infal105-qa-hebergeur
-# Chaque contrôle écrit son journal ; le tableau results.tsv donne PASS/FAIL par contrôle.
-# Un contrôle en échec n'arrête pas la recette (preuve négative conservée), le code de sortie si.
+# Moteur : un moteur ISOLÉ est exigé (dockerd étiqueté infal105.moteur=isole, voir moteur-isole.sh).
+#          INFAL105_MOTEUR_PARTAGE=accepte lève ce garde-fou, en le consignant au journal.
+# Prérequis : ports 127.0.0.1:{15433,18105,18106,18443} joignables vers le moteur et libres dans
+#             celui-ci, artefacts du verrou tirables, Node 22, Chrome, jq, openssl, curl.
+#
+# Fail-closed :
+#  - le préflight (SHA, arbre, lock, référence applicative du verrou, moteur, ports, ressources)
+#    doit réussir, sinon arrêt SANS rien créer ni détruire ;
+#  - chaque run a un identifiant (INFAL105_RUN_ID, aléatoire par défaut) : ses piles
+#    infal105-qa-<run>[-restore|-hebergeur|-testdb] n'existent pas avant (vérifié par nom ET par
+#    projet Compose, conteneurs, volumes, réseaux) ; seules elles sont détruites ;
+#  - chaque étape s'exécute en sous-shell avec errexit ; ses assertions (qualification/lib/qa-lib.sh)
+#    échouent si leur verdict ne peut pas être établi ;
+#  - un contrôle en échec n'arrête pas la recette (preuve conservée), le code de sortie si.
 set -uo pipefail
 kit=$(cd "$(dirname "$0")/../.." && pwd)
+. "$kit/qualification/lib/qa-lib.sh"
 game=$(cd "${1:?usage: recette.sh CHECKOUT_DU_JEU [SORTIE]}" && pwd)
 out=$(mkdir -p "${2:-$kit/qualification/lot-a/logs/recette}" && cd "${2:-$kit/qualification/lot-a/logs/recette}" && pwd)
-work="$kit/qualification/lot-a/work"; mkdir -p "$work"; chmod 700 "$work"
+RUN=${INFAL105_RUN_ID:-$(openssl rand -hex 4)}
+[[ "$RUN" =~ ^[a-z0-9]{4,16}$ ]] || { echo "INFAL105_RUN_ID invalide"; exit 2; }
+PFX=infal105-qa-$RUN; P_QA=$PFX; P_RS=$PFX-restore; P_HB=$PFX-hebergeur; TESTDB=$PFX-testdb
+PORTS=(15433 18105 18106 18443)
+work="$kit/qualification/lot-a/work/$RUN"; mkdir -p "$work"; chmod 700 "$kit/qualification/lot-a/work" "$work"
 results="$out/results.tsv"; printf 'n\tcontrole\tstatut\tduree_s\tjournal\n' > "$results"
-n=0 failed=0
+n=0 failed=0 PREFLIGHT_OK=0
 step() { # step NOM commande...
   local name=$1; shift; n=$((n+1)); local log; log=$(printf '%02d-%s.log' "$n" "$name"); local t0; t0=$(date +%s)
   echo "== [$n] $name"
-  ( cd "$game" && "$@" ) > "$out/$log" 2>&1; local rc=$?
+  ( cd "$game" || exit 1; set -eo pipefail; "$@" ) > "$out/$log" 2>&1; local rc=$?
   local st=PASS; [ $rc -eq 0 ] || { st="FAIL(rc=$rc)"; failed=$((failed+1)); }
   printf '%s\t%s\t%s\t%s\t%s\n' "$n" "$name" "$st" "$(( $(date +%s)-t0 ))" "$log" >> "$results"
   echo "   -> $st"
 }
+last_ok() { [ "$(tail -1 "$results" | cut -f3)" = PASS ]; }
+finish() {
+  local rc=$?
+  # Ne détruit QUE les piles de ce run, et seulement si le préflight a établi qu'elles n'existaient pas.
+  if [ "$PREFLIGHT_OK" = 1 ] && [ -n "$(qa_resources "$PFX" 2>/dev/null)" ]; then
+    echo "!! nettoyage d'urgence des ressources $PFX"
+    for p in "$P_HB" "$P_RS" "$P_QA"; do docker compose -p "$p" down -v --remove-orphans >/dev/null 2>&1; done
+    docker rm -f "$TESTDB" >/dev/null 2>&1
+    left=$(qa_resources "$PFX" 2>&1); [ -z "$left" ] || { echo "!! restes : $left"; rc=1; }
+  fi
+  rm -rf "$work"
+  [ -s "$results" ] && { echo; column -t -s $'\t' "$results"; }
+  [ "$failed" = 0 ] || rc=1
+  echo "RÉSULTAT : $([ "$rc" = 0 ] && echo PASS || echo FAIL) (run $RUN, $failed étape(s) en échec)"
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
 
-# --- Environnement et variables (aucun secret affiché) ---
-node "$kit/oci/lock.mjs" env > "$work/images.env"
-set -a; . "$work/images.env"; set +a
-export GUILDOPS_IMAGE=${GUILDOPS_IMAGE:-$GUILDOPS_IMAGE_A}
+# --- Préflight : rien n'est créé ni détruit avant qu'il réussisse ---
+SCRIPTS=(qualification/lib qualification/lot-a/recette.sh oci guildops.lock.json)
+preflight() {
+  echo "date_utc=$(date -u +%FT%TZ) run=$RUN préfixe=$PFX"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
+  for t in docker node npm google-chrome jq openssl curl ss git sha256sum; do command -v $t >/dev/null || qa_die "outil $t absent"; done
+  node --version; google-chrome --version; jq --version; openssl version
+  qa_kit_clean "$kit" "${SCRIPTS[@]}"
+  qa_engine_check
+  docker compose version || qa_die "docker compose absent"
+  # Source : SHA, arbre propre, package-lock
+  node "$kit/oci/lock.mjs" check-checkout "$game" || qa_die "checkout du jeu non conforme au verrou"
+  # Références : verrou validé ; l'artefact applicatif DOIT être une référence du verrou
+  node "$kit/oci/lock.mjs" env > "$work/images.env" || qa_die "verrou invalide"
+  set -a; . "$work/images.env"; set +a
+  export GUILDOPS_IMAGE=${GUILDOPS_IMAGE:-$GUILDOPS_IMAGE_A}
+  node "$kit/oci/lock.mjs" check-ref "$GUILDOPS_IMAGE" || qa_die "GUILDOPS_IMAGE hors verrou"
+  grep -v PASSWORD "$work/images.env"
+  # Ports : rien ne les publie dans le moteur ; sur moteur local, libres sur l'hôte
+  local pubs; pubs=$(docker ps --format '{{.Names}} {{.Ports}}') || qa_die "docker ps en échec"
+  for p in "${PORTS[@]}"; do
+    ! grep -Eq ":$p->" <<<"$pubs" || qa_die "port $p déjà publié dans le moteur : $(grep -E ":$p->" <<<"$pubs")"
+    if [ -z "${DOCKER_HOST:-}" ]; then ! ss -ltnH "sport = :$p" | grep -q . || qa_die "port $p occupé sur l'hôte"; fi
+  done; qa_ok "ports ${PORTS[*]} libres dans le moteur"
+  # Ressources du run : aucune ne doit préexister (nom ET projet Compose)
+  qa_assert_absent "$PFX"
+}
+step preflight preflight
+last_ok || { sed 's/^/   | /' "$out/01-preflight.log"; echo "préflight en échec : arrêt, aucune ressource créée ni détruite"; exit 1; }
+PREFLIGHT_OK=1
+set -a; . "$work/images.env"; set +a; export GUILDOPS_IMAGE=${GUILDOPS_IMAGE:-$GUILDOPS_IMAGE_A}
+REV=a; [ "$GUILDOPS_IMAGE" = "${GUILDOPS_IMAGE_B:-}" ] && REV=b
+umask 077
 printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18105\n' "$(openssl rand -hex 16)" > "$work/qa.env"
 printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18106\n' "$(openssl rand -hex 16)" > "$work/restore.env"
 printf 'POSTGRES_PASSWORD=%s\nPROXY_PORT=18443\n' "$(openssl rand -hex 16)" > "$work/hebergeur.env"
+printf 'Authorization: Bearer demo-token-termine\n' > "$work/demo.hdr"
 TESTPW=$(openssl rand -hex 16)
 QA_FILES="compose.yaml:$kit/oci/compose.pinned.yaml"
-HB_FILES="deploy/hebergeur-local/compose.yaml:$kit/oci/hebergeur.pinned.yaml"
 # Les scripts du jeu appellent « docker compose » sans -p : on les cible via COMPOSE_*.
-qa()  { COMPOSE_PROJECT_NAME=infal105-qa COMPOSE_FILE=$QA_FILES COMPOSE_ENV_FILES="$work/qa.env,$work/images.env" "$@"; }
-rs()  { docker compose -p infal105-qa-restore --env-file "$work/restore.env" --env-file "$work/images.env" -f compose.yaml -f "$kit/oci/compose.pinned.yaml" "$@"; }
-hb()  { docker compose -p infal105-qa-hebergeur --env-file "$work/hebergeur.env" --env-file "$work/images.env" -f deploy/hebergeur-local/compose.yaml -f "$kit/oci/hebergeur.pinned.yaml" "$@"; }
-export -f qa rs hb; export work kit QA_FILES HB_FILES TESTPW
+qa()  { COMPOSE_PROJECT_NAME=$P_QA COMPOSE_FILE=$QA_FILES COMPOSE_ENV_FILES="$work/qa.env,$work/images.env" "$@"; }
+rs()  { docker compose -p "$P_RS" --env-file "$work/restore.env" --env-file "$work/images.env" -f compose.yaml -f "$kit/oci/compose.pinned.yaml" "$@"; }
+hb()  { docker compose -p "$P_HB" --env-file "$work/hebergeur.env" --env-file "$work/images.env" -f deploy/hebergeur-local/compose.yaml -f "$kit/oci/hebergeur.pinned.yaml" "$@"; }
 
-env_report() {
-  echo "date_utc=$(date -u +%FT%TZ)"; uname -srm; . /etc/os-release && echo "os=$PRETTY_NAME"
-  docker version --format 'docker_server={{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'; docker compose version
-  node --version; npm --version; google-chrome --version; jq --version; openssl version
-  echo "kit_sha=$(git -C "$kit" rev-parse HEAD) (arbre de travail : $(git -C "$kit" status --porcelain | wc -l) modif.)"
-  node "$kit/oci/lock.mjs" check-checkout "$game"
-  grep -v PASSWORD "$work/images.env"
-  for p in 15433 18105 18106 18443; do ss -ltn "sport = :$p" | grep -q LISTEN && { echo "port $p occupé"; return 1; }; done; echo "ports libres"
-  for p in infal105-qa infal105-qa-restore infal105-qa-hebergeur infal105-qa-testdb; do
-    [ -z "$(docker ps -aq --filter label=com.docker.compose.project=$p)" ] || { echo "projet $p déjà présent"; return 1; }
-  done; echo "aucun projet homonyme"
+# --- 0. Artefacts du verrou : tirage par digest, plateforme, chaîne et provenance ---
+images() {
+  for i in "$POSTGRES_IMAGE" "$CADDY_IMAGE"; do
+    docker pull -q "$i" >/dev/null
+    qa_eq "plateforme $i" linux/amd64 "$(docker image inspect "$i" --format '{{.Os}}/{{.Architecture}}')"
+  done
+  "$kit/oci/verify-image.sh" "$REV"
 }
-step environnement env_report || true
-[ "$(cut -f3 "$results" | tail -1)" = PASS ] || { echo "préflight en échec, arrêt"; exit 1; }
+step artefacts-verrou images
+last_ok || { sed 's/^/   | /' "$out/02-artefacts-verrou.log"; echo "artefacts non vérifiés : arrêt"; exit 1; }
 
 # --- 1. npm ci et tests Node + PostgreSQL (aucun ignoré) ---
 step npm-ci npm ci --ignore-scripts
 testdb() {
-  docker run -d --name infal105-qa-testdb --label com.docker.compose.project=infal105-qa-testdb \
+  docker run -d --name "$TESTDB" --label infal105.run="$RUN" \
     -e POSTGRES_USER=guildops -e POSTGRES_PASSWORD="$TESTPW" -e POSTGRES_DB=guildops_test \
     -p 127.0.0.1:15433:5432 --health-cmd 'pg_isready -U guildops -d guildops_test' --health-interval 2s "$POSTGRES_IMAGE" >/dev/null
-  for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' infal105-qa-testdb)" = healthy ] && return 0; sleep 1; done; return 1
+  for _ in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$TESTDB")" = healthy ] && { qa_ok "$TESTDB saine"; return 0; }; sleep 1; done
+  qa_die "$TESTDB non saine"
 }
 step base-de-test testdb
 runtests() {
-  TEST_DATABASE_URL="postgres://guildops:$TESTPW@127.0.0.1:15433/guildops_test" npm test 2>&1 | tee /dev/stderr | tail -12 > "$work/test-summary.txt"
-  local rc=${PIPESTATUS[0]}
-  grep -E '^(ℹ|#) (tests|pass|fail|skipped) ' "$work/test-summary.txt"
-  [ $rc -eq 0 ] && grep -Eq '^(ℹ|#) skipped 0$' "$work/test-summary.txt" && grep -Eq '^(ℹ|#) fail 0$' "$work/test-summary.txt"
+  local rc=0
+  TEST_DATABASE_URL="postgres://guildops:$TESTPW@127.0.0.1:15433/guildops_test" npm test > "$work/test.log" 2>&1 || rc=$?
+  cat "$work/test.log"; echo "---"
+  grep -E '^(ℹ|#) (tests|pass|fail|skipped) ' "$work/test.log" || qa_die "synthèse des tests introuvable"
+  qa_eq "code de sortie npm test" 0 "$rc"
+  grep -Eq '^(ℹ|#) fail 0$' "$work/test.log" || qa_die "échecs de tests"
+  grep -Eq '^(ℹ|#) skipped 0$' "$work/test.log" || qa_die "tests ignorés"
+  grep -Eq '^(ℹ|#) pass [1-9][0-9]*$' "$work/test.log" || qa_die "aucun test réussi"
 }
 step tests-node-postgres runtests
 step syntaxe-client bash -c 'for f in public/app.js public/render/*.js; do node --check "$f" || exit 1; done; echo OK'
-docker rm -f infal105-qa-testdb >/dev/null 2>&1
+step base-de-test-destruction qa_destroy "$TESTDB" docker rm -f "$TESTDB"
 
 # --- 2. Pile Compose isolée, images épinglées ---
 step compose-up qa docker compose up -d --wait
 compose_images() {
   qa docker compose ps --format '{{.Service}} {{.Image}} {{.Status}} {{.Ports}}'
   for c in $(qa docker compose ps -q); do docker inspect -f '{{.Name}} image={{.Config.Image}} id={{.Image}}' "$c"; done
-  qa docker compose ps --format '{{.Image}}' | grep -q "$GUILDOPS_IMAGE" && qa docker compose ps --format '{{.Image}}' | grep -q "$POSTGRES_IMAGE"
-  curl -fsS http://127.0.0.1:18105/healthz && echo && curl -fsS http://127.0.0.1:18105/readyz && echo
+  qa_eq "image app" "$GUILDOPS_IMAGE" "$(qa docker compose ps app --format '{{.Image}}')"
+  qa_eq "image db" "$POSTGRES_IMAGE" "$(qa docker compose ps db --format '{{.Image}}')"
+  qa_eq "healthz" 200 "$(qa_http_code http://127.0.0.1:18105/healthz)"
+  qa_eq "readyz" 200 "$(qa_http_code http://127.0.0.1:18105/readyz)"
 }
 step compose-images-epinglees compose_images
 step smoke-compose qa env SMOKE_URL=http://127.0.0.1:18105 node scripts/smoke-compose.mjs
@@ -97,55 +158,65 @@ mkdir -p "$out/captures-e2e" && cp -r "$game/artifacts/e2e/." "$out/captures-e2e
 # --- 4. Charge bornée (crée des joueurs fictifs : pile jetable uniquement) ---
 load() {
   qa docker compose exec -T app node src/seed.mjs --yes
+  qa_eq "inventaire du joueur de démo avant charge" 200 "$(qa_http_code http://127.0.0.1:18105/api/inventory -H @"$work/demo.hdr")"
   node scripts/load.mjs --base http://127.0.0.1:18105 --journeys 50 --concurrency 5 --out "$out/charge-50x5"
   jq . "$out/charge-50x5.json"
   # Le script ne sort pas forcément en erreur sur un échec métier : on lit la synthèse.
-  jq -e '.requests == 250 and .errors == 0 and ((.failed_journeys|if type=="array" then length else . end) == 0)' "$out/charge-50x5.json"
+  jq -e '.requests == 250 and .errors == 0 and ((.failed_journeys|if type=="array" then length else . end) == 0)' "$out/charge-50x5.json" >/dev/null \
+    || qa_die "synthèse de charge non conforme (250 requêtes, 0 erreur, 0 parcours en échec)"
+  qa_ok "charge 50x5 : 250 requêtes, 0 erreur"
 }
 step charge-50x5 load
 
 # --- 5. Métriques et panne de base ---
 dbfault() {
-  m() { curl -s http://127.0.0.1:18105/metrics | grep -E '^guildops_storage_ready'; }
-  code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
-  echo "avant : readyz=$(code http://127.0.0.1:18105/readyz) $(m)"
+  m() { curl -fsS --max-time 10 http://127.0.0.1:18105/metrics | grep -E '^guildops_storage_ready' | awk '{print $NF}'; }
+  qa_eq "readyz avant panne" 200 "$(qa_http_code http://127.0.0.1:18105/readyz)"
+  qa_eq "storage_ready avant panne" 1 "$(m)"
   qa docker compose stop db
   sleep 2
-  local r=$(code http://127.0.0.1:18105/readyz) h=$(code http://127.0.0.1:18105/healthz)
-  local g=$(code -H 'Authorization: Bearer demo-token-termine' http://127.0.0.1:18105/api/inventory)
-  echo "base arrêtée : readyz=$r healthz=$h jeu=$g $(m)"
-  curl -s http://127.0.0.1:18105/metrics | grep -E 'route="api_other"|inventory' | head -5
+  qa_eq "readyz base arrêtée" 503 "$(qa_http_code http://127.0.0.1:18105/readyz)"
+  qa_eq "healthz base arrêtée" 200 "$(qa_http_code http://127.0.0.1:18105/healthz)"
+  local g; g=$(qa_http_code http://127.0.0.1:18105/api/inventory -H @"$work/demo.hdr")
+  [[ "$g" =~ ^5[0-9][0-9]$ ]] && qa_ok "jeu base arrêtée = $g (5xx)" || qa_die "jeu base arrêtée : $g (5xx attendu)"
+  qa_eq "storage_ready base arrêtée" 0 "$(m)"
+  curl -fsS http://127.0.0.1:18105/metrics | grep -E 'route="api_other"|inventory' | head -5 || true
   qa docker compose start db; qa docker compose up -d --wait
-  local r2=$(code http://127.0.0.1:18105/readyz) g2=$(code -H 'Authorization: Bearer demo-token-termine' http://127.0.0.1:18105/api/inventory)
-  echo "après reprise : readyz=$r2 jeu=$g2 $(m)"
-  [ "$r" = 503 ] && [ "$h" = 200 ] && [ "$g" != 200 ] && [ "$r2" = 200 ] && [ "$g2" = 200 ] && m | grep -q ' 1$'
+  qa_eq "readyz après reprise" 200 "$(qa_http_code http://127.0.0.1:18105/readyz)"
+  qa_eq "jeu après reprise" 200 "$(qa_http_code http://127.0.0.1:18105/api/inventory -H @"$work/demo.hdr")"
+  qa_eq "storage_ready après reprise" 1 "$(m)"
 }
 step metriques-panne-db dbfault
 
 # --- 6. Sauvegarde, restauration isolée, intégrité (procédure du README épinglé) ---
+SQL="$game/scripts/integrity.sql"
+psql_qa() { qa docker compose exec -T db psql -U guildops -d guildops "$@"; }
+psql_rs() { rs exec -T db psql -U guildops -d guildops "$@"; }
 backup_restore() {
-  set -e
+  qa_player_state http://127.0.0.1:18105 "$work/demo.hdr" "$work/joueur-source.json"
   qa docker compose exec -T db pg_dump -U guildops -d guildops --format=custom > "$work/guildops.dump"
+  [ -s "$work/guildops.dump" ] || qa_die "dump vide"
   (cd "$work" && sha256sum guildops.dump > guildops.dump.sha256); ls -l "$work/guildops.dump"
-  qa docker compose exec -T db psql -U guildops -d guildops -X -q -A -t -f - < scripts/integrity.sql > "$out/integrity-source.txt"
+  qa_integrity_snapshot "$SQL" "$out/integrity-source.txt" psql_qa
   rs up -d --wait db
   (cd "$work" && sha256sum -c guildops.dump.sha256)
   rs exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < "$work/guildops.dump"
   rs up -d --wait app
-  rs exec -T db psql -U guildops -d guildops -X -q -A -t -f - < scripts/integrity.sql > "$out/integrity-restore.txt"
-  diff "$out/integrity-source.txt" "$out/integrity-restore.txt" && echo "diff vide"
-  curl -fsS -H 'Authorization: Bearer demo-token-termine' http://127.0.0.1:18106/api/inventory; echo
-  curl -fsS -o /dev/null -w 'source toujours prête : %{http_code}\n' http://127.0.0.1:18105/readyz
+  qa_integrity_snapshot "$SQL" "$out/integrity-restore.txt" psql_rs
+  qa_integrity_compare same "$out/integrity-source.txt" "$out/integrity-restore.txt"
+  qa_player_state http://127.0.0.1:18106 "$work/demo.hdr" "$work/joueur-restaure.json"
+  qa_player_compare "$work/joueur-source.json" "$work/joueur-restaure.json" badge-guilde 1
+  qa_eq "source toujours prête" 200 "$(qa_http_code http://127.0.0.1:18105/readyz)"
 }
 step restauration-isolee backup_restore
 restore_negative() {
-  rs exec -T db psql -U guildops -d guildops -X -q -c "DELETE FROM inventory WHERE ctid = (SELECT ctid FROM inventory LIMIT 1)"
-  rs exec -T db psql -U guildops -d guildops -X -q -A -t -f - < scripts/integrity.sql > "$out/integrity-restore-altere.txt"
-  if diff "$out/integrity-source.txt" "$out/integrity-restore-altere.txt"; then echo "KO : altération non détectée"; return 1; fi
-  echo "OK : altération détectée par le diff (contrôle négatif attendu)"
+  local r; r=$(psql_rs -X -v ON_ERROR_STOP=1 -c "DELETE FROM inventory WHERE ctid = (SELECT ctid FROM inventory LIMIT 1)")
+  qa_eq "mutation appliquée" "DELETE 1" "$r"
+  qa_integrity_snapshot "$SQL" "$out/integrity-restore-altere.txt" psql_rs
+  qa_integrity_compare differ "$out/integrity-source.txt" "$out/integrity-restore-altere.txt"
 }
 step restauration-controle-negatif restore_negative
-step restauration-nettoyage bash -c 'rs down -v --remove-orphans && test -z "$(docker volume ls -q --filter label=com.docker.compose.project=infal105-qa-restore)" && echo "pile restore détruite, volume supprimé"'
+step restauration-nettoyage qa_destroy "$P_RS" rs down -v --remove-orphans
 
 # --- 7. Repli « hébergeur simulé » (Caddy) ---
 step hebergeur-up hb up -d --wait
@@ -153,43 +224,32 @@ hebergeur_checks() {
   local u=https://localhost:18443 ca="$work/hebergeur-root.crt" fails=0
   chk() { if eval "$2"; then echo "OK $1"; else echo "KO $1"; fails=$((fails+1)); fi; }
   hb cp proxy:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null
+  [ -s "$ca" ] || qa_die "CA locale du frontal non exportée"
   hb ps --format '{{.Service}} {{.Image}} {{.Ports}}'
-  chk "images épinglées" '[ "$(hb ps --format "{{.Image}}" | grep -c "@sha256:")" = 3 ]'
+  chk "images épinglées (3 par digest)" '[ "$(hb ps --format "{{.Image}}" | grep -c "@sha256:")" = 3 ]'
   chk "seul le frontal est publié (127.0.0.1:18443)" '[ "$(hb ps --format "{{.Ports}}" | grep -c "127.0.0.1:")" = 1 ] && hb ps proxy --format "{{.Ports}}" | grep -q "127.0.0.1:18443"'
-  chk "HTTP clair sur le port HTTPS -> 400" '[ "$(curl -s -o /dev/null -w %{http_code} http://localhost:18443/)" = 400 ]'
-  chk "TLS strict sans CA locale refusé (curl 60)" 'curl -s -o /dev/null $u/readyz; [ $? = 60 ]'
-  chk "HTTPS avec CA exportée -> 200" '[ "$(curl -s --cacert $ca -o /dev/null -w %{http_code} $u/readyz)" = 200 ]'
-  chk "/metrics public -> 404" '[ "$(curl -s --cacert $ca -o /dev/null -w %{http_code} $u/metrics)" = 404 ]'
+  chk "HTTP clair sur le port HTTPS -> 400" '[ "$(qa_http_code http://localhost:18443/)" = 400 ]'
+  chk "TLS strict sans CA locale refusé (curl 60)" 'curl -s -o /dev/null --max-time 10 $u/readyz; [ $? = 60 ]'
+  chk "HTTPS avec CA exportée -> 200" '[ "$(qa_http_code $u/readyz --cacert $ca)" = 200 ]'
+  chk "/metrics public -> 404" '[ "$(qa_http_code $u/metrics --cacert $ca)" = 404 ]'
   chk "/metrics interne disponible" 'hb exec -T app node -e "fetch(\"http://localhost:8080/metrics\").then(r=>r.text()).then(t=>process.exit(/guildops_storage_ready\\{[^}]*\\} 1/.test(t)?0:1))"'
   chk "base sans sortie réseau" '! hb exec -T db bash -c "timeout 3 bash -c \"</dev/tcp/1.1.1.1/443\"" 2>/dev/null'
   chk "API : rootfs lecture seule, CapDrop ALL, uid 1000" '[ "$(docker inspect -f "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}" $(hb ps -q app))" = "true [ALL] node" ] && ! hb exec -T app sh -c "touch /app/x" 2>/dev/null'
-  # Parcours métier par le frontal (jeton gardé en variable, jamais affiché)
+  # Parcours métier par le frontal (jeton gardé dans un fichier 0600, jamais affiché)
   local tok
-  tok=$(curl -fsS --cacert $ca -X POST $u/api/players -d '{"name":"Recette A"}' | jq -r .token)
-  local H=(-H "Authorization: Bearer $tok")
-  chk "parcours créer→accepter→parler→inventaire" '
-    curl -fsS --cacert $ca "${H[@]}" -H "Idempotency-Key: qa-accept" -X POST $u/api/quests/welcome/accept >/dev/null &&
-    curl -fsS --cacert $ca "${H[@]}" -H "Idempotency-Key: qa-talk" -X POST $u/api/interactions -d "{\"action\":\"talk\",\"target\":\"guildmaster\"}" >/dev/null &&
-    [ "$(curl -fsS --cacert $ca "${H[@]}" $u/api/inventory | jq -r ".\"badge-guilde\"")" = 1 ]'
+  tok=$(curl -fsS --cacert $ca -X POST $u/api/players -d '{"name":"Recette A"}' | jq -r '.token // empty') || true
+  [ -n "$tok" ] && printf 'Authorization: Bearer %s\n' "$tok" > "$work/hb.hdr" || { echo "KO création du joueur par le frontal"; fails=$((fails+1)); }
+  chk "parcours créer→accepter→parler→inventaire" '[ -s "$work/hb.hdr" ] &&
+    curl -fsS --cacert $ca -H @"$work/hb.hdr" -H "Idempotency-Key: qa-accept" -X POST $u/api/quests/welcome/accept >/dev/null &&
+    curl -fsS --cacert $ca -H @"$work/hb.hdr" -H "Idempotency-Key: qa-talk" -X POST $u/api/interactions -d "{\"action\":\"talk\",\"target\":\"guildmaster\"}" >/dev/null &&
+    [ "$(curl -fsS --cacert $ca -H @"$work/hb.hdr" $u/api/inventory | jq -r ".\"badge-guilde\"")" = 1 ]'
   chk "journaux frontal JSON" 'hb logs proxy --tail 3 --no-log-prefix | tail -1 | jq -e .request >/dev/null'
-  [ $fails = 0 ]
+  [ $fails = 0 ] || qa_die "$fails contrôle(s) du frontal en échec"
 }
 step hebergeur-controles hebergeur_checks
 step hebergeur-e2e-3d env NODE_EXTRA_CA_CERTS="$work/hebergeur-root.crt" E2E_URL=https://localhost:18443 E2E_IGNORE_HTTPS_ERRORS=1 node tests/e2e/browser.mjs
-hebergeur_destroy() {
-  hb down -v --remove-orphans
-  local left; left=$(docker ps -aq --filter label=com.docker.compose.project=infal105-qa-hebergeur; docker volume ls -q --filter label=com.docker.compose.project=infal105-qa-hebergeur; docker network ls -q --filter label=com.docker.compose.project=infal105-qa-hebergeur)
-  [ -z "$left" ] && echo "aucun conteneur, volume ni réseau infal105-qa-hebergeur restant"
-}
-step hebergeur-destruction hebergeur_destroy
+step hebergeur-destruction qa_destroy "$P_HB" hb down -v --remove-orphans
 
-# --- 8. Nettoyage de la pile QA (jetable, -p explicite) ---
-qa_destroy() {
-  qa docker compose down -v --remove-orphans
-  [ -z "$(docker ps -aq --filter label=com.docker.compose.project=infal105-qa; docker volume ls -q --filter label=com.docker.compose.project=infal105-qa)" ] && echo "pile infal105-qa détruite"
-  docker volume ls --format '{{.Name}}' | grep -E 'guildops|mmo' || true
-}
-step nettoyage-qa qa_destroy
-rm -f "$work"/*.env "$work"/guildops.dump* "$work"/hebergeur-root.crt
-echo; column -t -s $'\t' "$results"
-[ $failed -eq 0 ]
+# --- 8. Nettoyage de la pile QA (jetable, -p explicite) et bilan des ressources du run ---
+step nettoyage-qa qa_destroy "$P_QA" qa docker compose down -v --remove-orphans
+step ressources-du-run-absentes qa_assert_absent "$PFX"
