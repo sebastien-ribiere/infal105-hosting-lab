@@ -207,12 +207,12 @@ Aucun test de charge sur AWS sans autorisation spécifique (CA-D4). Si seul `/he
 
 ## 7. Coûts — ESTIMATIONS, pas des mesures (CA-D4)
 
-Relevé du **30/11/2026** sur les pages publiques AWS. Les tableaux régionaux n'ont **pas** pu être lus automatiquement : les montants ci-dessous sont les **exemples us-east-1 / us-east-2 affichés sur les pages**, donc un **ordre de grandeur** ; la région validée peut différer. **Refaire l'estimation dans le [calculateur AWS](https://calculator.aws/) pour la région validée avant le préflight P5**.
+Relevé du **30/11/2026** sur les pages publiques AWS. Les tableaux régionaux n'ont **pas** pu être lus automatiquement : les montants ci-dessous sont les **exemples us-east-1 / us-east-2 affichés sur les pages**, donc un **ordre de grandeur** ; la région validée peut différer. **Tous les prix de la région validée, et en particulier RDS, sont à relever dans le [calculateur AWS](https://calculator.aws/) pour la région validée par le formateur, avant le préflight P5.**
 
 | Poste | Hypothèse TP (3 h, 1 binôme) | Prix public relevé (exemple de page) | Estimation |
 | --- | --- | --- | --- |
 | Fargate 0,25 vCPU + 0,5 Go | 3 h | 0,000011244 $/vCPU·s ; 0,000001235 $/Go·s ([source](https://aws.amazon.com/fargate/pricing/)) | ≈ 0,04 $ |
-| RDS PostgreSQL micro Single-AZ + 20 Go | 3 h (facturé à l'heure tant que l'instance existe) | **non relevé** ([source](https://aws.amazon.com/rds/postgresql/pricing/)) ; crédits CPU T : 0,075 $/vCPU·h si dépassement | à calculer |
+| RDS PostgreSQL micro Single-AZ + 20 Go | 3 h (facturé à l'heure tant que l'instance existe) | **à relever dans le calculateur AWS pour la région validée par le formateur** ; seule donnée publique relevée : crédits CPU des classes T, 0,075 $/vCPU·h en cas de dépassement, toutes régions ([source](https://aws.amazon.com/rds/postgresql/pricing/), 30/11/2026) | à relever |
 | ECR | ~ 100 Mo stockés quelques heures | 0,10 $/Go·mois (exemple, [source](https://aws.amazon.com/ecr/pricing/)) | < 0,01 $ |
 | CloudWatch Logs | < 50 Mo | ~ 0,50 $/Go ingéré (non vérifié mot pour mot, [source](https://aws.amazon.com/cloudwatch/pricing/)) | < 0,05 $ |
 | Secrets Manager | 1–2 secrets, quelques heures | 0,40 $/secret·mois, 0,05 $/10 000 appels ([source](https://aws.amazon.com/secrets-manager/pricing/)) | < 0,01 $ (proratisé) |

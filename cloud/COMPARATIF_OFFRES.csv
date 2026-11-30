@@ -13,6 +13,6 @@ Secret DATABASE_URL,Secrets Manager → secrets ECS,secret Container Apps ou ré
 Journaux,CloudWatch Logs (rétention 1 j),Log Analytics,docker logs (Caddy JSON),—,—
 Stockage objets,S3 (hors TP05),Blob Storage (hors TP05),—,—,—
 Quota du compte pédagogique,À vérifier au préflight,À vérifier au préflight,sans objet,—,—
-Coût estimé 3 h (hors base pour AWS),"≈0,1–0,4 $ selon option d'entrée + RDS non relevé (exemples us-east-1, à refaire pour la région)","≈0,2–0,5 € (B1ms 0,0171 €/h ; ACR 0,1496 €/j ; Container Apps dans l'octroi gratuit)",0,https://calculator.aws/ ; https://prices.azure.com/api/retail/prices (francecentral EUR),2026-11-30
-Coût si oublié (ordre de grandeur mensuel),RDS + IP + logs + ALB : continu (à calculer),"B1ms ≈12,5 € + stockage 32 Go ≈3,8 € + ACR ≈4,5 €",0,idem,2026-11-30
+Coût estimé 3 h (hors base pour AWS),"hors RDS ≈0,1–0,4 $ (exemples us-east publics du 30/11/2026) ; RDS et région : à relever dans le calculateur AWS pour la région validée par le formateur","≈0,2–0,5 € (B1ms 0,0171 €/h ; ACR 0,1496 €/j ; Container Apps dans l'octroi gratuit)",0,https://calculator.aws/ ; https://prices.azure.com/api/retail/prices (francecentral EUR),2026-11-30
+Coût si oublié (ordre de grandeur mensuel),à relever dans le calculateur AWS pour la région validée par le formateur (RDS + IP + logs + ALB : continu),"B1ms ≈12,5 € + stockage 32 Go ≈3,8 € + ACR ≈4,5 €",0,idem,2026-11-30
 Procédure de réversibilité,suppression ordonnée + inventaire par tag,suppression du groupe de ressources dédié,down -v -p explicite + inventaire,guides § 8 ; deploy/fallback/README.md,2026-11-30
