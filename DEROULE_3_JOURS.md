@@ -1,5 +1,7 @@
 # Déroulé pédagogique INFAL105 — version 2026
 
+**Référence horaire historique conservée en attendant l'arbitrage de convergence.** La proposition de réaffectation de 20 min vers la charge et la résolution du conflit de durée de soutenance ne sont pas encore appliquées. Les manipulations doivent viser le vrai MMO, pas l'ancienne API.
+
 Base : fiche module CESI MAALSI V2 du 25/02/2026. Les temps sont des propositions d'animation ; les infrastructures disponibles au campus déterminent les variantes. Durée visée : **3 × 7 h**, soit **6 h d'apports (28,6 %) / 15 h de TP (71,4 %)**.
 
 | Jour | Apports guidés | Exercices / travaux à produire | Total |
@@ -8,7 +10,7 @@ Base : fiche module CESI MAALSI V2 du 25/02/2026. Les temps sont des proposition
 | J2 | 120 min : objets K8s, concepts d'hébergement cloud, responsabilité partagée et services fournisseurs | 110 min kind ; 55 min observations K8s ; 35 min préflight cloud ; 80 min début déploiement cloud ; 20 min bilan | 420 min |
 | J3 | 140 min : services et coûts, IAM, IaC, migration, réversibilité, TCO, matrice et ADR | 55 min suite TP cloud ; 65 min exploitation/IaC ; 60 min restauration/exit ; 100 min matrice/soutenance | 420 min |
 
-Le cahier étudiant `TP_ETUDIANTS.md` donne les consignes opératoires, les preuves et le dépannage pour **TP00 à TP08**. **TP06 est une option qui remplace une partie du parcours cloud** si droits, temps et quotas le permettent ; elle ne s’ajoute pas aux 21 h.
+Le cahier étudiant `TP_ETUDIANTS.md` conserve le mandat et l'étude finale ; les consignes opératoires pour **TP00 à TP08** sont en cours de réconciliation. **TP06 est une option qui remplace une partie du parcours cloud** si droits, temps et quotas le permettent ; elle ne s’ajoute pas aux 21 h.
 
 Les modules introductifs du support (cloud public/privé/hybride, réglementation, normes ISO, métriques, TCO, grille de choix) sont un **fonds documentaire** pour les apports guidés et le coaching, pas une liste de toutes les slides à projeter en trois jours.
 

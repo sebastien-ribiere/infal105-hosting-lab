@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/sebastien-ribiere/mmo-GuildOps.git",
+  "tag": "tp-socle-qualifie-2026-11-28",
+  "commit": "5366851565468f589b68f44b72eea4050ace2d04",
+  "source_status": "pinned",
+  "oci_status": "pending_qualification",
+  "image_digests": {
+    "application": null,
+    "node": null,
+    "postgres": null,
+    "caddy": null
+  }
+}

@@ -1,5 +1,10 @@
 .env
+*.env
+!.env.example
 .local/
-__pycache__/
-*.pyc
+artifacts/
+work/
+*.dump
+*.dump.sha256
+hebergeur-root.crt
 .DS_Store
