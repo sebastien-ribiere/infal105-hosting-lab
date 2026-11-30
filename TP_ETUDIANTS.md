@@ -397,9 +397,9 @@ Comparez la trace HTTP interne avant, pendant et après l'incident. Si la sonde 
 
 1. **Avant toute création :** compte CESI autorisé, responsable de nettoyage, quotas, crédits, durée, région, rôles IAM et garde-fous de sécurité ; consigner les informations indisponibles.
 2. Compléter `cloud/COMPARATIF_OFFRES.csv`, à périmètre **identique**. Préciser les références et la date de consultation ; ne pas inventer de tarif ni d'accès.
-3. Lire `cloud/DEPLIEMENT_GUIDE.md`, puis **si autorisé** : créer registre jetable, taguer et pousser l'image, déployer un petit service conteneur, observer logs et endpoint HTTP, documenter le digest, le coût et le nettoyage.
-4. Si aucune base n'est accessible : `GET /healthz` peut répondre 200, mais **`/readyz` répond 503** ; noter que l'application n'est pas opérationnelle de bout en bout. Pour vérifier uniquement le processus, `HEALTH_ONLY=1 ./scripts/verify.sh` ou `./scripts/verify.ps1 -HealthOnly`.
-5. **À la fin :** supprimer tous les services, registres, bases éventuelles et dépendances coûteuses, puis vérifier leur disparition.
+3. Suivre le [guide commun](cloud/DEPLIEMENT_GUIDE.md) et choisir **un seul** parcours autorisé : [AWS ECR / ECS Fargate](cloud/AWS_ECR_FARGATE.md) ou [Azure ACR / Container Apps](cloud/AZURE_ACR_CONTAINER_APPS.md). En J2 (80 min), publier l'image et commencer le déploiement ; en J3, consacrer 30 min aux vérifications et garder les 25 dernières minutes pour le nettoyage. Si le compte ne permet pas de réaliser le parcours, suivre la variante locale du guide commun.
+4. Le parcours minimal ne crée pas de DB cloud. Si aucune base n'est accessible : `GET /healthz` peut répondre 200, mais **`/readyz` répond 503** ; noter que l'application n'est pas opérationnelle de bout en bout. Pour vérifier uniquement le processus, `HEALTH_ONLY=1 ./scripts/verify.sh` ou `./scripts/verify.ps1 -HealthOnly`.
+5. **À la fin :** relever les preuves et l'inventaire pour TP07, puis supprimer les ressources dédiées et dépendances coûteuses du TP ; vérifier leur disparition. Ne jamais supprimer des ressources partagées. Signaler immédiatement les échecs de suppression.
 
 **Preuves :** tableau droits/quotas, composants déployés, logs et HTTP, coût estimé ou non vérifiable, inventaire après nettoyage. Si accès refusé : étude argumentée et démonstration locale, clairement marquées **non équivalentes à un déploiement cloud**.
 
