@@ -11,8 +11,8 @@ Recette de qualification de ce guide : [`qualification/lot-c/RAPPORT.md`](../../
 ## Architecture
 
 ```
-navigateur ──(kubectl port-forward 127.0.0.1:18120)──▶ Service guildops-app (ClusterIP :8080)
-                                                         │  sélection par labels des Pods PRÊTS
+navigateur ──(kubectl port-forward 127.0.0.1:18120)──▶ un Pod app (tunnel API server)
+client interne ──▶ Service guildops-app (ClusterIP :8080) ──▶ Pods PRÊTS
                                      Deployment guildops-app ─▶ ReplicaSet ─▶ 2 Pods app (Node 22)
                                                          │  DATABASE_URL = ConfigMap + Secret
                                      Service guildops-db (ClusterIP :5432, privé)
@@ -44,7 +44,7 @@ Images : toutes figées par digest dans [`guildops.lock.json`](../../guildops.lo
 
 Versions qualifiées : kind **v0.20.0**, nœud `kindest/node:v1.27.3` (Kubernetes v1.27.3), Docker Engine 29, Node 22, Chrome.
 
-**kubectl doit rester à une version mineure de celle du cluster** (1.26, 1.27 ou 1.28 ici, voir la [politique de décalage de version](https://kubernetes.io/releases/version-skew-policy/#kubectl)). La qualification a utilisé kubectl v1.36 : il fonctionne, mais hors politique de compatibilité (avertissement de `kubectl version`, repli de WebSocket vers SPDY pour `exec` et `port-forward`). Avec un kubectl plus récent, noter ce décalage comme limite de vos preuves.
+**kubectl doit rester à une version mineure de celle du cluster** (1.26, 1.27 ou 1.28 ici, voir la [politique de décalage de version](https://kubernetes.io/releases/version-skew-policy/#kubectl)). La qualification a utilisé kubectl v1.36 : il fonctionne, mais hors politique de compatibilité (avertissement de `kubectl version`, repli de WebSocket vers SPDY pour `exec` et `port-forward`). Pour la séance, utiliser un client compatible préparé par le formateur ; le client plus récent de la recette n'est pas le prérequis étudiant.
 
 ```bash
 docker version --format '{{.Server.Version}}'
@@ -179,7 +179,7 @@ $K exec guildops-outils -- node /outils/invariant.mjs concurrent --target r1=htt
 ```bash
 $K exec guildops-outils -- node --preserve-symlinks-main /outils/probe.mjs \
   --base http://guildops-app:8080 --interval-ms 250 --duration-s 60 --out /work/perte.csv &
-node work/mmo-GuildOps/scripts/probe.mjs --base http://127.0.0.1:18120 --interval-ms 250 --duration-s 60 --out perte-port-forward.csv &
+node work/mmo-GuildOps/scripts/probe.mjs --base http://127.0.0.1:18120 --interval-ms 250 --duration-s 60 --out work/kind-tp04/perte-port-forward.csv &
 ```
 
 2. Choisir **un seul** Pod par son nom, vérifier son label, noter les UID, puis supprimer ce Pod seulement. Ne jamais supprimer par label (`-l`) : cela viserait tous les Pods.
@@ -193,7 +193,7 @@ $K get pods -l app.kubernetes.io/component=app -o custom-columns=NOM:.metadata.n
 ```
 
 3. Relever : nouvel UID, survivant inchangé, EndpointSlices (le Pod supprimé passe `terminating`, puis le remplaçant `ready`), événements (`$K get events --sort-by=.lastTimestamp`), retour à 2/2, et rejouer l'invariant `verify` sur les deux Pods actuels **avec le même jeton**.
-4. Résumer les traces : `$K exec guildops-outils -- cat /work/perte.csv > perte-service.csv`, puis `node deploy/kind/outils/synthese-sonde.mjs perte-service.csv`. Comparer avec la trace du port-forward. Un essai sans erreur ne garantit pas un SLO : il y a une course entre le retrait de l'endpoint et l'arrêt du processus.
+4. Résumer les traces : `$K exec guildops-outils -- cat /work/perte.csv > work/kind-tp04/perte-service.csv`, puis `node deploy/kind/outils/synthese-sonde.mjs work/kind-tp04/perte-service.csv`. Comparer avec la trace du port-forward. Un essai sans erreur ne garantit pas un SLO : il y a une course entre le retrait de l'endpoint et l'arrêt du processus.
 
 ## 8. Panne de la base, volume conservé (20 min)
 
@@ -209,7 +209,7 @@ $K rollout status statefulset/guildops-db
 
 Attendu : pendant la panne, les Pods restent vivants mais sortent du Service (0 endpoint prêt) et le jeu est indisponible. À la reprise, nouveau Pod `guildops-db-0`, même PVC et même volume. Session et récompense sont retrouvées (`invariant.mjs verify`, même jeton). Variante : `$K delete pod guildops-db-0` montre la recréation automatique par le StatefulSet, sans chevauchement.
 
-## 9. Pod, volume, nœud : ce qui survit (15 min)
+## 9. Pod, volume, nœud : ce qui survit (synthèse intégrée aux §§ 7–8, sans temps supplémentaire)
 
 | Événement | Ce qui est perdu | Ce qui survit | Qui répare |
 | --- | --- | --- | --- |
@@ -229,6 +229,7 @@ Les données du labo sont fictives. Si vous devez les garder, faites une sauvega
 ```bash
 # Ctrl+C sur le port-forward et les sondes
 kind delete cluster --name infal105-lab --kubeconfig "$KUBECONFIG"
+# Détacher uniquement si vous avez connecté le registre pendant ce TP et si personne d'autre ne l'utilise.
 docker network disconnect kind infal105-registry
 docker network inspect kind -f '{{len .Containers}}'   # 0 et réseau créé par vous : docker network rm kind
 kind get clusters ; docker ps -a --filter label=io.x-k8s.kind.cluster=infal105-lab
