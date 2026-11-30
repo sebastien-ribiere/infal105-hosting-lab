@@ -1,6 +1,6 @@
 # Lot A — Baseline OCI et qualification du MMO : rapport
 
-**Statut : proposé pour revue humaine (issue #3). Aucune fusion. GO diffusion intégrale : NON** (registre de diffusion non décidé ; Swarm, kind, cloud et poste CESI hors lot A).
+**Statut : proposé pour revue humaine (issue #3), outillage corrigé après la revue REQUEST CHANGES du 30/11/2026 (voir § Requalification). Aucune fusion. GO diffusion intégrale : NON** (registre de diffusion non décidé ; Swarm, kind, cloud et poste CESI hors lot A).
 
 | Élément | Valeur |
 | --- | --- |
@@ -11,6 +11,63 @@
 | Exécutant / date | Claude Code, 30/11/2026 (UTC 15:00–16:10) |
 | Environnement | Ubuntu 24.04.5, Linux 6.8.0 x86_64, Docker Engine 29.9.3 (magasin classique overlay2), Compose v5.7.0, buildx 0.38.1, BuildKit 0.34.2 (builder dédié docker-container), Node 22.22.1, Chrome 157 ; moteur isolé dind 29.10.1 (magasin containerd) pour le tirage à froid |
 | Plateformes testées | `linux/amd64` uniquement |
+
+## Requalification après revue (PR #5)
+
+La revue du HEAD `d8f5379` a relevé des faux positifs possibles dans l'outillage. Les preuves fonctionnelles historiques restent valables, mais elles ne certifient pas le dispositif corrigé. L'outillage est désormais **fail-closed** : un verdict qui ne peut pas être établi est un échec, jamais un PASS.
+
+### Corrections
+
+| Revue | Défaut | Correction | Fichier |
+| --- | --- | --- | --- |
+| P1 recette L50/84 | préflight sans propagation d'erreur ; `GUILDOPS_IMAGE` arbitraire accepté | Préflight bloquant : outils, scripts du kit = HEAD (empreintes journalisées), moteur isolé, SHA/arbre/lock, `lock.mjs check-ref` (référence applicative du verrou uniquement), ports, ressources. En cas d'échec, arrêt **sans rien créer ni détruire**. | `recette.sh` |
+| P1 recette L54 | seuls les conteneurs étiquetés étaient contrôlés ; `down -v` pouvait détruire un volume préexistant | Identifiant de run (`infal105-qa-<run>…`). Absence vérifiée par **nom et** projet Compose pour les conteneurs, volumes et réseaux. Le nettoyage d'urgence ne vise que les ressources du run, et seulement après un préflight réussi. | `recette.sh`, `qa-lib.sh` |
+| P1 recette L136/142 | `diff && echo` exempté d'errexit ; diff rc=2 lu comme altération ; badge non asserté | Relevé avec `ON_ERROR_STOP` et rubriques obligatoires. `diff` doit valoir rc=0 en nominal et rc=1 en négatif, et rc≥2 est toujours un échec. Mutation vérifiée (`DELETE 1`). Identité et inventaire restaurés comparés à la source, avec `badge-guilde` = 1 des deux côtés. | `qa-lib.sh` |
+| P1 recette L189 | `grep \|\| true` en fin de nettoyage | `qa_destroy` exige à la fois le code de retour de la commande et l'absence de restes. Une erreur de `docker ls` est un échec. `storage_ready` est asserté à 0 pendant la panne. Préconditions de charge contrôlées (seed, inventaire 200). | `qa-lib.sh`, `recette.sh` |
+| P1 pilote L16 | `t()` renvoyait 0 ; négatif accepté pour toute cause | `t()` renvoie le code réel. Répétitions vérifiées une par une. Identités (conteneur, IP) journalisées et distinctes. Le négatif exige rc=1 avec 401 sur le profil et l'inventaire, sans erreur réseau, précédé d'un contrôle positif `readyz` 200. Préflight et nettoyage limités au run. | `qualif-pilote-invariant.sh` |
+| P1 verify-image L56/L38 | provenance absente → SKIP puis PASS ; config vide acceptée | Provenance **obligatoire** : attestation rattachée au manifeste amd64, matériau `pkg:docker/node` au digest épinglé. Chaîne index → manifeste amd64 → config conforme au verrou, plateforme linux/amd64, config vide refusée. `--degrade-local` donne `VERDICT DEGRADE` (rc=3), jamais PASS. L'en-tête précise que l'attestation BuildKit n'est pas une signature. | `verify-image.sh` |
+| P2 invariant L30 | deux `--target` identiques satisfaisaient `concurrent` ; statuts badge non vérifiés ; état écrasable ; redirections suivies | Noms, URL et couples adresse:port résolue + port distincts, sinon code 2 **avant tout appel**. URL limitée à une origine http(s). Redirections non suivies (une réponse 3xx compte comme échec). Statut 200 exigé sur chaque lecture. Fichier d'état neuf en création exclusive (`wx`, 0600). | `invariant.mjs` |
+| P2 lock L35 | valeurs brutes évaluées par `eval` | Schéma et grammaires (référence OCI, digest, SHA) validés avant toute sortie. `--export` entre apostrophes. `verify-image.sh` lit le verrou sans `eval`. Priorité de dépôt : `--repo`, puis `approved_registry`, puis le registre de labo (`GUILDOPS_IMAGE_SOURCE`). | `lock.mjs` |
+
+Moteur isolé : `moteur-isole.sh` crée un dind par digest du verrou. Son dockerd porte le label `infal105.moteur=isole`, exigé par la recette et le pilote (dérogation explicite et journalisée : `INFAL105_MOTEUR_PARTAGE=accepte`). Les ports sont publiés sur 127.0.0.1 uniquement et relayés vers le loopback du dind. Le registre de labo est relayé sous son adresse du verrou, donc les références sont tirées telles quelles, par digest.
+
+### Tests négatifs de l'outillage — `logs/requalification-9ba05ec/outillage/`
+
+Exécutés par `tests/outillage.sh` au SHA `9ba05ec` sur moteur isolé. Chaque défaut injecté doit échouer **avec le motif attendu** et sans aucun PASS dans la sortie. Un contrôle positif préalable prouve que l'échec ne vient pas de l'outillage.
+
+| # | Défaut injecté | Constaté | Statut |
+| --- | --- | --- | --- |
+| 1 | Checkout au parent du SHA épinglé | `KO commit`, préflight FAIL, aucune autre étape, 0 ressource | CONFORME |
+| 1b | `GUILDOPS_IMAGE` hors verrou | `hors verrou`, arrêt au préflight | CONFORME |
+| 2 | Volume `…_guildops-data` préexistant (avec un témoin), réseau orphelin étiqueté au projet | refus au préflight, volume et réseau étrangers **conservés** | CONFORME |
+| 3 | Différence d'intégrité (badge +1) ; contrôle négatif sans altération | `différence d'intégrité` ; `altération NON détectée` ; état initial rétabli et revérifié | CONFORME |
+| 4 | SQL en erreur, base absente, relevé incomplet, relevé manquant, diff rc=2 | `ERREUR d'exécution`, `rubrique absente`, `comparaison impossible`, `diff en erreur (rc=2)`, **jamais** « altération détectée » | CONFORME |
+| 5 | Badge restauré = 2 ; identité modifiée avec badge correct ; jeton refusé (401) | les trois sont en échec | CONFORME |
+| 6 | Volume retenu par un conteneur étranger ; commande de destruction en échec ; docker injoignable pendant le contrôle | restes listés ; `commande en échec` ; `docker ps en échec` | CONFORME |
+| 7 | Index sans attestation (même manifeste, dépôt de test `infal105/test-sans-provenance`) ; index injoignable ; `--degrade-local` | `provenance absente` ; `injoignable` ; `VERDICT DEGRADE` rc=3 | CONFORME |
+| 8 | Deux cibles identiques (même URL ; `localhost` et `127.0.0.1` ; même nom) ; URL avec chemin ; `file:` ; fichier d'état existant ; cible qui redirige (302) | code 2 avant tout appel ; 302 compté en échec, jeton non transmis à la cible de redirection | CONFORME |
+
+Le premier essai de la suite (`logs/requalification-3e25de5/outillage-essai1-prefight-refuse/`) a révélé un défaut **dans la suite elle-même**. Son préflight a refusé l'arbre à juste titre (exclusion des journaux mal écrite), mais la ligne finale annonçait « tous les défauts détectés (0 cas) ». Corrigé en `9ba05ec` : le verdict positif exige une suite complète et sans écart.
+
+### Recette et pilote rejoués — `logs/requalification-3e25de5/`
+
+Exécutés au SHA `3e25de5` (arbre des scripts propre, empreintes dans `recette/01-preflight.log`) sur un moteur isolé recréé à vide (dind 29.10.1, magasin containerd, client 29.9.3) :
+
+- **Recette : 25/25 PASS** (run `983478d9`). Elle comprend la vérification complète de l'artefact a (provenance comprise), 22/22 tests sans test ignoré, les E2E 3D, 2D, repli et héritage, la charge 250 requêtes sans erreur, la panne de base (503 / `storage_ready` 0, puis 200 / 1), la restauration (diff vide, identité et `badge-guilde` 1 identiques), le contrôle négatif (`DELETE 1`, diff rc=1), le frontal Caddy (11 contrôles) et la destruction vérifiée de chaque pile.
+- **Pilote d'invariant : PASS** (run `c45a3c42`). Il couvre deux conteneurs d'identités distinctes, les étapes setup, verify et concurrent, 3 répétitions inversées vérifiées, le refus des cibles identiques, la relecture après recréation de l'app et redémarrage de la base, et la perte du volume (401 sur le profil et l'inventaire, rc=1).
+
+`9ba05ec` ne modifie que `tests/outillage.sh` : les scripts exécutés par la recette et le pilote sont identiques entre `3e25de5` et `9ba05ec`.
+
+### Conséquences pour les lots B, C et D (à reporter lors de leur rebasage)
+
+Fusion à blanc de cette branche dans chaque lot (`git merge-tree`) :
+
+| Lot | Fusion | Effet des corrections | Action requise dans le lot |
+| --- | --- | --- | --- |
+| B (Swarm, PR #11) | sans conflit | `--repo infal105-registry:5000/…` accepté. `verify` sur 3 IP de tâches et paires `concurrent` compatibles (adresses distinctes). | `qualification/lot-b/work` n'est pas vidé entre deux runs. `/work/inv-state.json` d'un run précédent fait désormais **refuser** `setup` (code 2) : supprimer l'état au début du run ou utiliser un dossier par run. |
+| C (kind, PR #10) | **conflit** `oci/lock.mjs` | `/work` est un emptyDir du Pod d'outils, donc les états `inv.json` et `jetable.json` sont neufs. Cibles = IP de Pods distinctes. | Réintroduire `KIND_NODE_IMAGE` dans la nouvelle structure (le verrou valide déjà `build_tooling.kind_node`). Le négatif « perte du volume » (`recette.sh` l. 472, `if inv verify …; then KO else OK`) accepte **n'importe quel** échec, y compris un code 2 d'outillage : c'est le défaut corrigé ici dans le pilote A. Exiger rc=1 et 401. |
+| D (fallback, PR #9) | sans conflit | `rm -rf work` en début de run, donc état neuf. Une cible par appel, origine `https://localhost:18130` valide. Pas de redirection attendue derrière Caddy. Le format d'état est inchangé (champ `created_address` ajouté), donc `jq .token` fonctionne toujours. | Aucune pour le pilote. |
+| B, C, D | — | Leurs recettes gardent leurs propres motifs `chk`/`eval`, `\|\| true` et `set -uo` sans errexit, hors du périmètre de cette PR. | À auditer avec les mêmes critères lors de leur revue. `qa-lib.sh` est réutilisable. |
 
 ## Artefacts
 

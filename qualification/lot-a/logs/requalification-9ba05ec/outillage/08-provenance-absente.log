@@ -1,0 +1,48 @@
+{"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{"digest":"sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978","platform":{"architecture":"amd64","os":"linux"},"annotations":null}]}
+    | OK verrou : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (dépôt lab)
+    | OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK plateforme linux/amd64
+    | OK label revision = 5366851565468f589b68f44b72eea4050ace2d04
+    | OK label infal105.revision = a
+    | OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+    | OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK index -> manifeste linux/amd64 = sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK manifeste -> config = sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633
+    | OK 5 calques de base identiques à node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb (linux/amd64)
+    | OK attestation rattachée au manifeste sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK provenance : matériau(x) Node = pkg:docker/node@22-bookworm-slim?digest=sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb&platform=linux%2Famd64
+    | VERDICT PASS artefact a vérifié (provenance BuildKit non signée : voir l'en-tête)
+CONTRÔLE POSITIF [verrou de référence -> PASS] : OK
+    | OK verrou : 127.0.0.1:5105/infal105/test-sans-provenance@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (dépôt override)
+    | OK image présente par digest : 127.0.0.1:5105/infal105/test-sans-provenance@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK plateforme linux/amd64
+    | OK label revision = 5366851565468f589b68f44b72eea4050ace2d04
+    | OK label infal105.revision = a
+    | OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+    | OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK index -> manifeste linux/amd64 = sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK manifeste -> config = sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633
+    | OK 5 calques de base identiques à node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb (linux/amd64)
+    | KO provenance absente : aucune attestation rattachée à sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 dans l'index
+    | VERDICT KO artefact a
+DÉTECTÉ [index sans attestation] : rc=1, motif « provenance absente »
+    | OK verrou : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (dépôt lab)
+    | OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK plateforme linux/amd64
+    | OK label revision = 5366851565468f589b68f44b72eea4050ace2d04
+    | OK label infal105.revision = a
+    | OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+    | OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | KO index 127.0.0.1:5105/infal105/guildops-mmo@sha256:0000000000000000000000000000000000000000000000000000000000000000 injoignable : chaîne et provenance invérifiables (--degrade-local pour un contrôle local NON qualifiant)
+    | VERDICT KO artefact a
+DÉTECTÉ [index injoignable] : rc=1, motif « injoignable »
+    | OK verrou : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (dépôt lab)
+    | OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | OK plateforme linux/amd64
+    | OK label revision = 5366851565468f589b68f44b72eea4050ace2d04
+    | OK label infal105.revision = a
+    | OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+    | OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+    | DEGRADE registre injoignable : chaîne index/manifeste/config, calques de base et provenance NON vérifiés
+    | VERDICT DEGRADE artefact a (vérification locale partielle, non qualifiante)
+DÉTECTÉ [mode dégradé] : rc=3, VERDICT DEGRADE (non qualifiant)

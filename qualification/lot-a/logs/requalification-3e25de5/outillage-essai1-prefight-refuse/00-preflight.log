@@ -1,0 +1,6 @@
+kit_sha=3e25de53006ad3b5b6358279bfa94324a363a3d5
+?? qualification/lot-a/logs/requalification-3e25de5/00-moteur-isole.log
+?? qualification/lot-a/logs/requalification-3e25de5/outillage.console.log
+?? qualification/lot-a/logs/requalification-3e25de5/outillage/00-preflight.log
+?? qualification/lot-a/logs/requalification-3e25de5/outillage/results.tsv
+KO scripts du kit modifiés par rapport à 3e25de5 : preuve non rattachable à un SHA
