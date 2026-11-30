@@ -1,0 +1,52 @@
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e
+#0 building with "infal105-builder" instance using docker-container driver
+
+#1 [internal] load remote build context
+#1 CACHED
+
+#2 copy /context /
+#2 CACHED
+
+#3 [context node:22-bookworm-slim] load metadata for node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#3 DONE 0.0s
+
+#4 [context node:22-bookworm-slim] node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#4 resolve docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb done
+#4 DONE 0.0s
+
+#5 [5/7] COPY --chown=node:node public ./public
+#5 CACHED
+
+#6 [1/7] WORKDIR /app
+#6 CACHED
+
+#7 [2/7] COPY --chown=node:node package*.json ./
+#7 CACHED
+
+#8 [3/7] RUN npm ci --omit=dev --ignore-scripts
+#8 CACHED
+
+#9 [4/7] COPY --chown=node:node src ./src
+#9 CACHED
+
+#10 [6/7] COPY --chown=node:node migrations ./migrations
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 rewriting layers with source-date-epoch 1795892573 (2026-11-28 19:02:53 +0000 UTC)
+#11 rewriting layers with source-date-epoch 1795892573 (2026-11-28 19:02:53 +0000 UTC) 1.3s done
+#11 exporting manifest sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b done
+#11 exporting config sha256:d3bbcdc5a7d2dc4fd1d94492b95b36c46ec42c75c8f270f39d8119742e8ba460 done
+#11 exporting attestation manifest sha256:3aa50fb35a093f306f4ecb6fa32cb444b9615e6f8685ac01abfe7edbfa4c4fc3 done
+#11 exporting manifest list sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8 done
+#11 pushing layers 0.0s done
+#11 pushing manifest for 127.0.0.1:5105/infal105/guildops-mmo:infal105-b@sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8 0.0s done
+#11 DONE 1.4s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+index (image + attestation) : 127.0.0.1:5105/infal105/guildops-mmo@sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8
+manifeste linux/amd64       : 127.0.0.1:5105/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b

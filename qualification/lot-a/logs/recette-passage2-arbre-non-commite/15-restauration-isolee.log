@@ -1,0 +1,30 @@
+-rw-rw-r-- 1 seb seb 13253 nov.  30 16:00 <racine>/infal105-lot-a/qualification/lot-a/work/guildops.dump
+ Network infal105-qa-restore_default Creating 
+ Network infal105-qa-restore_default Creating 
+ Volume infal105-qa-restore_guildops-data Creating 
+ Volume infal105-qa-restore_guildops-data Creating 
+ Volume infal105-qa-restore_guildops-data Created 
+ Volume infal105-qa-restore_guildops-data Created 
+ Network infal105-qa-restore_default Created 
+ Network infal105-qa-restore_default Created 
+ Container infal105-qa-restore-db-1 Creating 
+ Container infal105-qa-restore-db-1 Created 
+ Container infal105-qa-restore-db-1 Starting 
+ Container infal105-qa-restore-db-1 Started 
+ Container infal105-qa-restore-db-1 Waiting 
+ Container infal105-qa-restore-db-1 Healthy 
+guildops.dump: OK
+ Container infal105-qa-restore-db-1 Running 
+ Container infal105-qa-restore-app-1 Creating 
+ Container infal105-qa-restore-app-1 Created 
+ Container infal105-qa-restore-db-1 Waiting 
+ Container infal105-qa-restore-db-1 Healthy 
+ Container infal105-qa-restore-app-1 Starting 
+ Container infal105-qa-restore-app-1 Started 
+ Container infal105-qa-restore-db-1 Waiting 
+ Container infal105-qa-restore-app-1 Waiting 
+ Container infal105-qa-restore-db-1 Healthy 
+ Container infal105-qa-restore-app-1 Healthy 
+diff vide
+{"badge-guilde":1}
+source toujours prête : 200

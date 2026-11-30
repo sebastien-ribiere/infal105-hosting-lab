@@ -1,0 +1,15 @@
+# Surcouche INFAL105 pour compose.yaml du jeu (SHA épinglé) : aucune référence flottante.
+# - db  : postgres:17-bookworm figé par digest d'index ;
+# - app : artefact MMO qualifié, tiré par digest (plus de build local).
+# Usage (depuis le checkout du jeu, avec le .env du binôme) :
+#   node ../infal105-hosting-lab/oci/lock.mjs env > ../images.env
+#   docker compose -p <projet> --env-file .env --env-file ../images.env \
+#     -f compose.yaml -f ../infal105-hosting-lab/oci/compose.pinned.yaml up -d --wait
+# GUILDOPS_IMAGE choisit la révision (défaut : a).
+services:
+  db:
+    image: ${POSTGRES_IMAGE:?générer images.env avec oci/lock.mjs env}
+  app:
+    build: !reset null
+    image: ${GUILDOPS_IMAGE:-${GUILDOPS_IMAGE_A:?révision a absente de images.env}}
+    pull_policy: missing

@@ -1,0 +1,20 @@
+avant : readyz=200 guildops_storage_ready{storage="postgresql"} 1
+ Container infal105-qa-db-1 Stopping 
+ Container infal105-qa-db-1 Stopped 
+base arrêtée : readyz=503 healthz=200 jeu=500 guildops_storage_ready{storage="postgresql"} 0
+guildops_http_requests_total{method="GET",route="/api/inventory",status="200"} 50
+guildops_http_requests_total{method="GET",route="/api/inventory",status="500"} 1
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.005"} 51
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.01"} 51
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.025"} 51
+ Container infal105-qa-db-1 Starting 
+ Container infal105-qa-db-1 Started 
+ Container infal105-qa-app-1 Running 
+ Container infal105-qa-db-1 Running 
+ Container infal105-qa-db-1 Waiting 
+ Container infal105-qa-db-1 Healthy 
+ Container infal105-qa-app-1 Waiting 
+ Container infal105-qa-db-1 Waiting 
+ Container infal105-qa-db-1 Healthy 
+ Container infal105-qa-app-1 Healthy 
+après reprise : readyz=200 jeu=200 guildops_storage_ready{storage="postgresql"} 1
