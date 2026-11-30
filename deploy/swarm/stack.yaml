@@ -1,6 +1,6 @@
 # TP03 — Docker Swarm : le véritable MMO GuildOps (Node 22 + PostgreSQL 17)
 # sur un manager Swarm mono-nœud DÉDIÉ. Ce n'est PAS de la haute disponibilité :
-# un seul nœud, une seule base, un seul volume (README § 9, SPOF).
+# un seul nœud, une seule base, un seul volume (README § 13, SPOF).
 #
 # Référence : jeu au SHA 5366851565468f589b68f44b72eea4050ace2d04, artefacts du verrou
 # guildops.lock.json (lot A). Variables lues dans l'environnement du client docker :
@@ -13,7 +13,7 @@
 # Secrets : le mot de passe n'apparaît ni dans ce fichier ni sur une ligne de commande.
 # Le secret Docker EXTERNE « guildops_db_password » est créé avant le déploiement depuis
 # stdin (README § 3). PostgreSQL le lit via POSTGRES_PASSWORD_FILE ; l'application ne lit
-# que DATABASE_URL : un adaptateur de lancement (entrypoint ci-dessous, 5 lignes de sh)
+# que DATABASE_URL : un adaptateur de lancement (entrypoint ci-dessous, quelques lignes de sh)
 # construit cette URL au démarrage depuis /run/secrets/db_password.
 #
 # Exposition : AUCUN port publié. L'ingress Swarm (« routing mesh ») publierait le port
