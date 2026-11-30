@@ -1,0 +1,19 @@
+guildops_app scaled to 3
+verify: Service guildops_app converged
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.z0nxxvbkb82dg4yj28geigp9q tâche=z0nxxvbkb82dg4yj28geigp9q ip_front=10.0.2.3 ip_back=10.0.1.6
+r2 conteneur=guildops_app.2.vj0s6r6vwjvuo0zidj23squed tâche=vj0s6r6vwjvuo0zidj23squed ip_front=10.0.2.23 ip_back=10.0.1.11
+r3 conteneur=guildops_app.3.mezzftglvm361vpuy3hi0cz32 tâche=mezzftglvm361vpuy3hi0cz32 ip_front=10.0.2.24 ip_back=10.0.1.12
+node scripts/load.mjs --base http://app:8080 --journeys 50 --concurrency 5 (client dans le réseau front, cible = VIP du service)
+250 requêtes en 0.47 s = 531.9 req/s ; erreurs : 0 ; p50/p95/p99 : 7.05/17.35/32.87 ms
+CSV  : /out/charge/charge-r3-2.csv
+JSON : /out/charge/charge-r3-2.json
+## connexions PostgreSQL juste après la charge (pool : connexions inactives gardées 10 s)
+guildops-1418e4ffd255 3
+guildops-6ca687a48002 3
+guildops-91ab2d7b6fdd 2
+## requêtes /api servies par chaque tâche pendant la charge (compteurs /metrics par processus)
+10.0.2.3 76
+10.0.2.23 97
+10.0.2.24 77
+{"requests":250,"errors":0,"failed_journeys":0,"throughput_req_s":531.9,"overall":{"count":250,"errors":0,"p50_ms":7.05,"p95_ms":17.35,"p99_ms":32.87,"max_ms":67.2}}

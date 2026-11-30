@@ -1,0 +1,33 @@
+date_utc=2026-11-30T16:23:56Z
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker hôte : client 29.9.3 / moteur 29.9.3 linux/amd64
+contexte docker : default
+moteur hôte : swarm=inactive (jamais modifié par la recette), stockage=overlay2
+node v22.22.1 ; Google Chrome 157.0.8103.38  ; jq-1.7 ; OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=a67b3e29e44248a344ba909e75fa4af862ba159f (modifications suivies hors journaux de recette : 0)
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e
+GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+GUILDOPS_COMMIT=5366851565468f589b68f44b72eea4050ace2d04
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+GUILDOPS_IMAGE_REPO=infal105-registry:5000/infal105/guildops-mmo
+GUILDOPS_IMAGE_A=infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+GUILDOPS_IMAGE_B=infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+DIND_IMAGE=docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+aucune ressource infal105-b-* préexistante
+ports 18110-18119 libres
+registre de labo : /infal105-registry running
+{"name":"infal105/guildops-mmo","tags":["infal105-a","infal105-b"]}
+
+image du moteur dédié présente : docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+modules noyau de l'hôte (avant) :
+ip_vs_rr               12288  0
+xt_ipvs                16384  0
+ip_vs                 225280  3 ip_vs_rr,xt_ipvs
+vxlan                 159744  0

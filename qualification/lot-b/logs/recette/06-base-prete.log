@@ -1,0 +1,13 @@
+APP_REPLICAS=0 docker stack deploy --detach=false -c deploy/swarm/stack.yaml guildops
+Creating network guildops_back
+Creating network guildops_front
+Creating service guildops_db
+Creating service guildops_app
+verify: Service pyunobe3yq6ptxmev8d8nizvc converged
+verify: Service wlcrissx7c3v662kr6eag1keo converged
+guildops_app replicated 0/0 infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 ports=[]
+guildops_db replicated 1/1 postgres:17-bookworm ports=[]
+image=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 placement=["node.role == manager"] ordre_update=stop-first ports_publiés=null
+tâche /guildops_db.1.njinsdddgzigzspfdjthmvjup santé=healthy réseaux=guildops_back 
+/var/run/postgresql:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit

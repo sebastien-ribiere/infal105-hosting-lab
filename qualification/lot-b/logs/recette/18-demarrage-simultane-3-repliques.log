@@ -1,0 +1,20 @@
+docker service scale guildops_app=3 (0 -> 3 : trois tâches créées ensemble sur base vide) à 2026-11-30T16:28:25.244Z
+guildops_app scaled to 3
+verify: Service guildops_app converged
+guildops_app 3/3
+guildops_db 1/1
+## historique des tâches (un échec ou un redémarrage y apparaîtrait)
+guildops_app.1 z0nxxvbkb82d desired=Running Running 20 seconds ago 
+guildops_app.2 6dssvozplpna desired=Running Running 20 seconds ago 
+guildops_app.3 khrt6fut1wio desired=Running Running 20 seconds ago 
+/guildops_app.1.z0nxxvbkb82dg4yj28geigp9q démarré=2026-11-30T16:28:25.67554143Z santé=healthy
+/guildops_app.3.khrt6fut1wio5r0fg7so9zeik démarré=2026-11-30T16:28:25.676184772Z santé=healthy
+/guildops_app.2.6dssvozplpna4mqn1yd1hhybx démarré=2026-11-30T16:28:25.672925181Z santé=healthy
+## journaux applicatifs
+2026-11-30T16:28:26.348270623Z guildops_app.3.khrt6fut1wio@infal105-b-dind    | GuildOps Web prêt — postgresql
+2026-11-30T16:28:26.350346581Z guildops_app.2.6dssvozplpna@infal105-b-dind    | GuildOps Web prêt — postgresql
+2026-11-30T16:28:26.388716527Z guildops_app.1.z0nxxvbkb82d@infal105-b-dind    | GuildOps Web prêt — postgresql
+## PostgreSQL depuis 2026-11-30T16:28:25.244Z : attentes/acquisitions de verrou, erreurs
+(aucune ligne : aucune attente > 5 ms ni erreur journalisée)
+tables : interactions,inventory,players
+configuration de test annulée : log_lock_waits=off deadlock_timeout=1s

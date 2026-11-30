@@ -1,0 +1,6 @@
+n	controle	critere	statut	duree_s	journal
+1	preflight	CA-B1	PASS	2	01-preflight.log
+2	moteur-dedie	CA-B1	PASS	5	02-moteur-dedie.log
+3	swarm-init-mono-noeud	CA-B1	PASS	2	03-swarm-init-mono-noeud.log
+4	images-par-digest	CA-B1	PASS	32	04-images-par-digest.log
+5	secret-externe	CA-B1	FAIL(rc=1)	0	05-secret-externe.log

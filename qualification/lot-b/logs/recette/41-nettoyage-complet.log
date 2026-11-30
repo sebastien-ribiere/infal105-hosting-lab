@@ -1,0 +1,24 @@
+Removing service guildops_app
+Removing service guildops_db
+Removing network guildops_front
+Removing network guildops_back
+pile guildops supprimée : tâches et réseaux overlay terminés
+secret supprimé
+volume jetable guildops_db-data supprimé
+reste dans le moteur dédié : services=[] secrets=[] volumes=[] conteneurs=[]
+swarm du moteur dédié quitté : inactive
+moteur dédié infal105-b-dind supprimé
+volume infal105-b-dind-data supprimé
+registre déconnecté de infal105-b-net
+réseau infal105-b-net supprimé
+dossier de travail supprimé (certificats TLS du moteur dédié, état du pilote avec jeton)
+## Contrôle de l'hôte
+ressources infal105-b-* restantes : []
+registre : running, réseaux : bridge 
+écoutes de l'hôte sur 18110-18119 : 0
+moteur hôte : swarm=inactive
+modules noyau de l'hôte (après ; chargés par le dockerd du dind, non déchargés) :
+ip_vs_rr               12288  0
+xt_ipvs                16384  0
+ip_vs                 225280  3 ip_vs_rr,xt_ipvs
+vxlan                 159744  0

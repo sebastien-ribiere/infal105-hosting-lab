@@ -1,0 +1,39 @@
+fichier           répliques  requêtes  erreurs  parcours_KO  req/s  p50    p95    p99    max
+charge-r1-1.json  1          250       0        0            398.7  10.07  25.37  51.44  56.69
+charge-r1-2.json  1          250       0        0            331.1  11.5   31.99  82.66  95.11
+charge-r1-3.json  1          250       0        0            458.7  8.43   20.86  33.67  56.24
+charge-r3-1.json  3          250       0        0            463.4  8.15   19.32  31.6   66.69
+charge-r3-2.json  3          250       0        0            449.3  8.66   23.5   32.37  61.43
+charge-r3-3.json  3          250       0        0            479.8  8.61   19.02  31.37  60.44
+{
+  "1 réplique(s)": {
+    "executions": 3,
+    "requetes": 750,
+    "erreurs": 0,
+    "parcours_en_echec": 0,
+    "debit_median_req_s": 398.7,
+    "debit_min_max": [
+      331.1,
+      458.7
+    ],
+    "p50_median_ms": 10.07,
+    "p95_median_ms": 25.37,
+    "p99_median_ms": 51.44,
+    "max_ms": 95.11
+  },
+  "3 réplique(s)": {
+    "executions": 3,
+    "requetes": 750,
+    "erreurs": 0,
+    "parcours_en_echec": 0,
+    "debit_median_req_s": 463.4,
+    "debit_min_max": [
+      449.3,
+      479.8
+    ],
+    "p50_median_ms": 8.61,
+    "p95_median_ms": 19.32,
+    "p99_median_ms": 31.6,
+    "max_ms": 66.69
+  }
+}

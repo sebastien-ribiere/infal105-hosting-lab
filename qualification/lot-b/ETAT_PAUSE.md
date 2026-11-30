@@ -1,5 +1,7 @@
 # Lot B — TP03 Docker Swarm : état à la mise en pause
 
+> **Document historique.** La reprise a été demandée le 30/11/2026. Le guide, la recette et la qualification sont terminés : voir [RAPPORT.md](RAPPORT.md), dont la recette finale passe 41/41 sur `a67b3e2`. Les « prochaines étapes » ci-dessous sont réalisées. Les noms `infal105-b-dind` et `infal105-b-net` ont été utilisés par la recette.
+
 **Statut : travail en cours, mis en pause à la demande de l'utilisateur le 30/11/2026 vers 15:26 UTC.** La recette n'est pas exécutée et aucun contrôle CA-B1 à CA-B5 n'est qualifié. Les observations ci-dessous viennent d'une **exploration** lancée sur un arbre non commité. Elles ont servi à valider la conception et ne remplacent pas la recette. Issue #6. Pas de PR.
 
 | Élément | Valeur |

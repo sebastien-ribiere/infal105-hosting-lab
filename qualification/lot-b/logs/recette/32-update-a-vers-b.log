@@ -1,0 +1,19 @@
+GUILDOPS_IMAGE=$GUILDOPS_IMAGE_B APP_REPLICAS=3 docker stack deploy --detach=false -c deploy/swarm/stack.yaml guildops
+(révision b : même SHA, mêmes calques, seul le label infal105.revision diffère — observe l'orchestrateur, pas une nouvelle version du jeu)
+Updating service guildops_app (id: 889vyyc04zmjnf2waj5g0qof6)
+Updating service guildops_db (id: mohp6cvel9fs2qj6cnrgyvffl)
+verify: Service 889vyyc04zmjnf2waj5g0qof6 converged
+verify: Service mohp6cvel9fs2qj6cnrgyvffl converged
+update convergée en 53 s (rc=0)
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b desired=Running Running 25 seconds ago
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 desired=Shutdown Shutdown 22 seconds ago
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b desired=Running Running 36 seconds ago
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 desired=Shutdown Shutdown 33 seconds ago
+guildops_app.3 infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b desired=Running Running 47 seconds ago
+guildops_app.3 infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 desired=Shutdown Shutdown 43 seconds ago
+spec=infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b | état=completed | update completed
+répliques : 3/3
+## image effectivement utilisée par chaque tâche en cours (référence, ID local, label de révision)
+/guildops_app.1.hxs70wo4asolmflgaqoy7nl2y infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b révision=b
+/guildops_app.2.ragqqhfjsage8oqm1bkb9hasu infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b révision=b
+/guildops_app.3.fire6ev02tf62qqm5rbqbwrx2 infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b révision=b
