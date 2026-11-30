@@ -1,0 +1,36 @@
+cas=perm-role-sans-create-base-vide role=guildops_rt base=guildops_vide hote=db-tls parametres=sslmode=verify-full&sslrootcert=/ca/ca.crt options_docker=<aucune> attendu=refuse
+image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (commande par défaut du Dockerfile sauf adaptateur indiqué)
+--- journal de l'application (octets bruts du certificat omis) :
+/app/node_modules/pg/lib/client.js:545
+          Error.captureStackTrace(err)
+                ^
+
+error: permission denied for schema public
+    at /app/node_modules/pg/lib/client.js:545:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///app/src/postgres.mjs:31:9
+    at async transaction (file:///app/src/postgres.mjs:15:20)
+    at async createPostgresGame (file:///app/src/postgres.mjs:29:7)
+    at async file:///app/src/server.mjs:87:43 {
+  length: 100,
+  severity: 'ERROR',
+  code: '42501',
+  detail: undefined,
+  hint: undefined,
+  position: '101',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'aclchk.c',
+  line: '2843',
+  routine: 'aclcheck_error'
+}
+
+Node.js v22.23.5
+--- état : running=false exit=1
+observe=refuse
