@@ -17,11 +17,11 @@ docker compose version
 Vérifier que le moteur et le projet Compose sont dédiés, et que le port est libre. Ne pas réutiliser une pile d'un autre binôme. Copier le fichier d'environnement si absent, puis modifier le mot de passe fictif (hexadécimal aléatoire) avant de poursuivre ; jamais de secret dans une capture.
 
 ```bash
-cp .env.example .env
+test -e .env || cp .env.example .env
 # Éditer POSTGRES_PASSWORD et APP_PORT avant de continuer.
-docker compose config --quiet
-docker compose up -d --build --wait
-docker compose ps
+docker compose -p guildops-tp01 config --quiet
+docker compose -p guildops-tp01 up -d --build --wait
+docker compose -p guildops-tp01 ps
 curl -fsS http://127.0.0.1:8080/healthz
 curl -fsS http://127.0.0.1:8080/readyz
 ```
@@ -30,4 +30,4 @@ Si le port a été changé, adapter les URL. Ouvrir http://localhost:8080 ; util
 
 Le mode normal exige DATABASE_URL. Ne pas utiliser GUILDOPS_VOLATILE=1 pour tester la persistance. Les routes de jeu sont sous /api/. Les scripts du jeu et leurs options sont documentés dans le [README épinglé](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md).
 
-Nettoyage normal : `docker compose down` sur la pile du binôme. Ne pas supprimer le volume si les données servent aux TP suivants. Aucune suppression de volume sans validation explicite de la cible jetable.
+Nettoyage normal : `docker compose -p guildops-tp01 down` sur la pile du binôme. Ne pas supprimer le volume si les données servent aux TP suivants. Aucune suppression de volume sans validation explicite de la cible jetable.
