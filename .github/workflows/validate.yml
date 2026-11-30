@@ -18,7 +18,9 @@ jobs:
           python -m compileall -q app tests
           python -m unittest discover -s tests -v
       - name: Shell syntax
-        run: bash -n scripts/verify.sh scripts/backup_restore.sh
+        run: |
+          bash -n scripts/verify.sh
+          bash -n scripts/backup_restore.sh
       - name: YAML syntax
         run: |
           python -m pip install pyyaml
@@ -31,3 +33,205 @@ jobs:
                   list(yaml.safe_load_all(stream))
               print('OK:', path)
           PY2
+
+  compose-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Compose
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+          bash scripts/verify.sh
+          pwsh -NoProfile -File scripts/verify.ps1
+          HEALTH_ONLY=1 bash scripts/verify.sh
+          pwsh -NoProfile -File scripts/verify.ps1 -HealthOnly
+      - name: Verify exact player persistence and database failure
+        run: |
+          set -euo pipefail
+          created=$(curl -fsS -X POST http://127.0.0.1:8080/players -H 'Content-Type: application/json' -d '{"name":"CI-persistence","score":42}')
+          id=$(jq -er '.id' <<< "$created")
+          docker compose down
+          docker compose up -d --wait --wait-timeout 180
+          bash scripts/verify.sh
+          curl -fsS http://127.0.0.1:8080/players | jq -e --argjson id "$id" '.players | any(.id == $id and .name == "CI-persistence" and .score == 42)'
+          docker compose stop postgres
+          curl -fsS http://127.0.0.1:8080/healthz
+          test "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8080/readyz)" = 503
+          docker compose up -d --wait --wait-timeout 180
+          bash scripts/verify.sh
+      - name: Real backup and restore, Bash and PowerShell
+        run: |
+          set -euo pipefail
+          compare_data() {
+            local source restored
+            source=$(docker compose exec -T postgres psql -X -A -t -U guildops -d guildops -c 'SELECT id,name,score FROM players ORDER BY id')
+            restored=$(docker compose exec -T postgres psql -X -A -t -U guildops -d guildops_restore -c 'SELECT id,name,score FROM players ORDER BY id')
+            test -n "$source"
+            test "$source" = "$restored"
+            test -s .local/backup.sql
+          }
+          bash scripts/backup_restore.sh
+          compare_data
+          if bash scripts/backup_restore.sh; then echo 'Expected refusal to overwrite'; exit 1; fi
+          compare_data
+          # Only the disposable restore database on this isolated runner.
+          docker compose exec -T postgres dropdb -U guildops guildops_restore
+          pwsh -NoProfile -File scripts/backup_restore.ps1
+          compare_data
+          if pwsh -NoProfile -File scripts/backup_restore.ps1; then echo 'Expected refusal to overwrite'; exit 1; fi
+          compare_data
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          docker compose ps || true
+          docker compose logs --tail=80 || true
+          docker compose down -v --remove-orphans
+
+  swarm-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy on disposable runner
+        run: |
+          set -euo pipefail
+          docker build -t guildops-hosting-lab:local .
+          mkdir -p .local
+          printf 'lab-only-change-me' > .local/db_password
+          docker swarm init --advertise-addr "$(ip route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1);exit}}')"
+          docker stack config -c swarm/stack.yaml > /dev/null
+          docker stack deploy --resolve-image never -c swarm/stack.yaml guildops
+          bash scripts/verify.sh
+      - name: Scale, update, rollback with HTTP observations
+        run: |
+          set -euo pipefail
+          wait_replicas() {
+            for i in $(seq 1 60); do
+              if [ "$(docker service ls --filter name=guildops_api --format '{{.Replicas}}')" = "$1/$1" ]; then return 0; fi
+              sleep 2
+            done
+            docker service ps guildops_api
+            return 1
+          }
+          expect_release() {
+            for i in $(seq 1 10); do
+              curl -fsS --max-time 5 http://127.0.0.1:8080/healthz | jq -e --arg release "$1" '.release == $release'
+            done
+          }
+          docker service scale guildops_api=1
+          wait_replicas 1
+          bash scripts/verify.sh
+          docker service scale guildops_api=3
+          wait_replicas 3
+          expect_release v1
+          (
+            while true; do
+              for endpoint in healthz readyz; do
+                printf '%s %s ' "$(date -u +%FT%TZ)" "$endpoint"
+                curl -sS --max-time 2 -w ' HTTP=%{http_code}\n' "http://127.0.0.1:8080/$endpoint" || echo ERREUR_TRANSPORT
+              done
+              sleep 1
+            done
+          ) > .local/swarm-ci.log 2>&1 &
+          probe=$!
+          trap 'kill "$probe" 2>/dev/null || true; wait "$probe" 2>/dev/null || true; cat .local/swarm-ci.log' EXIT
+          timeout 180 docker service update --env-add LAB_RELEASE=v2 guildops_api
+          wait_replicas 3
+          expect_release v2
+          timeout 180 docker service rollback guildops_api
+          wait_replicas 3
+          expect_release v1
+          bash scripts/verify.sh
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          docker stack services guildops || true
+          docker service ps guildops_api --no-trunc || true
+          docker service logs --tail 80 guildops_api || true
+          docker stack rm guildops || true
+          docker swarm leave --force
+          for i in $(seq 1 30); do
+            if ! ss -ltnH 'sport = :8080' | grep -q .; then exit 0; fi
+            sleep 2
+          done
+          echo 'Port 8080 still listening'
+          exit 1
+
+  kind-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create kind cluster and deploy
+        run: |
+          set -euo pipefail
+          kind version
+          kubectl version --client
+          kind create cluster --name guildops-lab --wait 120s
+          docker build -t guildops-hosting-lab:local .
+          kind load docker-image guildops-hosting-lab:local --name guildops-lab
+          kubectl --context kind-guildops-lab apply -f k8s/00-namespace.yaml
+          kubectl --context kind-guildops-lab -n guildops-lab create secret generic guildops-db --from-literal=password=lab-only-change-me
+          kubectl --context kind-guildops-lab apply -f k8s/
+          kubectl --context kind-guildops-lab -n guildops-lab rollout status deployment/postgres --timeout=180s
+          kubectl --context kind-guildops-lab -n guildops-lab rollout status deployment/guildops-api --timeout=180s
+          kubectl --context kind-guildops-lab -n guildops-lab get pvc postgres-data -o json | jq -e '.status.phase == "Bound"'
+      - name: Verify port-forward and internal Service after one Pod loss
+        run: |
+          set -euo pipefail
+          k() { kubectl --context kind-guildops-lab -n guildops-lab "$@"; }
+          k port-forward svc/guildops-api 8080:80 > /tmp/guildops-pf.log 2>&1 &
+          pf=$!
+          trap 'kill "$pf" 2>/dev/null || true' EXIT
+          bash scripts/verify.sh
+          kill "$pf"
+          wait "$pf" || true
+          trap - EXIT
+          k run guildops-probe --image=guildops-hosting-lab:local --image-pull-policy=Never --restart=Never --command -- python -c 'import time; time.sleep(3600)'
+          k wait --for=condition=Ready pod/guildops-probe --timeout=90s
+          k exec guildops-probe -- python -c 'import urllib.request; print(urllib.request.urlopen("http://guildops-api/readyz", timeout=5).read())'
+          pod=$(k get pods -l app=guildops-api -o jsonpath='{.items[0].metadata.name}')
+          test -n "$pod"
+          k exec guildops-probe -- python -u -c '
+          import time, urllib.request
+          for i in range(45):
+              try:
+                  print(i, urllib.request.urlopen("http://guildops-api/readyz", timeout=2).status)
+              except Exception as e:
+                  print(i, type(e).__name__)
+              time.sleep(1)
+          ' > /tmp/guildops-probe.log 2>&1 &
+          probe=$!
+          trap 'kill "$probe" 2>/dev/null || true; cat /tmp/guildops-probe.log' EXIT
+          k delete pod "$pod" --wait=true --timeout=120s
+          for i in $(seq 1 90); do
+            if k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2' >/dev/null; then break; fi
+            sleep 2
+          done
+          k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2'
+          k get pods -l app=guildops-api -o json | jq -e --arg pod "$pod" '(.items | length) == 2 and (all(.items[]; .metadata.name != $pod))'
+          k get endpointslices -l kubernetes.io/service-name=guildops-api -o json | jq -e '[.items[].endpoints[] | select(.conditions.ready == true)] | length == 2'
+          k exec guildops-probe -- python -c 'import urllib.request; print(urllib.request.urlopen("http://guildops-api/readyz", timeout=5).read())'
+          wait "$probe"
+          cat /tmp/guildops-probe.log
+          trap - EXIT
+          k delete pod guildops-probe
+          k port-forward svc/guildops-api 8080:80 > /tmp/guildops-pf.log 2>&1 &
+          pf=$!
+          trap 'kill "$pf" 2>/dev/null || true' EXIT
+          bash scripts/verify.sh
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          kubectl --context kind-guildops-lab -n guildops-lab get pods,pvc,events || true
+          kubectl --context kind-guildops-lab -n guildops-lab logs deployment/guildops-api --tail=60 || true
+          kind delete cluster --name guildops-lab
