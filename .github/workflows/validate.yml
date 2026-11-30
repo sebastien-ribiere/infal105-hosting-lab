@@ -142,6 +142,11 @@ jobs:
           ) > .local/swarm-ci.log 2>&1 &
           probe=$!
           trap 'kill "$probe" 2>/dev/null || true; wait "$probe" 2>/dev/null || true; cat .local/swarm-ci.log' EXIT
+          for i in $(seq 1 15); do
+            if grep -q 'HTTP=200' .local/swarm-ci.log; then break; fi
+            sleep 1
+          done
+          grep -q 'HTTP=200' .local/swarm-ci.log
           timeout 180 docker service update --env-add LAB_RELEASE=v2 guildops_api
           wait_replicas 3
           expect_release v2
@@ -212,6 +217,57 @@ jobs:
           ' > /tmp/guildops-probe.log 2>&1 &
           probe=$!
           trap 'kill "$probe" 2>/dev/null || true; cat /tmp/guildops-probe.log' EXIT
+          for i in $(seq 1 15); do
+            if grep -q '^0 200 --timeout=120s
+          for i in $(seq 1 90); do
+            if k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2' >/dev/null; then break; fi
+            sleep 2
+          done
+          k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2'
+          k get pods -l app=guildops-api -o json | jq -e --arg pod "$pod" '(.items | length) == 2 and (all(.items[]; .metadata.name != $pod))'
+          k get endpointslices -l kubernetes.io/service-name=guildops-api -o json | jq -e '[.items[].endpoints[] | select(.conditions.ready == true)] | length == 2'
+          k exec guildops-probe -- python -c 'import urllib.request; print(urllib.request.urlopen("http://guildops-api/readyz", timeout=5).read())'
+          wait "$probe"
+          cat /tmp/guildops-probe.log
+          trap - EXIT
+          k delete pod guildops-probe
+          k port-forward svc/guildops-api 8080:80 > /tmp/guildops-pf.log 2>&1 &
+          pf=$!
+          trap 'kill "$pf" 2>/dev/null || true' EXIT
+          bash scripts/verify.sh
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          kubectl --context kind-guildops-lab -n guildops-lab get pods,pvc,events || true
+          kubectl --context kind-guildops-lab -n guildops-lab logs deployment/guildops-api --tail=60 || true
+          kind delete cluster --name guildops-lab
+ /tmp/guildops-probe.log; then break; fi
+            sleep 1
+          done
+          grep -q '^0 200 --timeout=120s
+          for i in $(seq 1 90); do
+            if k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2' >/dev/null; then break; fi
+            sleep 2
+          done
+          k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2'
+          k get pods -l app=guildops-api -o json | jq -e --arg pod "$pod" '(.items | length) == 2 and (all(.items[]; .metadata.name != $pod))'
+          k get endpointslices -l kubernetes.io/service-name=guildops-api -o json | jq -e '[.items[].endpoints[] | select(.conditions.ready == true)] | length == 2'
+          k exec guildops-probe -- python -c 'import urllib.request; print(urllib.request.urlopen("http://guildops-api/readyz", timeout=5).read())'
+          wait "$probe"
+          cat /tmp/guildops-probe.log
+          trap - EXIT
+          k delete pod guildops-probe
+          k port-forward svc/guildops-api 8080:80 > /tmp/guildops-pf.log 2>&1 &
+          pf=$!
+          trap 'kill "$pf" 2>/dev/null || true' EXIT
+          bash scripts/verify.sh
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          kubectl --context kind-guildops-lab -n guildops-lab get pods,pvc,events || true
+          kubectl --context kind-guildops-lab -n guildops-lab logs deployment/guildops-api --tail=60 || true
+          kind delete cluster --name guildops-lab
+ /tmp/guildops-probe.log
           k delete pod "$pod" --wait=true --timeout=120s
           for i in $(seq 1 90); do
             if k get deployment guildops-api -o json | jq -e '.status.readyReplicas == 2 and .status.availableReplicas == 2' >/dev/null; then break; fi
