@@ -139,6 +139,35 @@ Les trois tâches ont démarré à 3 ms d'intervalle sur une base vide et ont to
 
 Les mesures du passage 2 (sonde : 537 cycles, 0 erreur ; charge) sont cohérentes avec le passage final. Elles servent de répétition supplémentaire, pas de preuve sur le kit final.
 
+## Rebasage sur la convergence et requalification (`7f1cfbb`)
+
+Rebasé sans conflit sur `feat/convergence-mmo-guildops` (`6e579f3`, fusion du lot A). Les corrections de fiabilité du lot A sont reportées via `qualification/lib/qa-lib.sh` :
+
+| Défaut | Correction |
+| --- | --- |
+| `qualification/lot-b/work` non vidé entre deux runs : un `inv-state.json` laissé par un run précédent fait désormais refuser `setup` (code 2) | Identifiant de run (`INFAL105_RUN_ID`, aléatoire) et dossier `work/<run>` neuf ; un dossier homonyme est refusé |
+| Absences (mot de passe dans inspect, spec ou journaux ; `DATABASE_URL`) : `cmd \| grep -q && KO \|\| OK`, donc une commande en échec valait OK | La commande doit réussir et sa sortie être non vide avant le `grep` |
+| Ingress : `000` sur 127.0.0.1 accepté quelle que soit la cause | `curl` `rc=7` (connexion refusée) exigé |
+| Relais : `docker exec … wget` en échec lu comme « refusé » | Exécution prouvée (`qa_exec_proven`), puis « Connection refused » exigé |
+| Démarrage simultané : `! D service logs \| grep` | Journaux lus avec succès avant d'affirmer l'absence d'erreur |
+| Anti-secret : `grep` rc=2 et `D ps` en échec valaient absence | `grep` rc=1 exigé ; inspect illisible = KO |
+| Préflight et nettoyage par `grep` de noms | `qa_kit_clean`, `qa_assert_absent`, `qa_resources` (inventaire impossible = échec), inventaire du moteur dédié fail-closed |
+
+Recette rejouée au SHA `7f1cfbb` sur un manager Swarm dédié neuf (journaux `logs/requalification-7f1cfbb/`) : **41/41 PASS**. Le rejeu confirme :
+
+- **isolement** : ingress refusé sur 127.0.0.1 (`rc=7`) ; relais refusé sur l'IP du nœud ;
+- **anti-secret** : rien sur 68 fichiers ;
+- **nettoyage** : aucune ressource `infal105-b-*` restante.
+
+Charge 50 × 5, 3 essais par configuration, 0 erreur :
+
+| Répliques | Débit médian | p95 médian |
+| --- | --- | --- |
+| 1 | 1 083 req/s | 7,3 ms |
+| 3 | 1 098 req/s | 8,1 ms |
+
+Le passage de 1 à 3 répliques n'apporte pas de gain mesurable sur un seul hôte, comme lors du premier passage. Pas de dérogation moteur : le dind dédié sert lui-même de moteur isolé.
+
 ## Divergences et décisions à remonter
 
 1. **Modules noyau de l'hôte partagé** : le dockerd du dind a fait charger automatiquement `vxlan`, `ip_vs`, `ip_vs_rr` et `xt_ipvs` dès l'exploration. Ils restent chargés, comme le confirment les journaux 01 et 41. Ce n'est pas une ressource `infal105-b` : c'est un état du noyau partagé, conservé sur décision du formateur.

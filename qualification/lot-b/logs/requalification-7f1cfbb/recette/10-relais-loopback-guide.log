@@ -1,0 +1,4 @@
+Commande du guide (moteur dédié du binôme), port 18110 au lieu de 8080 :
+relais 0.0.0.0:8080 -> app:8080
+docker port guildops-acces : 8080/tcp -> 127.0.0.1:18110
+loopback du nœud : {"status":"ok"} ; IP du nœud : refusé

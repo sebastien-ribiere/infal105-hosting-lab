@@ -1,0 +1,4 @@
+moteur dédié : dockerd 29.10.1 (client hôte 29.9.3)
+stockage=overlayfs [[driver-type io.containerd.snapshotter.v1]]
+privilégié=true PortBindings={} réseaux=infal105-b-net=172.24.0.3 
+docker port infal105-b-dind : []

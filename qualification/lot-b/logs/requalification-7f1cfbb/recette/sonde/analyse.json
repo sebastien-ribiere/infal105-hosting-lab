@@ -1,0 +1,507 @@
+{
+  "fichier": "<racine>/infal105-lot-b-swarm/qualification/lot-b/logs/requalification-7f1cfbb/recette/sonde/sonde.csv",
+  "premiere_mesure": "2026-11-30T23:25:52.818Z",
+  "derniere_mesure": "2026-11-30T23:28:11.195Z",
+  "premier_succes_game": "2026-11-30T23:25:52.849Z",
+  "evenements": [
+    {
+      "ts": "2026-11-30T23:25:53.803Z",
+      "label": "sonde-active"
+    },
+    {
+      "ts": "2026-11-30T23:26:03.812Z",
+      "label": "update-a-b"
+    },
+    {
+      "ts": "2026-11-30T23:26:51.871Z",
+      "label": "apres-update"
+    },
+    {
+      "ts": "2026-11-30T23:26:59.551Z",
+      "label": "rollback"
+    },
+    {
+      "ts": "2026-11-30T23:27:36.851Z",
+      "label": "apres-rollback"
+    },
+    {
+      "ts": "2026-11-30T23:27:39.047Z",
+      "label": "echec-provoque"
+    },
+    {
+      "ts": "2026-11-30T23:28:06.262Z",
+      "label": "apres-echec"
+    },
+    {
+      "ts": "2026-11-30T23:28:11.190Z",
+      "label": "fin-sonde"
+    }
+  ],
+  "global": {
+    "healthz": {
+      "n": 554,
+      "erreurs": 0,
+      "types": {},
+      "p50_ms": 2.05,
+      "p95_ms": 3.55,
+      "max_ms": 25.14,
+      "plus_longue_serie_echecs": {
+        "n": 0,
+        "from": null,
+        "to": null
+      }
+    },
+    "readyz": {
+      "n": 554,
+      "erreurs": 0,
+      "types": {},
+      "p50_ms": 2.59,
+      "p95_ms": 3.92,
+      "max_ms": 11.41,
+      "plus_longue_serie_echecs": {
+        "n": 0,
+        "from": null,
+        "to": null
+      }
+    },
+    "game": {
+      "n": 554,
+      "erreurs": 0,
+      "types": {},
+      "p50_ms": 10.62,
+      "p95_ms": 14.37,
+      "max_ms": 15.75,
+      "plus_longue_serie_echecs": {
+        "n": 0,
+        "from": null,
+        "to": null
+      }
+    }
+  },
+  "phases": [
+    {
+      "phase": "avant-premier-evenement",
+      "de": null,
+      "a": "2026-11-30T23:25:53.803Z",
+      "mesures": 12,
+      "sondes": {
+        "healthz": {
+          "n": 4,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 4.43,
+          "p95_ms": 25.14,
+          "max_ms": 25.14,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 4,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 3.08,
+          "p95_ms": 5.24,
+          "max_ms": 5.24,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 4,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 6.37,
+          "p95_ms": 15.75,
+          "max_ms": 15.75,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "sonde-active",
+      "de": "2026-11-30T23:25:53.803Z",
+      "a": "2026-11-30T23:26:03.812Z",
+      "mesures": 120,
+      "sondes": {
+        "healthz": {
+          "n": 40,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.8,
+          "p95_ms": 3.86,
+          "max_ms": 3.97,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 40,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.38,
+          "p95_ms": 3.96,
+          "max_ms": 4.11,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 40,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 11.37,
+          "p95_ms": 14.73,
+          "max_ms": 15.31,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "update-a-b",
+      "de": "2026-11-30T23:26:03.812Z",
+      "a": "2026-11-30T23:26:51.871Z",
+      "mesures": 576,
+      "sondes": {
+        "healthz": {
+          "n": 192,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.32,
+          "p95_ms": 3.56,
+          "max_ms": 21.43,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 192,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.89,
+          "p95_ms": 3.97,
+          "max_ms": 6.74,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 192,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 10.81,
+          "p95_ms": 14.51,
+          "max_ms": 15.68,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "apres-update",
+      "de": "2026-11-30T23:26:51.871Z",
+      "a": "2026-11-30T23:26:59.551Z",
+      "mesures": 93,
+      "sondes": {
+        "healthz": {
+          "n": 31,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.82,
+          "p95_ms": 3.18,
+          "max_ms": 3.36,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 31,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.48,
+          "p95_ms": 3.48,
+          "max_ms": 4.02,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 31,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 11.17,
+          "p95_ms": 14.24,
+          "max_ms": 14.8,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "rollback",
+      "de": "2026-11-30T23:26:59.551Z",
+      "a": "2026-11-30T23:27:36.851Z",
+      "mesures": 447,
+      "sondes": {
+        "healthz": {
+          "n": 149,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.05,
+          "p95_ms": 3.4,
+          "max_ms": 4.56,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 149,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.75,
+          "p95_ms": 4.05,
+          "max_ms": 11.41,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 149,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 10.35,
+          "p95_ms": 14.2,
+          "max_ms": 15.64,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "apres-rollback",
+      "de": "2026-11-30T23:27:36.851Z",
+      "a": "2026-11-30T23:27:39.047Z",
+      "mesures": 27,
+      "sondes": {
+        "healthz": {
+          "n": 9,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.69,
+          "p95_ms": 3.49,
+          "max_ms": 3.49,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 9,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.78,
+          "p95_ms": 3.35,
+          "max_ms": 3.35,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 9,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 9.18,
+          "p95_ms": 10.69,
+          "max_ms": 10.69,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "echec-provoque",
+      "de": "2026-11-30T23:27:39.047Z",
+      "a": "2026-11-30T23:28:06.262Z",
+      "mesures": 327,
+      "sondes": {
+        "healthz": {
+          "n": 109,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.05,
+          "p95_ms": 3.28,
+          "max_ms": 4.12,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 109,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.47,
+          "p95_ms": 3.26,
+          "max_ms": 3.81,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 109,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 11.04,
+          "p95_ms": 13.28,
+          "max_ms": 15.17,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "apres-echec",
+      "de": "2026-11-30T23:28:06.262Z",
+      "a": "2026-11-30T23:28:11.190Z",
+      "mesures": 57,
+      "sondes": {
+        "healthz": {
+          "n": 19,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.35,
+          "p95_ms": 3.08,
+          "max_ms": 3.08,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 19,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.79,
+          "p95_ms": 9.07,
+          "max_ms": 9.07,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 19,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 3.57,
+          "p95_ms": 10.92,
+          "max_ms": 10.92,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    },
+    {
+      "phase": "fin-sonde",
+      "de": "2026-11-30T23:28:11.190Z",
+      "a": null,
+      "mesures": 3,
+      "sondes": {
+        "healthz": {
+          "n": 1,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 1.82,
+          "p95_ms": 1.82,
+          "max_ms": 1.82,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "readyz": {
+          "n": 1,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 2.82,
+          "p95_ms": 2.82,
+          "max_ms": 2.82,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        },
+        "game": {
+          "n": 1,
+          "erreurs": 0,
+          "types": {},
+          "p50_ms": 4.14,
+          "p95_ms": 4.14,
+          "max_ms": 4.14,
+          "plus_longue_serie_echecs": {
+            "n": 0,
+            "from": null,
+            "to": null
+          }
+        }
+      }
+    }
+  ],
+  "erreurs": []
+}

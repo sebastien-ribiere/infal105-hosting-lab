@@ -1,0 +1,8 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.ugtzo3jbjrztqzu6urxsturw3 tâche=ugtzo3jbjrztqzu6urxsturw3 ip_front=10.0.2.9 ip_back=10.0.1.8
+ok  création du joueur
+ok  déplacement jusqu’au maître de guilde (clavier)
+ok  acceptation puis récompense
+ok  double clic : pas de doublon
+ok  reconnexion (rechargement de page)
+PASS: parcours navigateur [3d]
