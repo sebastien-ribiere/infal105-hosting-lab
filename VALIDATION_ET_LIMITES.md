@@ -22,3 +22,15 @@ Ce fichier documente **ce qui a été effectivement vérifié**. Il n'atteste pa
 6. Obtenir un compte cloud pédagogique autorisé : tester droits/quota, le parcours réel AWS ou Azure et la suppression des ressources. Aucune ressource cloud n'a été créée au cours de cet audit.
 
 **Décision :** paquet structurellement cohérent et documenté, **non certifié en conditions CESI** tant que les six contrôles ci-dessus n'ont pas été exécutés sur les environnements de formation.
+
+## Recette automatisée ajoutée le 30 novembre 2026 — résultats à confirmer
+
+Le workflow [Verify teaching lab](.github/workflows/validate.yml) conserve les contrôles statiques et ajoute trois jobs indépendants, sur runners Linux GitHub jetables. Une définition de test ne constitue pas un résultat de test.
+
+| Job | Contrôles prévus | Limites |
+| --- | --- | --- |
+| compose-integration | Build réel, HTTP, persistance du même ID et score après recréation, /healthz disponible et /readyz à 503 sans DB, sauvegarde/restauration Bash et PowerShell 7, comparaison de tous les joueurs et refus d'écrasement. | Pas de Docker Desktop ni PowerShell 5.1. Restauration dans la même instance PostgreSQL. |
+| swarm-integration | Manager mono-nœud, secret, API/DB, scale 1 puis 3, sondes HTTP, update v1→v2, rollback v1, nettoyage et contrôle du port. | Les erreurs transitoires sont observées et journalisées ; aucune garantie de disponibilité mensuelle ou de HA multi-nœuds. |
+| kind-integration | Cluster kind réel, image locale, PVC Bound, probes, port-forward, sonde interne au Service, suppression d'un Pod, deux répliques et endpoints prêts après remplacement. | Échantillon de requêtes, pas un test de charge ou de perte d'hôte. |
+
+**État lors de l'ajout :** les jobs sont définis mais aucun résultat d'exécution n'est encore attesté. Consulter les checks du commit/PR et les logs de chaque job avant de marquer un parcours validé ; conserver la référence de l'exécution et le SHA testé. Les six contrôles en conditions CESI ci-dessus restent nécessaires, en particulier le cloud (aucune création automatique), Windows/Docker Desktop et les contraintes réseau du campus.
