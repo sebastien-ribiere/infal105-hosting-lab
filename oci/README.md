@@ -77,7 +77,7 @@ docker compose -p guildops-hebergeur --env-file hebergeur.env --env-file ../imag
 
 ## 5. Diffusion vers un registre approuvé — NON EXÉCUTÉE
 
-Aucun registre n'est approuvé à ce jour (`application.approved_registry: null`) et le jeton disponible n'a pas `write:packages`. Procédure proposée, à décider par le formateur (propriétaire, visibilité publique/privée, durée de rétention) :
+Arbitrage du formateur du 01/12/2026 : GHCR public, dépôt cible proposé `ghcr.io/sebastien-ribiere/guildops-mmo`, diffusion par digest des deux artefacts qualifiés sans reconstruction. La publication n'a pas encore eu lieu (`application.approved_registry: null`) et le jeton précédemment disponible n'avait pas `write:packages`. Procédure à exécuter avec un accès autorisé :
 
 ```bash
 # Copier l'index tel quel ; le digest doit rester identique.
@@ -86,7 +86,7 @@ docker buildx imagetools inspect ghcr.io/<propriétaire>/guildops-mmo@<index_dig
 oci/verify-image.sh a --repo ghcr.io/<propriétaire>/guildops-mmo
 ```
 
-Puis renseigner `approved_registry` et `lab_registry_repository` dans le verrou. Toute publication ou changement de visibilité est une décision humaine.
+Répéter pour b, contrôler l'identité des index et manifestes, la provenance, puis vérifier un tirage anonyme depuis un moteur indépendant. Renseigner `approved_registry` seulement après ces preuves ; conserver `lab_registry_repository` et les artefacts locaux jusque-là. Adapter les références spécifiques à kind et les guides qui supposent le registre loopback. La visibilité publique GHCR est autorisée pour ce paquet uniquement.
 
 ## 6. Nettoyage
 
