@@ -1,0 +1,12 @@
+n	cas	attendu	statut	journal
+1	mauvais-sha-applicatif	arrêt préflight, 0 ressource	CONFORME	01-mauvais-sha-applicatif.log
+2	reference-hors-verrou	arrêt préflight	CONFORME	02-reference-hors-verrou.log
+3	volume-preexistant	refus préflight, volume conservé	CONFORME	03-volume-preexistant.log
+4	pile-de-test	pile saine (contrôle positif)	CONFORME	04-pile-de-test.log
+5	difference-integrite	FAIL nominal ; négatif aveugle refusé	CONFORME	05-difference-integrite.log
+6	erreur-controle-integrite	FAIL, jamais « altération détectée »	CONFORME	06-erreur-controle-integrite.log
+7	recompense-restauree-incorrecte	FAIL sur badge, identité, 401	CONFORME	07-recompense-restauree-incorrecte.log
+8	provenance-absente	KO ; dégradé ≠ PASS	CONFORME	08-provenance-absente.log
+9	deux-cibles-identiques	refus (code 2) avant tout appel	CONFORME	09-deux-cibles-identiques.log
+10	echec-nettoyage	FAIL, restes listés	CONFORME	10-echec-nettoyage.log
+11	pile-de-test-absente	aucune ressource de la pile (contrôle positif)	CONFORME	11-pile-de-test-absente.log

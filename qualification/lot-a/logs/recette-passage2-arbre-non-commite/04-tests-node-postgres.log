@@ -1,0 +1,148 @@
+# tests 22
+# pass 22
+# fail 0
+# skipped 0
+-test-concurrency=1
+
+TAP version 13
+# Subtest: quête, récompense, replay, isolation
+ok 1 - quête, récompense, replay, isolation
+  ---
+  duration_ms: 1.58418
+  type: 'test'
+  ...
+# Subtest: validation et état volatile explicite
+ok 2 - validation et état volatile explicite
+  ---
+  duration_ms: 0.233661
+  type: 'test'
+  ...
+# Subtest: héritage : 12 personnages, champs narratifs seulement, IDs uniques
+ok 3 - héritage : 12 personnages, champs narratifs seulement, IDs uniques
+  ---
+  duration_ms: 1.150803
+  type: 'test'
+  ...
+# Subtest: héritage : 20 contrats en lecture seule, sans règle chiffrée ni quête jouable
+ok 4 - héritage : 20 contrats en lecture seule, sans règle chiffrée ni quête jouable
+  ---
+  duration_ms: 0.347619
+  type: 'test'
+  ...
+# Subtest: héritage : habitants décoratifs connus, hors plateau, loin du PNJ et de l’apparition
+ok 5 - héritage : habitants décoratifs connus, hors plateau, loin du PNJ et de l’apparition
+  ---
+  duration_ms: 0.171584
+  type: 'test'
+  ...
+# Subtest: HTTP : modules narratifs servis en liste blanche, API de quête inchangée
+ok 6 - HTTP : modules narratifs servis en liste blanche, API de quête inchangée
+  ---
+  duration_ms: 31.49371
+  type: 'test'
+  ...
+# Subtest: HTTP: parcours joueur et reconnexion dans le même processus
+ok 7 - HTTP: parcours joueur et reconnexion dans le même processus
+  ---
+  duration_ms: 33.865751
+  type: 'test'
+  ...
+# Subtest: HTTP: /metrics compte requêtes, statuts et durées, étiquettes bornées
+ok 8 - HTTP: /metrics compte requêtes, statuts et durées, étiquettes bornées
+  ---
+  duration_ms: 10.444919
+  type: 'test'
+  ...
+# Subtest: PostgreSQL : deux instances, concurrence, idempotence et reconnexion
+ok 9 - PostgreSQL : deux instances, concurrence, idempotence et reconnexion
+  ---
+  duration_ms: 78.391957
+  type: 'test'
+  ...
+# Subtest: rendu : sélection explicite du renderer, valeur inconnue → défaut
+ok 10 - rendu : sélection explicite du renderer, valeur inconnue → défaut
+  ---
+  duration_ms: 0.632354
+  type: 'test'
+  ...
+# Subtest: rendu : (x, y) logique → (x, 0, z = y), une unité par case
+ok 11 - rendu : (x, y) logique → (x, 0, z = y), une unité par case
+  ---
+  duration_ms: 0.486884
+  type: 'test'
+  ...
+# Subtest: rendu : le chemin est décoratif, dans le plateau, hors PNJ et apparition incluse
+ok 12 - rendu : le chemin est décoratif, dans le plateau, hors PNJ et apparition incluse
+  ---
+  duration_ms: 0.203052
+  type: 'test'
+  ...
+# Subtest: rendu : la frame reflète l’état du contrôleur sans le modifier
+ok 13 - rendu : la frame reflète l’état du contrôleur sans le modifier
+  ---
+  duration_ms: 0.140011
+  type: 'test'
+  ...
+# Subtest: HTTP : modules de rendu et Three.js servis localement, liste blanche stricte
+ok 14 - HTTP : modules de rendu et Three.js servis localement, liste blanche stricte
+  ---
+  duration_ms: 46.764055
+  type: 'test'
+  ...
+# Subtest: Seed : reset déterministe et réutilisable
+ok 15 - Seed : reset déterministe et réutilisable
+  ---
+  duration_ms: 89.540458
+  type: 'test'
+  ...
+# Subtest: percentile : rang le plus proche, valeurs connues
+ok 16 - percentile : rang le plus proche, valeurs connues
+  ---
+  duration_ms: 0.642822
+  type: 'test'
+  ...
+# Subtest: CSV : échappement des virgules, guillemets et retours à la ligne
+ok 17 - CSV : échappement des virgules, guillemets et retours à la ligne
+  ---
+  duration_ms: 0.173575
+  type: 'test'
+  ...
+# Subtest: garde de cible : locale/privée acceptée, publique refusée
+ok 18 - garde de cible : locale/privée acceptée, publique refusée
+  ---
+  duration_ms: 0.845256
+  type: 'test'
+  ...
+# Subtest: load : CSV et JSON cohérents sur un serveur réel
+ok 19 - load : CSV et JSON cohérents sur un serveur réel
+  ---
+  duration_ms: 102.383118
+  type: 'test'
+  ...
+# Subtest: load : serveur injoignable = erreurs mesurées, pas de plantage
+ok 20 - load : serveur injoignable = erreurs mesurées, pas de plantage
+  ---
+  duration_ms: 8.426263
+  type: 'test'
+  ...
+# Subtest: load : garde-fous (concurrence élevée, cible publique, option inconnue)
+ok 21 - load : garde-fous (concurrence élevée, cible publique, option inconnue)
+  ---
+  duration_ms: 0.290039
+  type: 'test'
+  ...
+# Subtest: probe : trois sondes par cycle, puis panne visible, puis reprise
+ok 22 - probe : trois sondes par cycle, puis panne visible, puis reprise
+  ---
+  duration_ms: 814.297562
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1709.621496

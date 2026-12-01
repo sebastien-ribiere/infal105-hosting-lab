@@ -1,0 +1,10 @@
+players.count=53
+players.quest.active=1
+players.quest.available=1
+players.quest.complete=51
+inventory.rows=51
+inventory.total.badge-guilde=51
+interactions.count=100
+checksum.players=97924baa18c1301befadd0f01d151734
+checksum.inventory=444b7a8e3afeff2a983df2d6b8fb5a80
+checksum.interactions=f0e58f9abafb4a4e641f53018526b25e

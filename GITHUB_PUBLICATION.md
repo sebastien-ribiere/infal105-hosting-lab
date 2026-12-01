@@ -1,20 +1,5 @@
-# Dépôt GitHub — maintenance et vérifications
+# Publication du kit étudiant
 
-Ce support est autonome. **Ne pas le publier dans les dépôts du jeu réel GuildOps**, qui ont un autre périmètre.
+Le dépôt étudiant public ne contient pas le code du jeu, ni les corrigés privés. Il référence le dépôt public mmo-GuildOps par le SHA de [guildops.lock.json](guildops.lock.json). Les fichiers techniques propres aux TP seront ajoutés uniquement après qualification ; ne pas copier les tests métier ni les sources de jeu.
 
-Dépôt étudiant : [https://github.com/sebastien-ribiere/infal105-hosting-lab](https://github.com/sebastien-ribiere/infal105-hosting-lab) (public).
-
-## Avant les séances et chaque nouvelle version
-
-- [ ] Choisir une licence pour le **code** et une politique de réutilisation pour les **supports pédagogiques**. Aucun choix de licence n'a été imposé ici.
-- [ ] Vérifier que `.env`, `.local/`, fichiers SQL, données personnelles, captures et tokens sont absents.
-- [ ] Vérifier que le dépôt reste accessible en lecture aux étudiants.
-- [ ] Lancer `python -m unittest discover -s tests -v` et valider le workflow GitHub Actions.
-- [ ] Sur un poste pédagogique, **exécuter réellement** Compose, Swarm, kind et la restauration PostgreSQL, conformément à `VALIDATION_ET_LIMITES.md`.
-- [ ] Pour le cloud, obtenir les autorisations, quotas et un budget pédagogique ; ne pas inclure de clés d'accès dans le dépôt.
-
-## Séparation recommandée
-
-- GitHub : code source, manifests, scripts, cahier Markdown et, si souhaité, ses exports PDF/DOCX.
-- Supports INFAL105 : leur lien vers le dépôt GitHub est le point d’entrée étudiant. Les archives Drive ne sont pas nécessaires aux exercices.
-- Jamais dans le dépôt étudiant : éléments de corrigé formateur ou identifiants de compte cloud.
+Le Markdown est la source du cahier. Générer et contrôler PDF/DOCX à partir de la version finale seulement. Les anciens exports restent accessibles dans l'historique Git, pas comme ressources courantes. Avant publication, valider les liens, le SHA, les preuves, l'absence de secrets et de corrigés, et le statut des parcours. La branche de convergence ne doit pas être distribuée avant revue humaine.

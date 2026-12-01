@@ -1,0 +1,11 @@
+5,6c5,6
+< inventory.rows=51
+< inventory.total.badge-guilde=51
+---
+> inventory.rows=50
+> inventory.total.badge-guilde=50
+9c9
+< checksum.inventory=e94ed10325d0baf2e1f6c893c35b50b4
+---
+> checksum.inventory=055772657d578341166ee33922baad5f
+OK : altération détectée par le diff (contrôle négatif attendu)

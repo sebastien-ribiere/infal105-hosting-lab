@@ -1,0 +1,4 @@
+OK 32418 ms postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 -> ID local sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 révision=
+OK 2882 ms infal105-registry:5000/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 -> ID local sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 révision=a
+OK 177 ms infal105-registry:5000/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b -> ID local sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b révision=b
+révision source de l'artefact : 5366851565468f589b68f44b72eea4050ace2d04 (verrou : 5366851565468f589b68f44b72eea4050ace2d04)

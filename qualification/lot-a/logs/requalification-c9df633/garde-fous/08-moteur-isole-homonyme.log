@@ -1,0 +1,6 @@
+    | KO identifiant d'instance absent (/home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-a/qualification/lot-a/work/mg5d0839/instance) : propriété non établie, AUCUNE destruction ; présentes : volume	infal105-qa-mg5d0839-data	;
+DÉTECTÉ [down, sans identifiant d'instance] : rc=1, motif « propriété non établie »
+    | non possédé par l'instance autre-instance : volume infal105-qa-mg5d0839-data (instance «  »)
+    | KO ressources homonymes non possédées : AUCUNE destruction
+DÉTECTÉ [down, autre instance] : rc=1, motif « non possédé|AUCUNE destruction »
+volume homonyme conservé

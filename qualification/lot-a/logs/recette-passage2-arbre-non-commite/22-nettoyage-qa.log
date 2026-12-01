@@ -1,0 +1,17 @@
+ Container infal105-qa-app-1 Stopping 
+ Container infal105-qa-app-1 Stopped 
+ Container infal105-qa-app-1 Removing 
+ Container infal105-qa-app-1 Removed 
+ Container infal105-qa-db-1 Stopping 
+ Container infal105-qa-db-1 Stopped 
+ Container infal105-qa-db-1 Removing 
+ Container infal105-qa-db-1 Removed 
+ Volume infal105-qa_guildops-data Removing 
+ Network infal105-qa_default Removing 
+ Volume infal105-qa_guildops-data Removed 
+ Network infal105-qa_default Removed 
+pile infal105-qa détruite
+guildops-3d_guildops-data
+guildops-quetes_guildops-data
+infal105-hosting-lab_guildops-data
+mmo-guildops_guildops-data

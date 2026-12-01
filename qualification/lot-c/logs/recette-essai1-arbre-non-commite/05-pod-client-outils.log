@@ -1,0 +1,19 @@
+$ k create configmap guildops-outils --from-file=probe.mjs=<jeu>/scripts/probe.mjs --from-file=common.mjs=<jeu>/scripts/lib/common.mjs --from-file=invariant.mjs=<kit>/qualification/lib/invariant.mjs
+configmap/guildops-outils created
+$ kubectl --context kind-infal105-lab -n infal105 apply -f <racine>/infal105-lot-c-kind/deploy/kind/outils/pod-outils.yaml
+pod/guildops-outils created
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod/guildops-outils --timeout=180s
+pod/guildops-outils condition met
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- ls -la /outils /outils/lib
+lrwxrwxrwx 1 root root   10 Nov 30 16:09 /outils/lib -> ..data/lib
+
+/outils:
+total 12
+drwxrwxrwx 3 root root 4096 Nov 30 16:09 .
+drwxr-xr-x 1 root root 4096 Nov 30 16:09 ..
+drwxr-xr-x 3 root root 4096 Nov 30 16:09 ..2026_11_30_16_09_06.1215640627
+lrwxrwxrwx 1 root root   32 Nov 30 16:09 ..data -> ..2026_11_30_16_09_06.1215640627
+lrwxrwxrwx 1 root root   20 Nov 30 16:09 invariant.mjs -> ..data/invariant.mjs
+lrwxrwxrwx 1 root root   10 Nov 30 16:09 lib -> ..data/lib
+lrwxrwxrwx 1 root root   16 Nov 30 16:09 probe.mjs -> ..data/probe.mjs
+OK  Pod client prêt, hors du Service (component=outils)

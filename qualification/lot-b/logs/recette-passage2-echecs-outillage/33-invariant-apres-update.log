@@ -1,0 +1,15 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.zgfcb14prv7so213cl0tvvscv tâche=zgfcb14prv7so213cl0tvvscv ip_front=10.0.2.40 ip_back=10.0.1.17
+r2 conteneur=guildops_app.2.7x2xl36c6t7efw3h9iubjl5fg tâche=7x2xl36c6t7efw3h9iubjl5fg ip_front=10.0.2.39 ip_back=10.0.1.16
+r3 conteneur=guildops_app.3.qiqkr91gnum1zcb2wcwozd5h6 tâche=qiqkr91gnum1zcb2wcwozd5h6 ip_front=10.0.2.38 ip_back=10.0.1.15
+{"ts":"2026-11-30T16:20:59.675Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.0.2.40","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:20:59.685Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.0.2.40","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:20:59.699Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.0.2.40","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:20:59.708Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.0.2.39","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:20:59.715Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.0.2.39","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:20:59.725Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.0.2.39","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:20:59.738Z","cmd":"verify","check":"lecture-profil","target":"r3","address":"10.0.2.38","ok":true,"status":200,"player_id":"c5678d85-ba34-4a7e-a02c-5717af01742c","quest":"complete"}
+{"ts":"2026-11-30T16:20:59.746Z","cmd":"verify","check":"lecture-inventaire","target":"r3","address":"10.0.2.38","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:20:59.755Z","cmd":"verify","check":"rejeu-meme-cle","target":"r3","address":"10.0.2.38","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:20:59.760Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.0.2.40","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.0.2.40"},{"name":"r2","address":"10.0.2.39"},{"name":"r3","address":"10.0.2.38"}],"checks":10,"failures":0,"status":"PASS"}}

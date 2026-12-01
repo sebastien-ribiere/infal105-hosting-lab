@@ -1,0 +1,96 @@
+# Tirage à froid dans un moteur Docker vide (dind éphémère, réseau hôte pour joindre le registre loopback)
+Unable to find image 'docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679' locally
+docker.io/library/docker@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679: Pulling from library/docker
+881fc932939e: Already exists
+cfc1f0cdd7f4: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+71a8352ed419: Pulling fs layer
+c270e2480dbc: Pulling fs layer
+0930855bc3e1: Pulling fs layer
+afe7cd39c64a: Pulling fs layer
+f2b983fa9c9f: Pulling fs layer
+1f74bdd6b596: Pulling fs layer
+f69251533490: Pulling fs layer
+cbf96f73e368: Pulling fs layer
+b5d254628e9e: Pulling fs layer
+e31844a8236f: Pulling fs layer
+fdf62cd757ce: Pulling fs layer
+21f6d15792af: Pulling fs layer
+5147b33e9fa1: Pulling fs layer
+0930855bc3e1: Waiting
+afe7cd39c64a: Waiting
+f69251533490: Waiting
+f2b983fa9c9f: Waiting
+e31844a8236f: Waiting
+1f74bdd6b596: Waiting
+b5d254628e9e: Waiting
+fdf62cd757ce: Waiting
+cbf96f73e368: Waiting
+21f6d15792af: Waiting
+5147b33e9fa1: Waiting
+c270e2480dbc: Waiting
+4f4fb700ef54: Download complete
+71a8352ed419: Verifying Checksum
+71a8352ed419: Download complete
+cfc1f0cdd7f4: Verifying Checksum
+cfc1f0cdd7f4: Download complete
+cfc1f0cdd7f4: Pull complete
+4f4fb700ef54: Pull complete
+71a8352ed419: Pull complete
+c270e2480dbc: Verifying Checksum
+c270e2480dbc: Download complete
+c270e2480dbc: Pull complete
+f2b983fa9c9f: Download complete
+1f74bdd6b596: Verifying Checksum
+1f74bdd6b596: Download complete
+f69251533490: Verifying Checksum
+f69251533490: Download complete
+cbf96f73e368: Verifying Checksum
+cbf96f73e368: Download complete
+0930855bc3e1: Verifying Checksum
+0930855bc3e1: Download complete
+b5d254628e9e: Verifying Checksum
+b5d254628e9e: Download complete
+afe7cd39c64a: Verifying Checksum
+afe7cd39c64a: Download complete
+e31844a8236f: Verifying Checksum
+e31844a8236f: Download complete
+0930855bc3e1: Pull complete
+afe7cd39c64a: Pull complete
+f2b983fa9c9f: Pull complete
+1f74bdd6b596: Pull complete
+21f6d15792af: Download complete
+f69251533490: Pull complete
+cbf96f73e368: Pull complete
+b5d254628e9e: Pull complete
+e31844a8236f: Pull complete
+5147b33e9fa1: Verifying Checksum
+5147b33e9fa1: Download complete
+fdf62cd757ce: Verifying Checksum
+fdf62cd757ce: Download complete
+fdf62cd757ce: Pull complete
+21f6d15792af: Pull complete
+5147b33e9fa1: Pull complete
+Digest: sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+Status: Downloaded newer image for docker@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+moteur isolé : 29.10.1
+images présentes avant : 0
+/bin/bash: line 22: printf: 21.968702075: invalid number
+OK   21,0s node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb -> sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+failed to extract layer (application/vnd.oci.image.layer.v1.tar+gzip sha256:bd601577229d39f2f8e45102f05aba35655bcadfa615954375e90a551fab9078) to overlayfs as "extract-901207411-thkY sha256:0359912170bacfbb6bd50fbd52158a7c37a1b280c5e8542948edcf14bff90828": failed to convert whiteout file "etc/alternatives/.wh.pager.1.gz": operation not permitted
+/bin/bash: line 22: printf: 6.154217176: invalid number
+KO    6,0s postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 -> 
+/bin/bash: line 22: printf: 9.690826857: invalid number
+OK    9,0s caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d -> sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+/bin/bash: line 22: printf: .627299199: invalid number
+OK    0,0s 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 -> sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+/bin/bash: line 22: printf: .111244703: invalid number
+OK    0,0s 127.0.0.1:5105/infal105/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b -> sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+127.0.0.1:5105/infal105/guildops-mmo sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b 369MB
+127.0.0.1:5105/infal105/guildops-mmo sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 369MB
+node sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb 329MB
+caddy sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d 83.2MB
+docker: Error response from daemon: failed to mount /tmp/containerd-mount3009428070: mount source: "overlay", target: "/tmp/containerd-mount3009428070", fstype: overlay, flags: 0, data: "workdir=/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/19/work,upperdir=/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,lowerdir=/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/18/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/17/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/16/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/15/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/13/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/5/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/4/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/3/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs:/var/lib/docker-cold/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,index=off", err: invalid argument
+
+Run 'docker run --help' for more information
+moteur isolé arrêté et supprimé (--rm)

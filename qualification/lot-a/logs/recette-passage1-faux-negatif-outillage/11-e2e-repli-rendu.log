@@ -1,0 +1,48 @@
+ok  3d-nominal
+ok  2d-explicite
+ok  fallback-webgl-refuse
+ok  fallback-webgl-desactive-navigateur
+ok  fallback-module-three-injoignable
+ok  3d-modeles-injoignables
+ok  fallback-perte-contexte-en-jeu
+{
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "mountMs": 139,
+  "downloadedKiB": {
+    "total": 2493,
+    "three": 2071
+  },
+  "renderMs": {
+    "median": 0.6999999992549419,
+    "max": 0.9000000022351742,
+    "samples": [
+      0.8999999985098839,
+      0.9000000022351742,
+      0.6999999992549419,
+      0.7999999970197678,
+      0.6999999992549419,
+      0.6000000014901161,
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "drawCalls": 141,
+  "triangles": 38464,
+  "dpr": 1,
+  "sizes": [
+    {
+      "css": 814,
+      "buffer": "814×529"
+    },
+    {
+      "css": 626,
+      "buffer": "626×407"
+    },
+    {
+      "css": 556,
+      "buffer": "556×361"
+    }
+  ]
+}
+PASS: renderer 3D, resize et 4 scénarios de bascule 2D

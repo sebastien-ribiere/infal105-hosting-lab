@@ -1,0 +1,26 @@
+OK readyz avant panne = 200
+OK storage_ready avant panne = 1
+ Container infal105-qa-983478d9-db-1 Stopping 
+ Container infal105-qa-983478d9-db-1 Stopped 
+OK readyz base arrêtée = 503
+OK healthz base arrêtée = 200
+OK jeu base arrêtée = 500 (5xx)
+OK storage_ready base arrêtée = 0
+guildops_http_requests_total{method="GET",route="/api/inventory",status="200"} 51
+guildops_http_requests_total{method="GET",route="/api/inventory",status="500"} 1
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.005"} 41
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.01"} 52
+guildops_http_request_duration_seconds_bucket{route="/api/inventory",le="0.025"} 52
+ Container infal105-qa-983478d9-db-1 Starting 
+ Container infal105-qa-983478d9-db-1 Started 
+ Container infal105-qa-983478d9-app-1 Running 
+ Container infal105-qa-983478d9-db-1 Running 
+ Container infal105-qa-983478d9-db-1 Waiting 
+ Container infal105-qa-983478d9-db-1 Healthy 
+ Container infal105-qa-983478d9-app-1 Waiting 
+ Container infal105-qa-983478d9-db-1 Waiting 
+ Container infal105-qa-983478d9-app-1 Healthy 
+ Container infal105-qa-983478d9-db-1 Healthy 
+OK readyz après reprise = 200
+OK jeu après reprise = 200
+OK storage_ready après reprise = 1

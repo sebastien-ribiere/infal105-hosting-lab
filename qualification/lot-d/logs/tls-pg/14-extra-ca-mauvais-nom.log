@@ -1,0 +1,50 @@
+cas=extra-ca-mauvais-nom role=guildops base=guildops hote=pg-autre-nom parametres=sslmode=verify-full options_docker=-e NODE_EXTRA_CA_CERTS=/ca/ca.crt attendu=refuse
+image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (commande par défaut du Dockerfile sauf adaptateur indiqué)
+--- journal de l'application (octets bruts du certificat omis) :
+/app/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db-tls
+    at /app/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transaction (file:///app/src/postgres.mjs:12:18)
+    at async createPostgresGame (file:///app/src/postgres.mjs:29:7)
+    at async file:///app/src/server.mjs:87:43 {
+  code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+  reason: "Host: pg-autre-nom. is not in the cert's altnames: DNS:db-tls",
+  host: 'pg-autre-nom',
+  cert: {
+    subject: [Object: null prototype] { CN: 'db-tls' },
+    issuer: [Object: null prototype] { CN: 'INFAL105 ca de labo (jetable)' },
+    subjectaltname: 'DNS:db-tls',
+    ca: false,
+    modulus: 'A9B69E797F048257C7A7A3526CE41DF5E789429AC671083BD496FD69B8D9AE87C425E049B0892F8DCBEB14C408B48666FF907736475EC8DFF0C4A85C5A37719D7510A31C10E0A9D384AC414CD78C945F1E69FB773338894D84750B4BB3036A331A236D97F06E27EB124F05FA8D78D2DD222BEFD11E311104FF7EE241B544CEA2F7897BEEEB7444C7056F8CE1777E1F9EA29525204CB7313AA26913F0973075E98C53B2985CA76F507A65544A77EC54862F66616CBE31C83421C547E9B887BF8BE4BEE7D94C1D41F819A445B23264966558BC9D5DB7B561F15438B0A52D8A2DB8BEA6CB3125DB7FD2252AB86014CDC64F75BFEED167635ACDC9910F6AD8B418E5',
+    bits: 2048,
+    exponent: '0x10001',
+    pubkey: Buffer(294) [Uint8Array] [
+    ],
+    valid_from: 'Nov 30 15:24:06 2026 GMT',
+    valid_to: 'Dec  2 15:24:06 2026 GMT',
+    fingerprint: 'CE:4D:98:F5:CF:AF:A9:F0:BD:CD:93:77:A3:3E:3D:6A:C6:A8:86:42',
+    fingerprint256: '12:E8:23:D3:55:D3:DD:62:4B:24:FB:D6:C0:8F:05:DC:E3:D7:AC:6F:2C:10:30:00:0D:A6:BC:E3:D7:91:BF:37',
+    fingerprint512: '01:BC:E2:8A:A6:50:5B:2B:C8:5C:F6:55:CE:58:85:21:C9:61:2A:7C:4F:6B:7F:3B:12:CC:41:89:03:E5:69:CD:85:E6:F5:10:48:A9:8D:EE:D0:33:AB:F2:0B:B6:90:24:95:7F:44:00:5E:1D:6B:52:0A:D3:6B:A0:FE:18:D7:F2',
+    ext_key_usage: [ '1.3.6.1.5.5.7.3.1' ],
+    serialNumber: '51EAB3CFD2ED82C4AF09F036A12B4606D38EFC94',
+    raw: Buffer(832) [Uint8Array] [
+    ],
+    issuerCertificate: <ref *1> {
+      subject: [Object: null prototype] { CN: 'INFAL105 ca de labo (jetable)' },
+      issuer: [Object: null prototype] { CN: 'INFAL105 ca de labo (jetable)' },
+      ca: true,
+      modulus: 'F5A69F1449DE784AEBE59DA3301A295CA55E04530CE676AD85EB0D93AD59AB1C9CE7EA5DB17448B40BDE1C638229F41813D264207AF124FB6D3350B2548EB87D62EEDB239890A65187126BC9832A1BC38652A925F5CB405FC547C081E699973092AEF84486B977738E99B68C1E57672AC5C221089AD251430C27403B8E2D2216D2CC0A45634F4F9703A38B99D1ACF880CD9833BC88940C68D928DDD872A05DA7FB9C8D9171FABA25B220314D183C123E7A451FCA17FE8653B6ACB04C4F562D61C04C6196294052D45C202AFB79A4AEAC872B53D03699DBDB16961E8231F07D47726BD66FD88DECED76ED60AEFF31600D54105BC8F51B6D9F56061E59F28CEAFD',
+      bits: 2048,
+      exponent: '0x10001',
+      pubkey: Buffer(294) [Uint8Array] [
+      ],
+      valid_from: 'Nov 30 15:24:05 2026 GMT',
+      valid_to: 'Dec  2 15:24:05 2026 GMT',
+      fingerprint: '04:7F:13:37:2B:4A:A4:71:72:57:41:E8:0D:D3:D0:B8:22:A4:31:2B',
+      fingerprint256: '6A:1D:8C:32:B3:DF:51:CE:3C:AE:12:44:A9:D1:96:56:68:4F:60:8F:7F:60:03:31:4A:C1:15:1F:FF:8D:F0:4D',
+--- état : running=false exit=1
+observe=refuse

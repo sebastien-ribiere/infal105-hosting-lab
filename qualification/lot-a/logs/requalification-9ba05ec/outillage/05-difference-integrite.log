@@ -1,0 +1,20 @@
+    | OK relevé d'intégrité complet (10 lignes) -> i1.txt
+CONTRÔLE POSITIF [relevé source] : OK
+    | OK relevé d'intégrité complet (10 lignes) -> i2.txt
+CONTRÔLE POSITIF [second relevé] : OK
+    | OK relevés identiques (diff vide)
+CONTRÔLE POSITIF [relevés identiques -> same] : OK
+    | 6c6
+    | < inventory.total.badge-guilde=1
+    | ---
+    | > inventory.total.badge-guilde=2
+    | 9c9
+    | < checksum.inventory=6dadb0805d6be44c9f60d326939d5fdf
+    | ---
+    | > checksum.inventory=183748d9cc991b3671d5368581a9df9c
+    | KO différence d'intégrité entre i1.txt et i3.txt
+DÉTECTÉ [diff non vide en nominal] : rc=1, motif « différence d'intégrité »
+    | KO altération NON détectée : relevés identiques
+DÉTECTÉ [contrôle négatif sans altération] : rc=1, motif « altération NON détectée »
+    | OK relevés identiques (diff vide)
+CONTRÔLE POSITIF [état initial rétabli] : OK

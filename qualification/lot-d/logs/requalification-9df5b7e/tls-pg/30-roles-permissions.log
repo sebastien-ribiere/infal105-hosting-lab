@@ -1,0 +1,7 @@
+guildops super=true createdb=true
+guildops_owner super=false createdb=false
+guildops_rt super=false createdb=false
+guildops proprietaire=guildops
+guildops_perm proprietaire=guildops_owner
+guildops_vide proprietaire=guildops_owner
+droits de guildops_rt sur guildops_perm : create_schema_public=false dml_players=true

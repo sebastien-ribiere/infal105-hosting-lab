@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-30T15:05:19.933Z",
+  "base": "http://127.0.0.1:18105",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "scenarios": {
+    "3d-nominal": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "mountMs": 178,
+      "downloadedKiB": {
+        "total": 2493,
+        "three": 2071
+      },
+      "renderMs": {
+        "median": 0.6999999992549419,
+        "max": 1.5,
+        "samples": [
+          1.4000000022351742,
+          0.7999999970197678,
+          0.6999999992549419,
+          0.6999999992549419,
+          1.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "drawCalls": 141,
+      "triangles": 38464,
+      "dpr": 1,
+      "sizes": [
+        {
+          "css": 814,
+          "buffer": "814×529"
+        },
+        {
+          "css": 626,
+          "buffer": "626×407"
+        },
+        {
+          "css": 556,
+          "buffer": "556×361"
+        }
+      ]
+    },
+    "2d-explicite": {},
+    "fallback-webgl-refuse": {
+      "note": "Affichage 2D de secours — rendu 3D indisponible (WebGL non disponible). Le jeu reste entièrement utilisable."
+    },
+    "fallback-webgl-desactive-navigateur": {
+      "note": "Affichage 2D de secours — rendu 3D indisponible (WebGL non disponible). Le jeu reste entièrement utilisable."
+    },
+    "fallback-module-three-injoignable": {
+      "note": "Affichage 2D de secours — rendu 3D indisponible (module 3D non chargé). Le jeu reste entièrement utilisable."
+    },
+    "3d-modeles-injoignables": {},
+    "fallback-perte-contexte-en-jeu": {}
+  }
+}

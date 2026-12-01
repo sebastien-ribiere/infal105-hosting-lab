@@ -1,0 +1,22 @@
+n	cas	hote	parametres	attendu	observe	statut	detail
+1	verify-full-bonne-ca	db-tls	sslmode=verify-full&sslrootcert=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3
+2	verify-full-mauvaise-ca	db-tls	sslmode=verify-full&sslrootcert=/ca/autre-ca.crt	refuse	refuse	PASS	Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+3	verify-full-mauvais-nom	pg-autre-nom	sslmode=verify-full&sslrootcert=/ca/ca.crt	refuse	refuse	PASS	Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+4	verify-full-sans-ca	db-tls	sslmode=verify-full	refuse	refuse	PASS	Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+5	require-sans-ca	db-tls	sslmode=require	refuse	refuse	PASS	(node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'. code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+6	require-bonne-ca-mauvais-nom	pg-autre-nom	sslmode=require&sslrootcert=/ca/ca.crt	refuse	refuse	PASS	(node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'. code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+7	require-bonne-ca	db-tls	sslmode=require&sslrootcert=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3 ; (node:1) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+8	libpqcompat-require-sans-ca	db-tls	uselibpqcompat=true&sslmode=require	accepte	accepte	PASS	ssl=true TLSv1.3
+9	extra-ca-bonne	db-tls	sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3
+10	extra-ca-mauvaise	db-tls	sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/autre-ca.crt	refuse	refuse	PASS	Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+11	extra-ca-mauvais-nom	pg-autre-nom	sslmode=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt	refuse	refuse	PASS	Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+12	pgsslmode-env-extra-ca	db-tls	<aucun> -e PGSSLMODE=verify-full -e NODE_EXTRA_CA_CERTS=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3
+13	sans-sslmode	db-tls	<aucun>	refuse	refuse	PASS	error: no pg_hba.conf entry for host  code: '28000'
+14	sslmode-disable	db-tls	sslmode=disable	refuse	refuse	PASS	error: no pg_hba.conf entry for host  code: '28000'
+15	ca-variable-bonne	db-tls	sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM ca de labo> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'	accepte	accepte	PASS	ssl=true TLSv1.3
+16	ca-variable-mauvaise	db-tls	sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM autre-ca> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'	refuse	refuse	PASS	Error: unable to verify the first certificate code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'
+17	ca-variable-mauvais-nom	pg-autre-nom	sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem -e PG_CA_PEM=<PEM ca de labo> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>'	refuse	refuse	PASS	Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: pg-autre-nom. is not in the cert's altnames: DNS:db code: 'ERR_TLS_CERT_ALTNAME_INVALID'
+18	perm-role-sans-create-base-vide	db-tls	sslmode=verify-full&sslrootcert=/ca/ca.crt	refuse	refuse	PASS	error: permission denied for schema public code: '42501'
+19	perm-proprietaire-premier-demarrage	db-tls	sslmode=verify-full&sslrootcert=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3
+20	perm-role-dml-seul-tables-existantes	db-tls	sslmode=verify-full&sslrootcert=/ca/ca.crt	observer	refuse	OBSERVE	error: permission denied for schema public code: '42501'
+21	perm-proprietaire-redemarrage	db-tls	sslmode=verify-full&sslrootcert=/ca/ca.crt	accepte	accepte	PASS	ssl=true TLSv1.3

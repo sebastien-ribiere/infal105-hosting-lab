@@ -1,0 +1,5 @@
+Qualification uniquement : le loopback du dind n'est pas joignable depuis l'hôte. Relais du dind lié à
+l'IP du nœud (172.24.0.3:18110, bridge dédié), puis saut lié au loopback de l'hôte 127.0.0.1:18111.
+curl: (7) Failed to connect to 127.0.0.1 port 18111 after 0 ms: Couldn't connect to server
+{"status":"ok","storage":"postgresql"}
+écoute de l'hôte : 127.0.0.1:18111

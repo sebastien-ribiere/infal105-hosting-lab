@@ -1,36 +1,28 @@
-# Recette technique de l’archive — 24 novembre 2026
+# Qualification — convergence vers mmo-GuildOps
 
-Ce fichier documente **ce qui a été effectivement vérifié**. Il n'atteste pas qu'une session a été menée de bout en bout sur les postes CESI.
+Ce kit référence le SHA 5366851565468f589b68f44b72eea4050ace2d04. Le tag existant a été vérifié. Le lot A (artefacts OCI et recette du socle sur ce SHA exact) a été exécuté le 30/11/2026 : voir [qualification/lot-a/RAPPORT.md](qualification/lot-a/RAPPORT.md).
 
-## Vérifications effectuées
+## Preuves historiques du vrai jeu
 
-- Kit initial vérifié depuis son archive source avant publication sur GitHub ; le laboratoire publié dérive de cette version, et non d’une reconstruction.
-- Contrôle de syntaxe du code Python (`py_compile`), des scripts Bash (`bash -n`), des YAML via PyYAML, de la grille CSV et de l'arborescence.
-- Tests HTTP locaux via `python -m unittest discover -s tests -v` : `/healthz`, 404, JSON invalide, score invalide, nom vide et `/readyz` indisponible si la DB simulée est absente.
-- `scripts/verify.sh` testé contre un serveur HTTP simulant les réponses attendues ; modes complet et `HEALTH_ONLY` valides.
-- `scripts/backup_restore.sh` testé avec un **faux client Docker** : enchaînement des commandes et garde anti-écrasement contrôlés. Aucune vraie DB n'a été restaurée par cette simulation.
-- Analyse structurelle des fichiers : même image API et PostgreSQL entre Compose, Swarm et Kubernetes, labels/selectors cohérents, PVC raccordé à PostgreSQL, API liée au loopback en mode Compose.
-- Contrôle du fil pédagogique : tous les TP00 à TP08 sont couverts ; TP06 est optionnel et remplace du temps de TP05. 3 × 7 heures = 6 heures d'apports / 15 heures de pratiques.
+- [Qualification du socle](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/docs/validation-socle.md) : Compose, persistance, navigateur, sonde/charge, sauvegarde/restauration et fallback HTTPS sur Linux.
+- [Qualification de l'héritage narratif](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/docs/heritage-narratif.md) : 22/22 tests, navigateur 3D/2D et smoke Compose rapportés, 250 requêtes sans erreur sur un échantillon de charge.
 
-## Non vérifié ici — recette indispensable avant diffusion en classe
+Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de production. La recette du lot A les a rejoués sur le commit exact avec images figées (Linux, `linux/amd64`). Aucun résultat de CI du laboratoire Python n'est transférable au MMO.
 
-1. Construire réellement le conteneur API et lancer l'API + PostgreSQL dans Docker Compose, en testant la persistance après `down` puis `up`.
-2. Exécuter Docker Swarm sur un manager mono-nœud et vérifier le secret, le démarrage de la DB, les répliques, la montée en charge, le rollback et la libération du port 8080.
-3. Démarrer kind avec stockage par défaut, charger l'image et vérifier les probes, PVC, `port-forward` et remplacement des Pods.
-4. Tester `backup_restore.sh` et `backup_restore.ps1` sur une vraie DB PostgreSQL puis comparer les données sources/restaurées.
-5. Tester les scripts `.ps1` dans PowerShell 5.1 et 7 avec Docker Desktop si c'est le poste cible.
-6. Obtenir un compte cloud pédagogique autorisé : tester droits/quota, le parcours réel AWS ou Azure et la suppression des ressources. Aucune ressource cloud n'a été créée au cours de cet audit.
+## Gates avant diffusion
 
-**Décision :** paquet structurellement cohérent et documenté, **non certifié en conditions CESI** tant que les six contrôles ci-dessus n'ont pas été exécutés sur les environnements de formation.
+- [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A fusionné : 25/25 contrôles de recette PASS, 11/11 cas d'outillage conformes, 8/8 garde-fous conformes et pilote PASS sur `linux/amd64`).
+- [x] Arbitrage formateur du 01/12/2026 : GHCR public, diffusion des artefacts qualifiés par digest, sans reconstruction. Dépôt cible proposé : `ghcr.io/sebastien-ribiere/guildops-mmo`.
+- [ ] Copier les index OCI a et b avec leur provenance, vérifier les digests et le tirage anonyme depuis un moteur indépendant, puis renseigner `application.approved_registry`. Conserver le registre local jusqu'à preuve de diffusion ; le jeton précédemment disponible n'avait pas `write:packages`.
+- [x] Limite acceptée pour le cours : reproductibilité bit à bit non obtenue au SHA retenu. La reconstruction locale est une variante distincte, non une qualification ; les artefacts distribués doivent conserver leurs digests.
+- [x] Adapter et exécuter Swarm et kind sur le vrai jeu : [lot B](qualification/lot-b/RAPPORT.md) 41/41 PASS ; [lot C](qualification/lot-c/RAPPORT.md) 24 PASS, 1 SKIP documenté (perte du nœud).
+- [x] [Lot D](qualification/lot-d/RAPPORT.md) : fallback Caddy 12/12 PASS et TLS PostgreSQL 20 cas conformes + 1 observation ; guides AWS/Azure documentaires, aucune ressource cloud créée.
+- [x] Choix pratique du formateur : Caddy par défaut ; AWS/Azure en option conditionnelle, TP06 substitutif. Charge Swarm complémentaire facultative ; passages de soutenance adaptés à l'effectif dans les 100 min.
+- [ ] Vérifier le registre accessible sur les postes et le filtrage réseau Swarm. Utiliser un kubectl compatible avec Kubernetes 1.27 (±1 version mineure). Recettes automatisées réservées au formateur, sur environnement dédié. Leur succès en laboratoire ne garantit pas la sécurité de chaque scénario d'échec ni la reproductibilité sur poste CESI.
+- [ ] Vérifier Windows/WSL2, proxy, téléchargement à froid et durée réelle des TP.
+- [x] Raccorder les fiches TP00–TP08 et les guides techniques au cahier Markdown.
+- [x] Relecture statique du parcours étudiant : chemins, mode d'image Compose et restauration, garde-fous de nettoyage, budget de temps kind et liens du cahier.
+- [x] Copies Slides corrigées, contrôle visuel jugé OK par le formateur ; exports PDF/DOCX de validation produits à partir de `7df0270`, non ajoutés au dépôt.
+- [ ] Rejouer les commandes étudiantes de bout en bout ; actualiser les exports PDF/DOCX après résolution de la diffusion, publier la version finale du kit et officialiser les liens des supports.
 
-## Recette automatisée ajoutée le 30 novembre 2026 — résultats à confirmer
-
-Le workflow [Verify teaching lab](.github/workflows/validate.yml) conserve les contrôles statiques et ajoute trois jobs indépendants, sur runners Linux GitHub jetables. Une définition de test ne constitue pas un résultat de test.
-
-| Job | Contrôles prévus | Limites |
-| --- | --- | --- |
-| compose-integration | Build réel, HTTP, persistance du même ID et score après recréation, /healthz disponible et /readyz à 503 sans DB, sauvegarde/restauration Bash et PowerShell 7, comparaison de tous les joueurs et refus d'écrasement. | Pas de Docker Desktop ni PowerShell 5.1. Restauration dans la même instance PostgreSQL. |
-| swarm-integration | Manager mono-nœud, secret, API/DB, scale 1 puis 3, sondes HTTP, update v1→v2, rollback v1, nettoyage et contrôle du port. | Les erreurs transitoires sont observées et journalisées ; aucune garantie de disponibilité mensuelle ou de HA multi-nœuds. |
-| kind-integration | Cluster kind réel, image locale, PVC Bound, probes, port-forward, sonde interne au Service, suppression d'un Pod, deux répliques et endpoints prêts après remplacement. | Échantillon de requêtes, pas un test de charge ou de perte d'hôte. |
-
-**État lors de l'ajout :** les jobs sont définis mais aucun résultat d'exécution n'est encore attesté. Consulter les checks du commit/PR et les logs de chaque job avant de marquer un parcours validé ; conserver la référence de l'exécution et le SHA testé. Les six contrôles en conditions CESI ci-dessus restent nécessaires, en particulier le cloud (aucune création automatique), Windows/Docker Desktop et les contraintes réseau du campus.
+Aucune déclaration de GO intégral tant que les contrôles requis ne sont pas attestés ou que le formateur n'a pas explicitement arbitré les substitutions.

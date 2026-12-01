@@ -1,0 +1,14 @@
+# Surcouche INFAL105 pour deploy/hebergeur-local/compose.yaml (repli TP « hébergeur simulé »).
+# Fige Caddy, PostgreSQL et l'application par digest ; ne change ni la topologie ni les contrôles.
+# Usage (depuis le checkout du jeu) :
+#   docker compose -p guildops-hebergeur --env-file hebergeur.env --env-file ../images.env \
+#     -f deploy/hebergeur-local/compose.yaml -f ../infal105-hosting-lab/oci/hebergeur.pinned.yaml up -d --wait
+services:
+  proxy:
+    image: ${CADDY_IMAGE:?générer images.env avec oci/lock.mjs env}
+  db:
+    image: ${POSTGRES_IMAGE:?générer images.env avec oci/lock.mjs env}
+  app:
+    build: !reset null
+    image: ${GUILDOPS_IMAGE:-${GUILDOPS_IMAGE_A:?révision a absente de images.env}}
+    pull_policy: missing

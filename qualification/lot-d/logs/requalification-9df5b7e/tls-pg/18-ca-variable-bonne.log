@@ -1,0 +1,8 @@
+cas=ca-variable-bonne role=guildops base=guildops hote=db-tls parametres=sslmode=verify-full&sslrootcert=/tmp/pg-ca.pem options_docker=-e PG_CA_PEM=<PEM ca de labo> --entrypoint sh -c '<écrire $PG_CA_PEM dans /tmp/pg-ca.pem puis exec node src/server.mjs>' attendu=accepte
+image=127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 (commande par défaut du Dockerfile sauf adaptateur indiqué)
+--- journal de l'application (octets bruts du certificat omis) :
+GuildOps Web prêt — postgresql
+--- état : running=true exit=0
+--- pg_stat_ssl côté serveur (connexions clientes réseau) :
+client=172.24.0.3 ssl=true TLSv1.3 TLS_AES_256_GCM_SHA384
+observe=accepte

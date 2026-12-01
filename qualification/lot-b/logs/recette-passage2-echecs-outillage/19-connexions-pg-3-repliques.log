@@ -1,0 +1,8 @@
+max_connections=100 ; pool pg du jeu : max 10 par réplique
+## pg_stat_activity : connexions clientes par adresse source (réseau back) et état
+10.0.1.5 idle 3
+## correspondance IP back -> tâche
+10.0.1.6 guildops_app.1.qkgakjsbvdtck1wzwpo2cm0sb
+10.0.1.7 guildops_app.2.kll3ge3barp3zx5v1znlkdv9c
+10.0.1.8 guildops_app.3.b4qgltp7542ydj97f50rjr6s5
+connexions clientes : 3 ; budget 3 x 10 = 30 (40 pendant un update start-first) <= max_connections

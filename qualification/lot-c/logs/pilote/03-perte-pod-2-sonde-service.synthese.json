@@ -1,0 +1,47 @@
+{
+  "trace": "03-perte-pod-2-sonde-service.csv",
+  "lignes": 480,
+  "debut": "2026-11-30T15:23:33.139Z",
+  "fin": "2026-11-30T15:24:13.046Z",
+  "sondes": {
+    "healthz": {
+      "total": 160,
+      "ok": 160,
+      "echecs": 0,
+      "premier_succes": "2026-11-30T15:23:33.139Z",
+      "latence_ok_ms": {
+        "p50": 3.08,
+        "p95": 4.932,
+        "max": 225.105
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "readyz": {
+      "total": 160,
+      "ok": 160,
+      "echecs": 0,
+      "premier_succes": "2026-11-30T15:23:33.364Z",
+      "latence_ok_ms": {
+        "p50": 3.176,
+        "p95": 5.985,
+        "max": 77.545
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "game": {
+      "total": 160,
+      "ok": 160,
+      "echecs": 0,
+      "premier_succes": "2026-11-30T15:23:33.434Z",
+      "latence_ok_ms": {
+        "p50": 5.234,
+        "p95": 10.093,
+        "max": 12.661
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    }
+  }
+}

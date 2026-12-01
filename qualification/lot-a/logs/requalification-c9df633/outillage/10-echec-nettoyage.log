@@ -1,0 +1,23 @@
+    |  Container infal105-qa-tout-4c5f88-app-1 Stopping 
+    |  Container infal105-qa-tout-4c5f88-app-1 Stopped 
+    |  Container infal105-qa-tout-4c5f88-app-1 Removing 
+    |  Container infal105-qa-tout-4c5f88-app-1 Removed 
+    |  Container infal105-qa-tout-4c5f88-db-1 Stopping 
+    |  Container infal105-qa-tout-4c5f88-db-1 Stopped 
+    |  Container infal105-qa-tout-4c5f88-db-1 Removing 
+    |  Container infal105-qa-tout-4c5f88-db-1 Removed 
+    |  Volume infal105-qa-tout-4c5f88_guildops-data Removing 
+    |  Network infal105-qa-tout-4c5f88_default Removing 
+    |  Volume infal105-qa-tout-4c5f88_guildops-data Resource is still in use 
+    |  Network infal105-qa-tout-4c5f88_default Removed 
+    | restes « infal105-qa-tout-4c5f88 » : volume	infal105-qa-tout-4c5f88_guildops-data	infal105-qa-tout-4c5f88;
+    | KO destruction « infal105-qa-tout-4c5f88 » incomplète
+DÉTECTÉ [volume retenu] : rc=1, motif « restes « infal105-qa-tout-4c5f88 ».*infal105-qa-tout-4c5f88_guildops-data|destruction « infal105-qa-tout-4c5f88 » »
+    | OK aucun conteneur, volume ni réseau « infal105-qa-tout-4c5f88 »
+CONTRÔLE POSITIF [plus aucune ressource] : OK
+    | KO destruction « infal105-qa-tout-4c5f88 » : commande en échec (rc=1)
+DÉTECTÉ [commande en échec] : rc=1, motif « commande en échec \(rc=1\) »
+    | Cannot connect to the Docker daemon at tcp://127.0.0.1:1. Is the docker daemon running?
+    | KO docker ps en échec
+    | KO contrôle des restes impossible pour « infal105-qa-tout-4c5f88 »
+DÉTECTÉ [docker ls en erreur] : rc=1, motif « docker ps en échec|contrôle des restes impossible »

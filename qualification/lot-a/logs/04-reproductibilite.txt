@@ -1,0 +1,17 @@
+# Reproductibilité : build-1 (68bf0d6f…) vs build-2 après purge du cache builder (da0932d9…)
+## Calques (config + layers) différents :
+1c1
+< sha256:3104e9a13ce1a68d87fa2c99da485015d00bd8794c7a964db82483540b43c328
+---
+> sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633
+9c9
+< sha256:25dbf5adc957b055101bcd478f506e9355dd502357dea78fec5d7d424013e323
+---
+> sha256:301fb11eba40fa58d3296f060255554268a133d104706539392dabf02770a390
+## Arbre /app :
+identique (1404 fichiers)
+## Fichiers différents hors /app (catégories) :
+     15 Files l1/root/.npm/_cacache/index-v5/…
+    554 Files l1/tmp/node-compile-cache/…
+      1 Only in l1/root/.npm/_logs: 2026-11-30T14_54_47_395Z-debug-0.log
+      1 Only in l2/root/.npm/_logs: 2026-11-30T14_55_18_328Z-debug-0.log

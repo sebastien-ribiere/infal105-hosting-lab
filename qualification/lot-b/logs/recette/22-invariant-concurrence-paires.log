@@ -1,0 +1,25 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.z0nxxvbkb82dg4yj28geigp9q tâche=z0nxxvbkb82dg4yj28geigp9q ip_front=10.0.2.3 ip_back=10.0.1.6
+r2 conteneur=guildops_app.2.6dssvozplpna4mqn1yd1hhybx tâche=6dssvozplpna4mqn1yd1hhybx ip_front=10.0.2.4 ip_back=10.0.1.7
+r3 conteneur=guildops_app.3.khrt6fut1wio5r0fg7so9zeik tâche=khrt6fut1wio5r0fg7so9zeik ip_front=10.0.2.5 ip_back=10.0.1.8
+## concurrence même clé : r1 / r2
+{"ts":"2026-11-30T16:28:59.734Z","cmd":"concurrent","check":"creation-personnage","target":"r1","address":"10.0.2.3","ok":true,"status":201,"player_id":"06dd714f-d163-427b-824d-1a3cb1016ecf"}
+{"ts":"2026-11-30T16:28:59.741Z","cmd":"concurrent","check":"accepter-welcome","target":"r1","address":"10.0.2.3","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T16:28:59.750Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["r1","r2"],"statuts":[200,200],"identiques":true,"ms":[7,8]}
+{"ts":"2026-11-30T16:28:59.753Z","cmd":"concurrent","check":"badge-unique","target":"r1","address":"10.0.2.3","ok":true,"badge":1}
+{"ts":"2026-11-30T16:28:59.758Z","cmd":"concurrent","check":"badge-unique","target":"r2","address":"10.0.2.4","ok":true,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"r1","address":"10.0.2.3"},{"name":"r2","address":"10.0.2.4"}],"checks":5,"failures":0,"status":"PASS"}}
+## concurrence même clé : r2 / r3
+{"ts":"2026-11-30T16:29:00.728Z","cmd":"concurrent","check":"creation-personnage","target":"r2","address":"10.0.2.4","ok":true,"status":201,"player_id":"ced39ea8-0722-42ef-b251-5bc9e28b37a2"}
+{"ts":"2026-11-30T16:29:00.736Z","cmd":"concurrent","check":"accepter-welcome","target":"r2","address":"10.0.2.4","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T16:29:00.751Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["r2","r3"],"statuts":[200,200],"identiques":true,"ms":[12,13]}
+{"ts":"2026-11-30T16:29:00.760Z","cmd":"concurrent","check":"badge-unique","target":"r2","address":"10.0.2.4","ok":true,"badge":1}
+{"ts":"2026-11-30T16:29:00.769Z","cmd":"concurrent","check":"badge-unique","target":"r3","address":"10.0.2.5","ok":true,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"r2","address":"10.0.2.4"},{"name":"r3","address":"10.0.2.5"}],"checks":5,"failures":0,"status":"PASS"}}
+## concurrence même clé : r3 / r1
+{"ts":"2026-11-30T16:29:01.732Z","cmd":"concurrent","check":"creation-personnage","target":"r3","address":"10.0.2.5","ok":true,"status":201,"player_id":"9f197a4b-cc18-4e5c-b0c6-52543321cf1c"}
+{"ts":"2026-11-30T16:29:01.740Z","cmd":"concurrent","check":"accepter-welcome","target":"r3","address":"10.0.2.5","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T16:29:01.750Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["r3","r1"],"statuts":[200,200],"identiques":true,"ms":[7,8]}
+{"ts":"2026-11-30T16:29:01.755Z","cmd":"concurrent","check":"badge-unique","target":"r3","address":"10.0.2.5","ok":true,"badge":1}
+{"ts":"2026-11-30T16:29:01.761Z","cmd":"concurrent","check":"badge-unique","target":"r1","address":"10.0.2.3","ok":true,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"r3","address":"10.0.2.5"},{"name":"r1","address":"10.0.2.3"}],"checks":5,"failures":0,"status":"PASS"}}

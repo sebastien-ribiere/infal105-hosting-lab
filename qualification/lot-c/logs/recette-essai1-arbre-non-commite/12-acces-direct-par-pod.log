@@ -1,0 +1,5 @@
+Pod guildops-app-7c4656489c-pr4nq uid=047ca33c-74fe-4f96-9f01-c26eb1aed5fa ip=10.244.0.9 pret=True redemarrages=0
+  accès direct 10.244.0.9 : /healthz=200 /readyz=200 /api/world=200
+Pod guildops-app-7c4656489c-swsh4 uid=c2a02c40-7184-4233-9486-2d7fab4c24ba ip=10.244.0.8 pret=True redemarrages=0
+  accès direct 10.244.0.8 : /healthz=200 /readyz=200 /api/world=200
+OK  chaque Pod répond directement par son IP (healthz/readyz/api/world = 200)

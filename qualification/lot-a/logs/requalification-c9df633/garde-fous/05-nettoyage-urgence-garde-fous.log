@@ -1,0 +1,20 @@
+    | Cannot connect to the Docker daemon at tcp://127.0.0.1:1. Is the docker daemon running?
+    | KO docker ps en échec
+    | !! inventaire des ressources infal105-qa-g45d0839 IMPOSSIBLE : état inconnu, nettoyage non vérifié
+DÉTECTÉ [inventaire impossible] : rc=1, motif « IMPOSSIBLE »
+    | !! nettoyage d'urgence ; ressources présentes :
+    | !!   volume	infal105-qa-g45d0839_donnees	
+    | non possédée par le run g4run : volume infal105-qa-g45d0839_donnees (projet «  »)
+    | !! propriété non établie : AUCUNE destruction
+DÉTECTÉ [propriété non établie] : rc=1, motif « AUCUNE destruction »
+volume non possédé conservé
+    | !! nettoyage d'urgence ; ressources présentes :
+    | !!   conteneur	infal105-qa-g45d0839-c	
+    | !! commande de destruction en échec
+    | !! restes après nettoyage :
+    | !!   conteneur	infal105-qa-g45d0839-c	
+DÉTECTÉ [commande en échec] : rc=1, motif « commande de destruction en échec|restes après nettoyage »
+    | !! nettoyage d'urgence ; ressources présentes :
+    | !!   conteneur	infal105-qa-g45d0839-c	
+    | !! nettoyage d'urgence vérifié : aucune ressource infal105-qa-g45d0839 restante
+CONTRÔLE POSITIF [nettoyage possédé] : OK

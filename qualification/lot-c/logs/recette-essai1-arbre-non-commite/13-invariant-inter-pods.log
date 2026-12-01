@@ -1,0 +1,26 @@
+cibles : --target r1=http://10.244.0.9:8080 --target r2=http://10.244.0.8:8080   (Pods : guildops-app-7c4656489c-pr4nq=10.244.0.9 guildops-app-7c4656489c-swsh4=10.244.0.8 )
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs setup --target r1=http://10.244.0.9:8080 --state /work/inv.json
+{"ts":"2026-11-30T16:09:41.444Z","cmd":"setup","check":"creation-personnage","target":"r1","address":"10.244.0.9","ok":true,"status":201,"player_id":"a4ffe92d-807a-44dc-8045-e520966205a7"}
+{"ts":"2026-11-30T16:09:41.460Z","cmd":"setup","check":"accepter-welcome","target":"r1","address":"10.244.0.9","ok":true,"status":200}
+{"ts":"2026-11-30T16:09:41.475Z","cmd":"setup","check":"parler-guildmaster","target":"r1","address":"10.244.0.9","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-11-30T16:09:41.511Z","cmd":"setup","check":"etat-enregistre","target":"r1","address":"10.244.0.9","ok":true,"player_id":"a4ffe92d-807a-44dc-8045-e520966205a7"}
+{"summary":{"cmd":"setup","targets":[{"name":"r1","address":"10.244.0.9"}],"checks":4,"failures":0,"status":"PASS"}}
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs verify --target r1=http://10.244.0.9:8080 --target r2=http://10.244.0.8:8080 --state /work/inv.json
+{"ts":"2026-11-30T16:09:42.411Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.244.0.9","ok":true,"status":200,"player_id":"a4ffe92d-807a-44dc-8045-e520966205a7","quest":"complete"}
+{"ts":"2026-11-30T16:09:42.426Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.244.0.9","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:09:42.443Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.244.0.9","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:09:42.458Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.244.0.8","ok":true,"status":200,"player_id":"a4ffe92d-807a-44dc-8045-e520966205a7","quest":"complete"}
+{"ts":"2026-11-30T16:09:42.520Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.244.0.8","ok":true,"status":200,"badge":1}
+{"ts":"2026-11-30T16:09:42.551Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.244.0.8","ok":true,"status":200,"identique":true}
+{"ts":"2026-11-30T16:09:42.611Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.244.0.9","ok":true,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.244.0.9"},{"name":"r2","address":"10.244.0.8"}],"checks":7,"failures":0,"status":"PASS"}}
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs concurrent --target r1=http://10.244.0.9:8080 --target r2=http://10.244.0.8:8080
+{"ts":"2026-11-30T16:09:43.509Z","cmd":"concurrent","check":"creation-personnage","target":"r1","address":"10.244.0.9","ok":true,"status":201,"player_id":"871f1855-de8d-4f43-a009-352ac3ca0116"}
+{"ts":"2026-11-30T16:09:43.529Z","cmd":"concurrent","check":"accepter-welcome","target":"r1","address":"10.244.0.9","ok":true,"status":200,"quest":"active"}
+{"ts":"2026-11-30T16:09:43.549Z","cmd":"concurrent","check":"appels-simultanes-meme-cle","target":null,"address":null,"ok":true,"cibles":["r1","r2"],"statuts":[200,200],"identiques":true,"ms":[15,16]}
+{"ts":"2026-11-30T16:09:43.609Z","cmd":"concurrent","check":"badge-unique","target":"r1","address":"10.244.0.9","ok":true,"badge":1}
+{"ts":"2026-11-30T16:09:43.636Z","cmd":"concurrent","check":"badge-unique","target":"r2","address":"10.244.0.8","ok":true,"badge":1}
+{"summary":{"cmd":"concurrent","targets":[{"name":"r1","address":"10.244.0.9"},{"name":"r2","address":"10.244.0.8"}],"checks":5,"failures":0,"status":"PASS"}}
+concurrence inversée, répétition 1 : PASS
+concurrence inversée, répétition 2 : PASS
+concurrence inversée, répétition 3 : PASS
