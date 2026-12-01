@@ -1,6 +1,6 @@
 # Déroulé pédagogique INFAL105 — version 2026
 
-**Référence horaire historique conservée en attendant l'arbitrage de convergence.** La proposition de réaffectation de 20 min vers la charge et la résolution du conflit de durée de soutenance ne sont pas encore appliquées. Les manipulations doivent viser le vrai MMO, pas l'ancienne API.
+**Créneaux conservés — arbitrage formateur du 01/12/2026.** La charge Swarm complémentaire de 20 min est facultative et ne s'ajoute pas au volume horaire. Le dossier final est constitué progressivement ; la durée de préparation finale et les passages sont adaptés au nombre d'équipes dans les 100 min réservées. Les manipulations doivent viser le vrai MMO, pas l'ancienne API.
 
 Base : fiche module CESI MAALSI V2 du 25/02/2026. Les temps sont des propositions d'animation ; les infrastructures disponibles au campus déterminent les variantes. Durée visée : **3 × 7 h**, soit **6 h d'apports (28,6 %) / 15 h de TP (71,4 %)**.
 
@@ -24,7 +24,7 @@ Les modules introductifs du support (cloud public/privé/hybride, réglementatio
 
 ## Variante cloud
 
-L'accès AWS Academy/Azure/Openshift et les quotas sont variables. La fiche CESI prévoit une substitution possible entre TP de cluster local et managé. Si les droits ou le budget ne permettent pas de créer un cluster cloud, faire un schéma de comparaison et concentrer le TP effectif sur un service conteneur managé autorisé, ou utiliser le [fallback Caddy](deploy/fallback/README.md) et compléter par la comparaison documentaire des offres. **Ne jamais faire payer les étudiants**.
+Le fallback Caddy est le parcours pratique par défaut. Les variantes AWS/Azure ne sont proposées que si le formateur valide les accès, les droits, les coûts et le nettoyage. L'accès AWS Academy/Azure/Openshift et les quotas sont variables. La fiche CESI prévoit une substitution possible entre TP de cluster local et managé. Si les droits ou le budget ne permettent pas de créer un cluster cloud, faire un schéma de comparaison et concentrer le TP effectif sur un service conteneur managé autorisé, ou utiliser le [fallback Caddy](deploy/fallback/README.md) et compléter par la comparaison documentaire des offres. **Ne jamais faire payer les étudiants**.
 
 ## Notes au formateur
 
