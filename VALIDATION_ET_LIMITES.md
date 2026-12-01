@@ -12,14 +12,17 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 ## Gates avant diffusion
 
 - [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A fusionné : 25/25 contrôles de recette PASS, 11/11 cas d'outillage conformes, 8/8 garde-fous conformes et pilote PASS sur `linux/amd64`).
-- [ ] Publier l'artefact dans un registre approuvé (décision formateur ; bloqué, voir rapport du lot A).
-- [ ] Diffusion : utiliser les artefacts qualifiés par digest ; reproductibilité bit à bit non obtenue au SHA retenu (arbre applicatif identique). La reconstruction locale est une variante pédagogique distincte, pas une preuve de qualification. Arbitrage formateur sur la limite avant publication.
+- [x] Arbitrage formateur du 01/12/2026 : GHCR public, diffusion des artefacts qualifiés par digest, sans reconstruction. Dépôt cible proposé : `ghcr.io/sebastien-ribiere/guildops-mmo`.
+- [ ] Copier les index OCI a et b avec leur provenance, vérifier les digests et le tirage anonyme depuis un moteur indépendant, puis renseigner `application.approved_registry`. Conserver le registre local jusqu'à preuve de diffusion ; le jeton précédemment disponible n'avait pas `write:packages`.
+- [x] Limite acceptée pour le cours : reproductibilité bit à bit non obtenue au SHA retenu. La reconstruction locale est une variante distincte, non une qualification ; les artefacts distribués doivent conserver leurs digests.
 - [x] Adapter et exécuter Swarm et kind sur le vrai jeu : [lot B](qualification/lot-b/RAPPORT.md) 41/41 PASS ; [lot C](qualification/lot-c/RAPPORT.md) 24 PASS, 1 SKIP documenté (perte du nœud).
 - [x] [Lot D](qualification/lot-d/RAPPORT.md) : fallback Caddy 12/12 PASS et TLS PostgreSQL 20 cas conformes + 1 observation ; guides AWS/Azure documentaires, aucune ressource cloud créée.
-- [ ] Confirmer le choix pratique du formateur (fallback si aucun accès cloud autorisé), le registre accessible sur les postes et le filtrage réseau Swarm. Utiliser un kubectl compatible avec Kubernetes 1.27 (±1 version mineure). Recettes automatisées réservées au formateur, sur environnement dédié. Leur succès en laboratoire ne garantit pas la sécurité de chaque scénario d'échec ni la reproductibilité sur poste CESI.
+- [x] Choix pratique du formateur : Caddy par défaut ; AWS/Azure en option conditionnelle, TP06 substitutif. Charge Swarm complémentaire facultative ; passages de soutenance adaptés à l'effectif dans les 100 min.
+- [ ] Vérifier le registre accessible sur les postes et le filtrage réseau Swarm. Utiliser un kubectl compatible avec Kubernetes 1.27 (±1 version mineure). Recettes automatisées réservées au formateur, sur environnement dédié. Leur succès en laboratoire ne garantit pas la sécurité de chaque scénario d'échec ni la reproductibilité sur poste CESI.
 - [ ] Vérifier Windows/WSL2, proxy, téléchargement à froid et durée réelle des TP.
 - [x] Raccorder les fiches TP00–TP08 et les guides techniques au cahier Markdown.
 - [x] Relecture statique du parcours étudiant : chemins, mode d'image Compose et restauration, garde-fous de nettoyage, budget de temps kind et liens du cahier.
-- [ ] Rejouer les commandes étudiantes de bout en bout ; produire les exports PDF/DOCX après résolution de la diffusion. Contrôle visuel des copies Slides jugé OK par le formateur.
+- [x] Copies Slides corrigées, contrôle visuel jugé OK par le formateur ; exports PDF/DOCX de validation produits à partir de `7df0270`, non ajoutés au dépôt.
+- [ ] Rejouer les commandes étudiantes de bout en bout ; actualiser les exports PDF/DOCX après résolution de la diffusion, publier la version finale du kit et officialiser les liens des supports.
 
 Aucune déclaration de GO intégral tant que les contrôles requis ne sont pas attestés ou que le formateur n'a pas explicitement arbitré les substitutions.
