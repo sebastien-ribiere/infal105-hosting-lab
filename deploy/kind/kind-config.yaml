@@ -15,10 +15,10 @@ nodes:
     image: kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
     # Aucun extraPortMappings : l'application n'est jamais publiée par le nœud.
     # L'accès local passe par « kubectl port-forward --address 127.0.0.1 ».
-# containerd lit les miroirs de registre dans /etc/containerd/certs.d/<hôte>/hosts.toml.
-# « 127.0.0.1:5105 » (registre de labo sur l'hôte) y est redirigé vers le conteneur
-# infal105-registry joint par le réseau Docker « kind » : les manifestes gardent EXACTEMENT
-# la référence par digest du verrou. Nécessaire pour les images de nœud antérieures à kind v0.27.
+# L'image applicative est tirée directement depuis ghcr.io (paquet public, par digest) :
+# aucun miroir n'est configuré. config_path reste activé pour qu'un miroir éventuel
+# (/etc/containerd/certs.d/<hôte>/hosts.toml) soit pris en compte sur les images de nœud
+# antérieures à kind v0.27 ; il est sans effet tant qu'aucun hosts.toml n'existe.
 containerdConfigPatches:
   - |-
     [plugins."io.containerd.grpc.v1.cri".registry]

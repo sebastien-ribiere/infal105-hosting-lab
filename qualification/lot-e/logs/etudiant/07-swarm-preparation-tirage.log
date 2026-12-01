@@ -1,0 +1,73 @@
++ swarm_preparation
++ cd /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e
++ unset GUILDOPS_IMAGE GUILDOPS_IMAGE_A GUILDOPS_IMAGE_B POSTGRES_IMAGE
+++ node oci/lock.mjs env --export
++ LOCK_ENV='export GUILDOPS_REPOSITORY='\''https://github.com/sebastien-ribiere/mmo-GuildOps.git'\''
+export GUILDOPS_COMMIT='\''5366851565468f589b68f44b72eea4050ace2d04'\''
+export NODE_IMAGE='\''node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb'\''
+export POSTGRES_IMAGE='\''postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7'\''
+export CADDY_IMAGE='\''caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d'\''
+export BUILDKIT_IMAGE='\''moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe'\''
+export REGISTRY_IMAGE='\''registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373'\''
+export KIND_NODE_IMAGE='\''kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72'\''
+export GUILDOPS_IMAGE_REPO='\''ghcr.io/sebastien-ribiere/guildops-mmo'\''
+export GUILDOPS_IMAGE_SOURCE='\''approved'\''
+export GUILDOPS_IMAGE_A='\''ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978'\''
+export GUILDOPS_IMAGE_B='\''ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b'\'''
++ eval 'export GUILDOPS_REPOSITORY='\''https://github.com/sebastien-ribiere/mmo-GuildOps.git'\''
+export GUILDOPS_COMMIT='\''5366851565468f589b68f44b72eea4050ace2d04'\''
+export NODE_IMAGE='\''node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb'\''
+export POSTGRES_IMAGE='\''postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7'\''
+export CADDY_IMAGE='\''caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d'\''
+export BUILDKIT_IMAGE='\''moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe'\''
+export REGISTRY_IMAGE='\''registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373'\''
+export KIND_NODE_IMAGE='\''kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72'\''
+export GUILDOPS_IMAGE_REPO='\''ghcr.io/sebastien-ribiere/guildops-mmo'\''
+export GUILDOPS_IMAGE_SOURCE='\''approved'\''
+export GUILDOPS_IMAGE_A='\''ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978'\''
+export GUILDOPS_IMAGE_B='\''ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b'\'''
+++ export GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+++ GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+++ export GUILDOPS_COMMIT=5366851565468f589b68f44b72eea4050ace2d04
+++ GUILDOPS_COMMIT=5366851565468f589b68f44b72eea4050ace2d04
+++ export NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+++ NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+++ export POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+++ POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+++ export CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+++ CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+++ export BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+++ BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+++ export REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+++ REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+++ export KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+++ KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+++ export GUILDOPS_IMAGE_REPO=ghcr.io/sebastien-ribiere/guildops-mmo
+++ GUILDOPS_IMAGE_REPO=ghcr.io/sebastien-ribiere/guildops-mmo
+++ export GUILDOPS_IMAGE_SOURCE=approved
+++ GUILDOPS_IMAGE_SOURCE=approved
+++ export GUILDOPS_IMAGE_A=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+++ GUILDOPS_IMAGE_A=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+++ export GUILDOPS_IMAGE_B=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+++ GUILDOPS_IMAGE_B=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
++ node oci/lock.mjs check-checkout work/mmo-GuildOps
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04 (attendu 5366851565468f589b68f44b72eea4050ace2d04)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
++ docker pull postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+docker.io/library/postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7: Pulling from library/postgres
+Digest: sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+Status: Image is up to date for postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+docker.io/library/postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
++ docker pull ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978: Pulling from sebastien-ribiere/guildops-mmo
+Digest: sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+Status: Image is up to date for ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
++ docker pull ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b: Pulling from sebastien-ribiere/guildops-mmo
+Digest: sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+Status: Image is up to date for ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
++ '[' approved = approved ']'
+rc=0

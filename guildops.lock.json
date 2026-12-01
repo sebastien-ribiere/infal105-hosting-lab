@@ -5,7 +5,7 @@
   "commit": "5366851565468f589b68f44b72eea4050ace2d04",
   "package_lock_blob": "13aa869d62947f7619ecb38fec40401d08fdd35e",
   "source_status": "pinned",
-  "oci_status": "qualified_local_registry_only",
+  "oci_status": "qualified_distributed_by_digest",
   "platforms_tested": [
     "linux/amd64"
   ],
@@ -53,7 +53,7 @@
     }
   },
   "application": {
-    "approved_registry": null,
+    "approved_registry": "ghcr.io/sebastien-ribiere/guildops-mmo",
     "lab_registry_repository": "127.0.0.1:5105/infal105/guildops-mmo",
     "revisions": {
       "a": {
@@ -71,7 +71,7 @@
         "role": "cible de mise à jour ; mêmes calques que a, seule la configuration OCI (label) diffère"
       }
     },
-    "registry_status": "bloqué : registre de diffusion non décidé ; jeton sans write:packages ; artefacts qualifiés dans le registre de labo 127.0.0.1:5105"
+    "registry_status": "diffusé le 2026-12-01 : index a et b copiés sans reconstruction vers GHCR public (tags informatifs infal105-a / infal105-b, référence de diffusion = digest) ; digests d'index, de manifeste et provenance identiques ; tirage anonyme vérifié depuis un moteur isolé (qualification/lot-e/RAPPORT.md). Registre de labo 127.0.0.1:5105 conservé jusqu'à validation de la diffusion."
   },
   "qualification": {
     "report": "qualification/lot-a/RAPPORT.md",

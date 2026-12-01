@@ -13,7 +13,7 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 
 - [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A fusionné : 25/25 contrôles de recette PASS, 11/11 cas d'outillage conformes, 8/8 garde-fous conformes et pilote PASS sur `linux/amd64`).
 - [x] Arbitrage formateur du 01/12/2026 : GHCR public, diffusion des artefacts qualifiés par digest, sans reconstruction. Dépôt cible proposé : `ghcr.io/sebastien-ribiere/guildops-mmo`.
-- [ ] Copier les index OCI a et b avec leur provenance, vérifier les digests et le tirage anonyme depuis un moteur indépendant, puis renseigner `application.approved_registry`. Conserver le registre local jusqu'à preuve de diffusion ; le jeton précédemment disponible n'avait pas `write:packages`.
+- [x] [Lot E](qualification/lot-e/RAPPORT.md) : index OCI a et b copiés sans reconstruction vers `ghcr.io/sebastien-ribiere/guildops-mmo` (public). Digests d'index et de manifeste identiques, provenance présente, `verify-image.sh` PASS. Tirage anonyme vérifié depuis un moteur isolé et `application.approved_registry` renseigné. Recettes sur GHCR (Linux amd64) : commandes du cahier TP00, TP01 et préparation Swarm 8/8 ; kind 24 PASS, 1 SKIP documenté, sans miroir ; fallback Caddy 12/12 PASS. Registre local conservé jusqu'à validation de la diffusion par le formateur.
 - [x] Limite acceptée pour le cours : reproductibilité bit à bit non obtenue au SHA retenu. La reconstruction locale est une variante distincte, non une qualification ; les artefacts distribués doivent conserver leurs digests.
 - [x] Adapter et exécuter Swarm et kind sur le vrai jeu : [lot B](qualification/lot-b/RAPPORT.md) 41/41 PASS ; [lot C](qualification/lot-c/RAPPORT.md) 24 PASS, 1 SKIP documenté (perte du nœud).
 - [x] [Lot D](qualification/lot-d/RAPPORT.md) : fallback Caddy 12/12 PASS et TLS PostgreSQL 20 cas conformes + 1 observation ; guides AWS/Azure documentaires, aucune ressource cloud créée.
@@ -23,6 +23,6 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 - [x] Raccorder les fiches TP00–TP08 et les guides techniques au cahier Markdown.
 - [x] Relecture statique du parcours étudiant : chemins, mode d'image Compose et restauration, garde-fous de nettoyage, budget de temps kind et liens du cahier.
 - [x] Copies Slides corrigées, contrôle visuel jugé OK par le formateur ; exports PDF/DOCX de validation produits à partir de `7df0270`, non ajoutés au dépôt.
-- [ ] Rejouer les commandes étudiantes de bout en bout ; actualiser les exports PDF/DOCX après résolution de la diffusion, publier la version finale du kit et officialiser les liens des supports.
+- [ ] Rejouer les commandes étudiantes de bout en bout (lot E : TP00, TP01 et préparation Swarm rejoués sur GHCR, Linux seulement) ; actualiser les exports PDF/DOCX après résolution de la diffusion, publier la version finale du kit et officialiser les liens des supports.
 
 Aucune déclaration de GO intégral tant que les contrôles requis ne sont pas attestés ou que le formateur n'a pas explicitement arbitré les substitutions.

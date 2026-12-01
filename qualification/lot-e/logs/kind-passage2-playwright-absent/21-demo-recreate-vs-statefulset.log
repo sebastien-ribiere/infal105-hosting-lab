@@ -1,0 +1,30 @@
+$ kubectl --context kind-infal105-lab -n infal105-jetable apply -f <racine>/infal105-lot-e/deploy/kind/outils/demo-recreate-vs-statefulset.yaml
+deployment.apps/demo-recreate created
+statefulset.apps/demo-statefulset created
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status deployment/demo-recreate --timeout=120s
+Waiting for deployment "demo-recreate" rollout to finish: 0 of 1 updated replicas are available...
+deployment "demo-recreate" successfully rolled out
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status statefulset/demo-statefulset --timeout=120s
+partitioned roll out complete: 1 new pods have been updated...
+## suppression du Pod demo=recreate (arrêt lent : 20 s de grâce)
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete pod demo-recreate-745bff9f87-z8ph7 --wait=false
+pod "demo-recreate-745bff9f87-z8ph7" deleted from infal105-jetable namespace
+09:56:42.105 n=1 demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime= pret=True; 
+09:56:43.154 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Pending supprime= pret=False; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime=2026-12-01T09:57:03Z pret=True; 
+09:56:45.015 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime=2026-12-01T09:57:03Z pret=True; 
+09:57:04.372 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Failed supprime=2026-12-01T09:57:03Z pret=False; 
+09:57:05.131 n=1 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; 
+## suppression du Pod demo=statefulset (arrêt lent : 20 s de grâce)
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete pod demo-statefulset-0 --wait=false
+pod "demo-statefulset-0" deleted from infal105-jetable namespace
+09:57:08.174 n=1 demo-statefulset-0/c804082c-ad3e-4ac7-b738-79c63bb616b4 phase=Running supprime= pret=True; 
+09:57:09.271 n=1 demo-statefulset-0/c804082c-ad3e-4ac7-b738-79c63bb616b4 phase=Running supprime=2026-12-01T09:57:29Z pret=True; 
+09:57:29.647 n=1 demo-statefulset-0/c804082c-ad3e-4ac7-b738-79c63bb616b4 phase=Failed supprime=2026-12-01T09:57:29Z pret=False; 
+09:57:30.375 n=1 demo-statefulset-0/acdfa3d2-6308-4269-8178-09584190fecb phase=Pending supprime= pret=False; 
+09:57:32.261 n=1 demo-statefulset-0/acdfa3d2-6308-4269-8178-09584190fecb phase=Running supprime= pret=True; 
+Pods simultanés au maximum : Deployment Recreate=2 ; StatefulSet=1
+OK  Deployment Recreate : remplaçant créé pendant l arrêt de l ancien (2 Pods simultanés)
+OK  StatefulSet : jamais 2 Pods simultanés
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete -f <racine>/infal105-lot-e/deploy/kind/outils/demo-recreate-vs-statefulset.yaml --wait=false
+deployment.apps "demo-recreate" deleted from infal105-jetable namespace
+statefulset.apps "demo-statefulset" deleted from infal105-jetable namespace

@@ -1,0 +1,11 @@
+port-forward e2e : pid=2620678, Pod choisi par kubectl = guildops-app-777d9c95f8-dlc75
+$ ss -ltnp sport = :18120
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096       127.0.0.1:18120      0.0.0.0:*    users:(("kubectl",pid=2620678,fd=7))
+OK  port-forward écoute seulement sur 127.0.0.1:18120
+ok  création du joueur
+ok  déplacement jusqu’au maître de guilde (clavier)
+ok  acceptation puis récompense
+ok  double clic : pas de doublon
+ok  reconnexion (rechargement de page)
+PASS: parcours navigateur [3d]

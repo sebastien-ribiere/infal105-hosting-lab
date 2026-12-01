@@ -1,0 +1,75 @@
++ tp01_down_up
++ local avant
+++ tp ps -q app db
+++ tp_compose guildops-tp01 .env ps -q app db
+++ sort
+++ local project=guildops-tp01 envfile=.env
+++ shift 2
+++ case "$TP_MODE" in
+++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps -q app db
++ avant='71fc4d1c850caf3cf47a456a9be03522a7833d3c11c8ead9fff8f94b8cdf7b4c
+aa18feda85551585f77fd51fd8a849b3fb86bcf3e4d16057e2254f6fc757bbb4'
++ tp down
++ tp_compose guildops-tp01 .env down
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml down
+ Container guildops-tp01-app-1 Stopping 
+ Container guildops-tp01-app-1 Stopped 
+ Container guildops-tp01-app-1 Removing 
+ Container guildops-tp01-app-1 Removed 
+ Container guildops-tp01-db-1 Stopping 
+ Container guildops-tp01-db-1 Stopped 
+ Container guildops-tp01-db-1 Removing 
+ Container guildops-tp01-db-1 Removed 
+ Network guildops-tp01_default Removing 
+ Network guildops-tp01_default Removed 
++ tp up -d --wait
++ tp_compose guildops-tp01 .env up -d --wait
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml up -d --wait
+ Network guildops-tp01_default Creating 
+ Network guildops-tp01_default Creating 
+ Network guildops-tp01_default Created 
+ Network guildops-tp01_default Created 
+ Container guildops-tp01-db-1 Creating 
+ Container guildops-tp01-db-1 Created 
+ Container guildops-tp01-app-1 Creating 
+ Container guildops-tp01-app-1 Created 
+ Container guildops-tp01-db-1 Starting 
+ Container guildops-tp01-db-1 Started 
+ Container guildops-tp01-db-1 Waiting 
+ Container guildops-tp01-db-1 Healthy 
+ Container guildops-tp01-app-1 Starting 
+ Container guildops-tp01-app-1 Started 
+ Container guildops-tp01-db-1 Waiting 
+ Container guildops-tp01-app-1 Waiting 
+ Container guildops-tp01-db-1 Healthy 
+ Container guildops-tp01-app-1 Healthy 
++ tp ps
++ tp_compose guildops-tp01 .env ps
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps
+NAME                  IMAGE                                                                                                            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+guildops-tp01-app-1   ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978   "docker-entrypoint.s…"   app       9 seconds ago   Up 5 seconds (healthy)   127.0.0.1:18105->8080/tcp
+guildops-tp01-db-1    postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7                     "docker-entrypoint.s…"   db        9 seconds ago   Up 9 seconds (healthy)   5432/tcp
+++ tp ps -q app db
+++ tp_compose guildops-tp01 .env ps -q app db
+++ sort
+++ local project=guildops-tp01 envfile=.env
+++ shift 2
+++ case "$TP_MODE" in
+++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps -q app db
++ '[' '948e2443445a2ce2495869ae07a0753f22c9403ec6341584227b28d91d705506
+c7f2ddd6c88d08e77fd369e6b1c7ed39521ae5a08c5ed7e6f745a866e39db496' '!=' '71fc4d1c850caf3cf47a456a9be03522a7833d3c11c8ead9fff8f94b8cdf7b4c
+aa18feda85551585f77fd51fd8a849b3fb86bcf3e4d16057e2254f6fc757bbb4' ']'
++ badge
+++ curl -fsS -H @/tmp/tmp.5QvmsDcum7 http://127.0.0.1:18105/api/inventory
+++ jq -r '."badge-guilde"'
++ '[' 1 = 1 ']'
+rc=0

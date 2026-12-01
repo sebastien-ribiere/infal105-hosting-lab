@@ -1,0 +1,59 @@
+date_utc=2026-12-01T09:50:28Z
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker_server=29.9.3 linux/amd64
+kind v0.20.0 go1.20.4 linux/amd64
+Client Version: v1.36.0
+v22.22.1
+Google Chrome 157.0.8103.38 
+jq-1.7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=27a88a493946bd7403d17a241a247d1977ef640f
+OK scripts exécutés = HEAD du kit
+48caaa15076facaf7796db44374930873065bd21da147ed2fe422087a71b537f  deploy/kind/README.md
+ae16a3d5c65666cb59d5e9490328707145af3b6c01bdcbdddfc25ff149059b33  deploy/kind/kind-config.yaml
+bb816c1e3a373ade0be9f709972124d215fe915303ba91f8a93ec689553e8870  deploy/kind/manifests/10-config.yaml
+f52cf797dab141d7f679a3f291c4c14637c2ae422efebb2b891fd8e08a405155  deploy/kind/manifests/20-db.yaml
+c4ccf9339643be5bda9cf7cf2c39759081f40622e997e67e6c2c51751795ab3f  deploy/kind/manifests/30-app.yaml
+a32f0ab464423e52a85f7f8b2bd3980c5018c0062b9e315f38a9d693472563ab  deploy/kind/namespace.yaml
+8528b4cd5bb248a12deee1e34c5bb74e723c68cb50ec1799abbf564c0e2128f0  deploy/kind/outils/demo-recreate-vs-statefulset.yaml
+bfef528d2e313b799012848a15a894c9955116ff2222e1c6bdab70cdabb73a30  deploy/kind/outils/pod-outils.yaml
+4c4e446f3985804e76063eaf23c5279bd325b9937882460845b20ad302960aa7  deploy/kind/outils/synthese-sonde.mjs
+19cc2235228f028e08c88e403bfcf21a0f876d8e0d432d7eb1132ad64c1c0706  deploy/kind/recette.sh
+5555b800265444ba42998c69d38d4692ae487402b517a7f0c75abf3c380745f2  deploy/kind/secret.exemple.yaml
+7d6722c3dc64f753ea8b16942ba2a75ed1bc506c82da053a1429c62b69f5fd02  guildops.lock.json
+4f093558ca76b02a75db7c9c6415394fe66213b4311ceb5869361e562b652d06  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+be3b9e5fb32d9443ba7d2240cb7cf0429ccbe9a93c0f81970ddd53b66252736d  oci/lock.mjs
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+34259f488860304bf6a3f6293f552155076b51b57589943d74a8aee87b940ccb  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+OK  scripts exécutés = HEAD du kit
+OK  commit: 5366851565468f589b68f44b72eea4050ace2d04 (attendu 5366851565468f589b68f44b72eea4050ace2d04)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+GUILDOPS_IMAGE_REPO=ghcr.io/sebastien-ribiere/guildops-mmo
+GUILDOPS_IMAGE_SOURCE=approved
+GUILDOPS_IMAGE_A=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+GUILDOPS_IMAGE_B=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b
+OK  nœud kind = verrou (kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72)
+OK  image app des manifestes = révision a du verrou
+OK  image postgres des manifestes = verrou
+OK  aucun tag flottant (toute image a un digest)
+OK  aucun cluster kind infal105-lab (kind interrogé avec succès)
+OK aucun conteneur, volume ni réseau « infal105-lab »
+OK  aucun conteneur, volume ni réseau infal105-lab*
+OK  ports 127.0.0.1:18120-18129 libres
+OK  dépôt de diffusion retenu par le verrou (approved)
+tirage anonyme ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 : HTTP 200
+OK  révision a tirable anonymement depuis le dépôt de diffusion
+réseau docker kind préexistant : 0 (0 = sera créé par kind et supprimé au nettoyage s'il est vide)

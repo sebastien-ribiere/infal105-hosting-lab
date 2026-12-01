@@ -1,0 +1,7 @@
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-db-0 -- psql -U guildops -d guildops -Atc select coalesce(host(client_addr),'local'), state, count(*) from pg_stat_activity where datname='guildops' group by 1,2 order by 1,2
+10.244.0.8|idle|1
+10.244.0.9|idle|1
+local|active|1
+Pods app : guildops-app-777d9c95f8-mdtt2=10.244.0.8 guildops-app-777d9c95f8-vmtrb=10.244.0.9 
+max_connections=100
+OK  chaque réplique ≤ 10 connexions (pool max 10)

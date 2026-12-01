@@ -31,7 +31,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: arret-lent
-          image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+          image: ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
           imagePullPolicy: IfNotPresent
           command: ["node", "-e", "process.on('SIGTERM', () => console.log('SIGTERM ignoré : arrêt lent simulé')); setInterval(() => {}, 1000)"]
           resources:
@@ -63,7 +63,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: arret-lent
-          image: 127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+          image: ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
           imagePullPolicy: IfNotPresent
           command: ["node", "-e", "process.on('SIGTERM', () => console.log('SIGTERM ignoré : arrêt lent simulé')); setInterval(() => {}, 1000)"]
           resources:

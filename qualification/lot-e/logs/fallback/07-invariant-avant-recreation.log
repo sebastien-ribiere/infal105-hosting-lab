@@ -1,0 +1,16 @@
+app conteneur=3d71a2e4663e92f5832b0cffb9e0e272e224fa2f1979f1ac436a066b706ab8b1 ip_front=172.24.0.2 demarre=2026-12-01T10:07:28.020293644Z image=ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+{"ts":"2026-12-01T10:07:42.011Z","cmd":"setup","check":"creation-personnage","target":"frontal","address":"127.0.0.1","ok":true,"status":201,"player_id":"788b4601-8512-4976-8bd0-3d194fcb879f"}
+{"ts":"2026-12-01T10:07:42.022Z","cmd":"setup","check":"accepter-welcome","target":"frontal","address":"127.0.0.1","ok":true,"status":200}
+{"ts":"2026-12-01T10:07:42.037Z","cmd":"setup","check":"parler-guildmaster","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-12-01T10:07:42.045Z","cmd":"setup","check":"etat-enregistre","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"788b4601-8512-4976-8bd0-3d194fcb879f"}
+{"summary":{"cmd":"setup","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-12-01T10:07:42.166Z","cmd":"verify","check":"lecture-profil","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"788b4601-8512-4976-8bd0-3d194fcb879f","quest":"complete"}
+{"ts":"2026-12-01T10:07:42.178Z","cmd":"verify","check":"lecture-inventaire","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T10:07:42.191Z","cmd":"verify","check":"rejeu-meme-cle","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T10:07:42.195Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-12-01T10:07:42.476Z","cmd":"verify","check":"lecture-profil","target":"app-interne","address":"172.24.0.2","ok":true,"status":200,"player_id":"788b4601-8512-4976-8bd0-3d194fcb879f","quest":"complete"}
+{"ts":"2026-12-01T10:07:42.479Z","cmd":"verify","check":"lecture-inventaire","target":"app-interne","address":"172.24.0.2","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T10:07:42.484Z","cmd":"verify","check":"rejeu-meme-cle","target":"app-interne","address":"172.24.0.2","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T10:07:42.486Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app-interne","address":"172.24.0.2","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app-interne","address":"172.24.0.2"}],"checks":4,"failures":0,"status":"PASS"}}

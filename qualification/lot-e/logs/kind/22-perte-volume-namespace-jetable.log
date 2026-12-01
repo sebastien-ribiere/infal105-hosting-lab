@@ -1,0 +1,69 @@
+$ kj create secret generic guildops-db --from-literal=POSTGRES_PASSWORD=<généré, non affiché>
+secret/guildops-db created
+$ kubectl --context kind-infal105-lab -n infal105-jetable apply -f <racine>/infal105-lot-e/deploy/kind/manifests/
+configmap/guildops-config created
+persistentvolumeclaim/guildops-db-data created
+service/guildops-db created
+statefulset.apps/guildops-db created
+deployment.apps/guildops-app created
+service/guildops-app created
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status statefulset/guildops-db --timeout=180s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status deployment/guildops-app --timeout=180s
+Waiting for deployment "guildops-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "guildops-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "guildops-app" successfully rolled out
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs setup --target jetable=http://guildops-app.infal105-jetable.svc.cluster.local:8080 --state /work/jetable.json
+{"ts":"2026-12-01T10:06:19.843Z","cmd":"setup","check":"creation-personnage","target":"jetable","address":"10.96.49.7","ok":true,"status":201,"player_id":"445c2f56-43ba-4ac2-b1fa-fc8a71d8d94c"}
+{"ts":"2026-12-01T10:06:19.858Z","cmd":"setup","check":"accepter-welcome","target":"jetable","address":"10.96.49.7","ok":true,"status":200}
+{"ts":"2026-12-01T10:06:19.868Z","cmd":"setup","check":"parler-guildmaster","target":"jetable","address":"10.96.49.7","ok":true,"status":200,"badge":1,"quest":"complete"}
+{"ts":"2026-12-01T10:06:19.873Z","cmd":"setup","check":"etat-enregistre","target":"jetable","address":"10.96.49.7","ok":true,"status":200,"player_id":"445c2f56-43ba-4ac2-b1fa-fc8a71d8d94c"}
+{"summary":{"cmd":"setup","targets":[{"name":"jetable","address":"10.96.49.7"}],"checks":4,"failures":0,"status":"PASS"}}
+volume avant perte : pvc-9c9b1101-bbc5-46d9-947f-5d02ad0574f7
+## PERTE DU VOLUME (namespace jetable uniquement) : StatefulSet et PVC supprimés
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete statefulset guildops-db --wait=true
+statefulset.apps "guildops-db" deleted from infal105-jetable namespace
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete pvc guildops-db-data --wait=true
+persistentvolumeclaim "guildops-db-data" deleted from infal105-jetable namespace
+OK  volume pvc-9c9b1101-bbc5-46d9-947f-5d02ad0574f7 détruit (reclaimPolicy Delete de local-path, NotFound exigé)
+$ kubectl --context kind-infal105-lab -n infal105-jetable apply -f <racine>/infal105-lot-e/deploy/kind/manifests/20-db.yaml
+persistentvolumeclaim/guildops-db-data created
+service/guildops-db unchanged
+statefulset.apps/guildops-db created
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status statefulset/guildops-db --timeout=180s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+nouveau volume : pvc-13fccfc7-8c7b-4cb6-b302-89390fdaf635
+--- apps après la perte du volume, SANS redémarrage (schéma créé seulement au démarrage)
+  10.244.0.21 /healthz=200 /readyz=503
+  10.244.0.20 /healthz=200 /readyz=503
+$ kubectl --context kind-infal105-lab -n infal105-jetable get pods -l app.kubernetes.io/component=app
+NAME                            READY   STATUS    RESTARTS   AGE
+guildops-app-777d9c95f8-k2nkw   0/1     Running   0          30s
+guildops-app-777d9c95f8-l96h7   0/1     Running   0          30s
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout restart deployment/guildops-app
+deployment.apps/guildops-app restarted
+$ kubectl --context kind-infal105-lab -n infal105-jetable rollout status deployment/guildops-app --timeout=180s
+Waiting for deployment "guildops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "guildops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "guildops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "guildops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "guildops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "guildops-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "guildops-app" rollout to finish: 1 old replicas are pending termination...
+deployment "guildops-app" successfully rolled out
+## [négatif attendu] relecture avec le jeton d'avant la perte : le pilote DOIT échouer
+OK  contrôle positif préalable : readyz 200 du namespace jetable depuis le Pod client
+{"ts":"2026-12-01T10:06:49.161Z","cmd":"verify","check":"lecture-profil","target":"jetable","address":"10.96.49.7","ok":false,"status":401}
+{"ts":"2026-12-01T10:06:49.164Z","cmd":"verify","check":"lecture-inventaire","target":"jetable","address":"10.96.49.7","ok":false,"status":401}
+{"ts":"2026-12-01T10:06:49.169Z","cmd":"verify","check":"rejeu-meme-cle","target":"jetable","address":"10.96.49.7","ok":false,"status":401,"identique":false}
+{"ts":"2026-12-01T10:06:49.171Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"jetable","address":"10.96.49.7","ok":false,"status":401}
+{"summary":{"cmd":"verify","targets":[{"name":"jetable","address":"10.96.49.7"}],"checks":4,"failures":4,"status":"FAIL"}}
+command terminated with exit code 1
+OK  données perdues détectées : rc=1, profil et inventaire en 401 (échec d outillage exclu)
+$ kubectl --context kind-infal105-lab -n infal105-jetable delete namespace infal105-jetable --wait=true --timeout=180s
+Warning: deleting cluster-scoped resources, not scoped to the provided namespace
+namespace "infal105-jetable" deleted
+OK  namespace jetable supprimé (NotFound exigé)
+OK  socle intact : 2/2 et invariant toujours PASS dans infal105

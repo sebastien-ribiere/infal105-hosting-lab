@@ -1,0 +1,45 @@
++ tp01_recreer_app
++ local avant
+++ tp ps -q app
+++ tp_compose guildops-tp01 .env ps -q app
+++ local project=guildops-tp01 envfile=.env
+++ shift 2
+++ case "$TP_MODE" in
+++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps -q app
++ avant=d1e0b0fbb8a901192415e19a6e585fee7d17b9b37b1cee0e4b2d62173940e15f
++ tp up -d --force-recreate --no-deps --wait app
++ tp_compose guildops-tp01 .env up -d --force-recreate --no-deps --wait app
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml up -d --force-recreate --no-deps --wait app
+ Container guildops-tp01-app-1 Recreate 
+ Container guildops-tp01-app-1 Recreated 
+ Container guildops-tp01-app-1 Starting 
+ Container guildops-tp01-app-1 Started 
+ Container guildops-tp01-app-1 Waiting 
+ Container guildops-tp01-app-1 Healthy 
++ tp ps
++ tp_compose guildops-tp01 .env ps
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps
+NAME                  IMAGE                                                                                                            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+guildops-tp01-app-1   ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978   "docker-entrypoint.s…"   app       6 seconds ago    Up 5 seconds (healthy)    127.0.0.1:18105->8080/tcp
+guildops-tp01-db-1    postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7                     "docker-entrypoint.s…"   db        16 seconds ago   Up 16 seconds (healthy)   5432/tcp
++ curl -fsS http://127.0.0.1:18105/readyz
+{"status":"ok","storage":"postgresql"}+ echo
+
+++ tp ps -q app
+++ tp_compose guildops-tp01 .env ps -q app
+++ local project=guildops-tp01 envfile=.env
+++ shift 2
+++ case "$TP_MODE" in
+++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml ps -q app
++ '[' 71fc4d1c850caf3cf47a456a9be03522a7833d3c11c8ead9fff8f94b8cdf7b4c '!=' d1e0b0fbb8a901192415e19a6e585fee7d17b9b37b1cee0e4b2d62173940e15f ']'
++ badge
+++ curl -fsS -H @/tmp/tmp.5QvmsDcum7 http://127.0.0.1:18105/api/inventory
+++ jq -r '."badge-guilde"'
++ '[' 1 = 1 ']'
+rc=0

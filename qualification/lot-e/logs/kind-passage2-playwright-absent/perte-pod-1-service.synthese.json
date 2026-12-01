@@ -1,0 +1,47 @@
+{
+  "trace": "perte-pod-1-service.csv",
+  "lignes": 420,
+  "debut": "2026-12-01T09:52:33.000Z",
+  "fin": "2026-12-01T09:53:07.789Z",
+  "sondes": {
+    "healthz": {
+      "total": 140,
+      "ok": 140,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:52:33.000Z",
+      "latence_ok_ms": {
+        "p50": 2.898,
+        "p95": 3.817,
+        "max": 61.593
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "readyz": {
+      "total": 140,
+      "ok": 140,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:52:33.062Z",
+      "latence_ok_ms": {
+        "p50": 2.922,
+        "p95": 3.625,
+        "max": 5.036
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "game": {
+      "total": 140,
+      "ok": 140,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:52:33.108Z",
+      "latence_ok_ms": {
+        "p50": 5.235,
+        "p95": 29.131,
+        "max": 46.192
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    }
+  }
+}

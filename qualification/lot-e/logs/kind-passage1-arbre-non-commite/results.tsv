@@ -1,0 +1,2 @@
+n	controle	critere	statut	duree_s	journal
+1	preflight	CA-C1/C5	FAIL(rc=1)	2	01-preflight.log

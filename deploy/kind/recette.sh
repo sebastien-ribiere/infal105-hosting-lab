@@ -5,12 +5,11 @@
 #
 # Usage : deploy/kind/recette.sh CHECKOUT_DU_JEU [DOSSIER_SORTIE]
 # Prérequis : moteur Docker de labo, kind v0.20.0, kubectl, Node 22, Chrome, jq, openssl, ss ;
-#   registre de labo infal105-registry (127.0.0.1:5105) contenant la révision « a » du verrou ;
+#   accès HTTPS anonyme à ghcr.io (registre de diffusion du verrou, révision « a » tirée par digest) ;
 #   aucun cluster kind « infal105-lab » ; ports 127.0.0.1:18120-18129 libres.
 # Ressources créées (toutes détruites en fin de recette) : cluster kind infal105-lab, son nœud et
 #   son volume anonyme, kubeconfig ISOLÉ dans qualification/lot-c/work (le ~/.kube/config de
-#   l'utilisateur n'est pas modifié), réseau Docker « kind » s'il n'existait pas, attachement de
-#   infal105-registry à ce réseau. Namespaces : infal105 (socle) et infal105-jetable (démonstrations
+#   l'utilisateur n'est pas modifié), réseau Docker « kind » s'il n'existait pas. Namespaces : infal105 (socle) et infal105-jetable (démonstrations
 #   destructives : jamais dans le socle).
 # Toutes les commandes kubectl portent --context kind-infal105-lab et -n explicite.
 # Un contrôle en échec n'arrête pas la recette (preuve conservée) ; le code de sortie, si.
@@ -27,7 +26,7 @@ racine=$(dirname "$kit")
 results="$out/results.tsv"; printf 'n\tcontrole\tcritere\tstatut\tduree_s\tjournal\n' > "$results"
 
 CLUSTER=infal105-lab CTX=kind-infal105-lab NS=infal105 NSJ=infal105-jetable
-NODE=infal105-lab-control-plane REG=infal105-registry PF_PORT=18120 API_PORT=18129
+NODE=infal105-lab-control-plane PF_PORT=18120 API_PORT=18129
 export KUBECONFIG="$work/kubeconfig"
 k()  { kubectl --context "$CTX" -n "$NS" "$@"; }
 kj() { kubectl --context "$CTX" -n "$NSJ" "$@"; }
@@ -126,14 +125,15 @@ preflight() {
   grep -E 'IMAGE' "$work/images.env"
   local d="$kit/deploy/kind"
   chk "nœud kind = verrou ($KIND_NODE_IMAGE)" 'grep -qF "image: $KIND_NODE_IMAGE" "$d/kind-config.yaml"'
-  chk "image app des manifestes = révision a du verrou" '[ "$(grep -hoE "image: 127\.0\.0\.1:5105/[^ ]+" "$d"/manifests/*.yaml "$d"/outils/*.yaml | sort -u)" = "image: $GUILDOPS_IMAGE_A" ]'
+  chk "image app des manifestes = révision a du verrou" '[ "$(grep -hoE "image: [^ ]+/guildops-mmo@[^ ]+" "$d"/manifests/*.yaml "$d"/outils/*.yaml | sort -u)" = "image: $GUILDOPS_IMAGE_A" ]'
   chk "image postgres des manifestes = verrou" '[ "$(grep -hoE "image: postgres:[^ ]+" "$d"/manifests/*.yaml | sort -u)" = "image: $POSTGRES_IMAGE" ]'
   chk "aucun tag flottant (toute image a un digest)" '! grep -hE "^\s*image:" "$d"/kind-config.yaml "$d"/manifests/*.yaml "$d"/outils/*.yaml | grep -v "@sha256:"'
   chk "aucun cluster kind $CLUSTER (kind interrogé avec succès)" '! kind_has_cluster'
   chk "aucun conteneur, volume ni réseau $CLUSTER*" 'qa_assert_absent "$CLUSTER"'
   local busy=0; for p in $(seq 18120 18129); do ss -ltn "sport = :$p" | grep -q LISTEN && { echo "port $p occupé"; busy=1; }; done
   chk "ports 127.0.0.1:18120-18129 libres" '[ $busy = 0 ]'
-  chk "registre de labo actif et révision a présente" '[ "$(curl -s -o /dev/null -w %{http_code} -H "Accept: application/vnd.oci.image.manifest.v1+json" http://127.0.0.1:5105/v2/infal105/guildops-mmo/manifests/${GUILDOPS_IMAGE_A##*@})" = 200 ]'
+  chk "dépôt de diffusion retenu par le verrou (approved)" '[ "$GUILDOPS_IMAGE_SOURCE" = approved ]'
+  chk "révision a tirable anonymement depuis le dépôt de diffusion" 'qa_anon_manifest "$GUILDOPS_IMAGE_A"'
   KIND_NET_PREEXISTING=$(docker network ls -q --filter name=^kind$ | wc -l)
   echo "réseau docker kind préexistant : $KIND_NET_PREEXISTING (0 = sera créé par kind et supprimé au nettoyage s'il est vide)"
 }
@@ -143,11 +143,7 @@ step preflight "CA-C1/C5" preflight
 # =============================== CA-C1 : cluster et socle ===============================
 cluster_create() {
   run kind create cluster --name "$CLUSTER" --config "$kit/deploy/kind/kind-config.yaml" --kubeconfig "$KUBECONFIG" --wait 180s || return 1
-  local dir=/etc/containerd/certs.d/127.0.0.1:5105
-  docker exec "$NODE" mkdir -p "$dir"
-  printf '[host."http://%s:5000"]\n  capabilities = ["pull", "resolve"]\n' "$REG" | docker exec -i "$NODE" cp /dev/stdin "$dir/hosts.toml"
-  echo "--- $dir/hosts.toml :"; docker exec "$NODE" cat "$dir/hosts.toml"
-  if [ "$(docker inspect -f '{{json .NetworkSettings.Networks.kind}}' "$REG")" = null ]; then run docker network connect kind "$REG"; fi
+  echo "--- miroirs containerd configurés (attendu : aucun) :"; docker exec "$NODE" sh -c 'ls -A /etc/containerd/certs.d 2>/dev/null'
   NODE_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "kind").IPAddress}}' "$NODE")
   NODE_VOL=$(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}}{{end}}{{end}}' "$NODE")
   echo "nœud=$NODE ip_reseau_kind=$NODE_IP volume_anonyme=$NODE_VOL image=$(docker inspect -f '{{.Config.Image}}' "$NODE")"
@@ -231,8 +227,8 @@ app_start() {
   echo "--- base : tables, erreurs, tirage par le miroir"
   run k exec guildops-db-0 -- psql -U guildops -d guildops -Atc "select tablename from pg_tables where schemaname='public' order by 1"
   echo "lignes ERROR/FATAL du journal postgres : $(k logs guildops-db-0 | grep -cE 'ERROR|FATAL')"
-  echo "requêtes du nœud ($NODE_IP) au registre pour la révision a :"
-  docker logs --since "$T_PULL" "$REG" 2>&1 | grep -F "$NODE_IP" | grep -F "${GUILDOPS_IMAGE_A##*@}" | grep -oE '"(GET|HEAD) [^"]+"' | sort | uniq -c
+  echo "images connues de containerd dans le nœud (révision a) :"
+  docker exec "$NODE" crictl images --digests 2>&1 | grep -E 'IMAGE|guildops-mmo'
   chk "2 répliques disponibles" '[ "$(k get deployment guildops-app -o jsonpath={.status.availableReplicas})" = 2 ]'
   chk "0 redémarrage" '[ "$(app_restarts)" = 0 ]'
   chk "image app = révision a par digest" '[ "$(k get pods -l "$LAPP" -o jsonpath="{range .items[*]}{.status.containerStatuses[0].imageID}{\"\n\"}{end}" | sort -u)" = "$GUILDOPS_IMAGE_A" ]'
@@ -240,7 +236,7 @@ app_start() {
   chk "démarrages simultanés (écart < 2 s)" 'node -e "process.exit($delta < 2 ? 0 : 1)"'
   chk "schéma créé une fois : 3 tables" '[ "$(k exec guildops-db-0 -- psql -U guildops -d guildops -Atc "select count(*) from pg_tables where schemaname=\$\$public\$\$")" = 3 ]'
   chk "aucune erreur postgres pendant les migrations concurrentes" '[ "$(k logs guildops-db-0 | grep -cE "ERROR|FATAL")" = 0 ]'
-  chk "image tirée du registre de labo via le miroir (?ns=127.0.0.1:5105)" 'docker logs --since "$T_PULL" "$REG" 2>&1 | grep -F "$NODE_IP" | grep -F "${GUILDOPS_IMAGE_A##*@}" | grep -q "ns=127.0.0.1"'
+  chk "image tirée de ghcr.io sans miroir (aucun hosts.toml)" '[ -z "$(docker exec "$NODE" sh -c "ls -A /etc/containerd/certs.d 2>/dev/null")" ] && docker exec "$NODE" crictl images --digests | grep -q "^${GUILDOPS_IMAGE_A%%@*} "'
 }
 step app-2-repliques-demarrage-simultane "CA-C1/C2" app_start
 
@@ -506,14 +502,12 @@ cleanup_all() {
   echo "processus port-forward/sonde restants : $(ps -eo args | grep -E 'kubectl .*port-forward|scripts/probe\.mjs' | grep -vc grep)"
   run k get all,pvc,configmap,secret
   run kind delete cluster --name "$CLUSTER" --kubeconfig "$KUBECONFIG"
-  if [ "$(docker inspect -f '{{json .NetworkSettings.Networks.kind}}' "$REG" 2>/dev/null)" != null ]; then run docker network disconnect kind "$REG"; fi
   if [ "${KIND_NET_PREEXISTING:-1}" = 0 ] && [ "$(docker network inspect kind -f '{{len .Containers}}' 2>/dev/null)" = 0 ]; then run docker network rm kind; fi
   rm -f "$KUBECONFIG"
   chk "aucun cluster $CLUSTER (kind interrogé avec succès)" '! kind_has_cluster'
   chk "aucun conteneur, volume ni réseau $CLUSTER*" 'qa_assert_absent "$CLUSTER"'
   chk "aucun conteneur étiqueté du cluster" 'c=$(out_ok docker ps -aq --filter label=io.x-k8s.kind.cluster=$CLUSTER) && [ -z "$c" ]'
   chk "volume anonyme du nœud ($NODE_VOL) supprimé" '[ -n "$NODE_VOL" ] && ! o=$(docker volume inspect "$NODE_VOL" 2>&1) && grep -qi "no such volume" <<<"$o"'
-  chk "registre détaché du réseau kind, toujours actif" '[ "$(docker inspect -f "{{.State.Running}} {{json .NetworkSettings.Networks.kind}}" "$REG")" = "true null" ]'
   chk "réseau kind supprimé s il a été créé par la recette" '[ "${KIND_NET_PREEXISTING:-1}" = 1 ] || [ -z "$(docker network ls -q --filter name=^kind$)" ]'
   local busy=0; for p in $(seq 18120 18129); do ss -ltn "sport = :$p" | grep -q LISTEN && { echo "port $p encore en écoute"; busy=1; }; done
   chk "ports 18120-18129 libérés" '[ $busy = 0 ]'

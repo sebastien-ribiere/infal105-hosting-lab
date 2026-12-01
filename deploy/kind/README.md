@@ -27,7 +27,7 @@ Tout tient sur **un seul nœud** (un conteneur Docker). Aucun port applicatif n'
 
 | Fichier | Rôle |
 | --- | --- |
-| `kind-config.yaml` | cluster `infal105-lab`, nœud figé par digest, API sur le loopback, miroir de registre |
+| `kind-config.yaml` | cluster `infal105-lab`, nœud figé par digest, API sur le loopback ; image applicative tirée de GHCR sans miroir |
 | `namespace.yaml` | namespace `infal105`, Pod Security « restricted » |
 | `secret.exemple.yaml` | **modèle sans valeur** : le Secret se crée par commande |
 | `manifests/10-config.yaml` | ConfigMap non sensible (hôte, port, base, utilisateur) |
@@ -38,7 +38,7 @@ Tout tient sur **un seul nœud** (un conteneur Docker). Aucun port applicatif n'
 | `outils/demo-recreate-vs-statefulset.yaml` | démonstration formateur, namespace jetable uniquement |
 | `recette.sh` | recette automatisée (formateur) |
 
-Images : toutes figées par digest dans [`guildops.lock.json`](../../guildops.lock.json). L'application est l'artefact qualifié du lot A (révision `a`, `127.0.0.1:5105/infal105/guildops-mmo@sha256:da0932d9…4978`), PostgreSQL `postgres:17-bookworm@sha256:1eff563f…50d7`. Aucune image locale, aucun tag flottant.
+Images : toutes figées par digest dans [`guildops.lock.json`](../../guildops.lock.json). L'application est l'artefact qualifié du lot A (révision `a`, `ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9…4978`, paquet GHCR public, tirage anonyme), PostgreSQL `postgres:17-bookworm@sha256:1eff563f…50d7`. Aucune image locale, aucun tag flottant.
 
 ## 0. Préflight (10 min)
 
@@ -58,7 +58,7 @@ Si `infal105-lab` existe déjà : **arrêter**, il ne vous appartient peut-être
 
 Il vous faut aussi :
 - le checkout du jeu au SHA épinglé, pour les scripts de mesure (`docs/DEMARRAGE_MMO.md`) ; dans `work/mmo-GuildOps` depuis la racine du kit ;
-- le registre de labo `infal105-registry` (127.0.0.1:5105) contenant l'artefact, préparé selon [`oci/README.md`](../../oci/README.md) § 1. Tant qu'aucun registre de diffusion n'est approuvé, c'est la seule source qualifiée de l'image.
+- un accès HTTPS sortant vers `ghcr.io` depuis le moteur Docker : le nœud kind tire l'image applicative directement depuis GHCR, sans authentification. Vérifier avant la séance : `docker buildx imagetools inspect "ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978"`. Sans accès réseau à GHCR : voir la fin du § 1.
 
 ## 1. Créer le cluster dédié (15 min)
 
@@ -71,16 +71,9 @@ kubectl --context kind-infal105-lab -n infal105 get nodes -o wide
 docker port infal105-lab-control-plane        # attendu : 6443/tcp -> 127.0.0.1:18129, rien d'autre
 ```
 
-Dans le nœud, « 127.0.0.1:5105 » désigne le nœud lui-même, pas votre poste. On indique donc à containerd d'aller chercher ce registre dans le conteneur `infal105-registry`, rattaché au réseau Docker `kind`. Les manifestes gardent la référence exacte du verrou.
+Le nœud tire l'image applicative directement depuis `ghcr.io`, par digest : aucun miroir ni rattachement réseau n'est nécessaire.
 
-```bash
-D=/etc/containerd/certs.d/127.0.0.1:5105
-docker exec infal105-lab-control-plane mkdir -p "$D"
-printf '[host."http://infal105-registry:5000"]\n  capabilities = ["pull", "resolve"]\n' \
-  | docker exec -i infal105-lab-control-plane cp /dev/stdin "$D/hosts.toml"
-docker network connect kind infal105-registry
-# Ne détacher ce registre au nettoyage que si vous avez réalisé ce rattachement.
-```
+Sans accès à `ghcr.io` (réseau filtré), arrêter et prévenir le formateur. L'ancien miroir containerd vers le registre de labo (lot C, `qualification/lot-c/RAPPORT.md`) visait la référence `127.0.0.1:5105/…` ; il ne s'applique pas tel quel à la référence GHCR et n'est pas requalifié.
 
 Dans chaque nouveau terminal, revenir à la racine du kit et réexporter `KUBECONFIG="$PWD/work/kind-tp04/kubeconfig"`. **Dans toutes les commandes**, passez `--context kind-infal105-lab` et `-n infal105` : vous ne touchez jamais un autre cluster ni un autre namespace par accident.
 
@@ -229,13 +222,11 @@ Les données du labo sont fictives. Si vous devez les garder, faites une sauvega
 ```bash
 # Ctrl+C sur le port-forward et les sondes
 kind delete cluster --name infal105-lab --kubeconfig "$KUBECONFIG"
-# Détacher uniquement si vous avez connecté le registre pendant ce TP et si personne d'autre ne l'utilise.
-docker network disconnect kind infal105-registry
 docker network inspect kind -f '{{len .Containers}}'   # 0 et réseau créé par vous : docker network rm kind
 kind get clusters ; docker ps -a --filter label=io.x-k8s.kind.cluster=infal105-lab
 ```
 
-Ne supprimez pas le registre de labo s'il sert à d'autres TP. N'utilisez jamais `docker system/volume/network prune` sur un moteur partagé.
+Ne supprimez pas le registre de labo du formateur s'il sert à d'autres TP. N'utilisez jamais `docker system/volume/network prune` sur un moteur partagé.
 
 ## Recette automatisée (formateur)
 

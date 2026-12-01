@@ -1,0 +1,124 @@
+{
+  "trace": "panne-db-suppression-pod-service.csv",
+  "lignes": 510,
+  "debut": "2026-12-01T09:54:21.562Z",
+  "fin": "2026-12-01T09:55:06.420Z",
+  "sondes": {
+    "healthz": {
+      "total": 170,
+      "ok": 170,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:54:21.562Z",
+      "latence_ok_ms": {
+        "p50": 2.746,
+        "p95": 3.777,
+        "max": 103.723
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "readyz": {
+      "total": 170,
+      "ok": 165,
+      "echecs": 5,
+      "premier_succes": "2026-12-01T09:54:21.666Z",
+      "latence_ok_ms": {
+        "p50": 3.108,
+        "p95": 3.804,
+        "max": 5.029
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-12-01T09:54:24.317Z",
+          "premier_succes_suivant": "2026-12-01T09:54:28.126Z",
+          "duree_ms": 3809,
+          "echecs": 5,
+          "codes": {
+            "503": 4,
+            "timeout": 1
+          }
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-12-01T09:54:24.317Z",
+          "status": 0,
+          "error": "timeout",
+          "ms": 2005.797
+        },
+        {
+          "ts": "2026-12-01T09:54:26.328Z",
+          "status": 503,
+          "error": "",
+          "ms": 2.809
+        },
+        {
+          "ts": "2026-12-01T09:54:26.579Z",
+          "status": 503,
+          "error": "",
+          "ms": 2.461
+        },
+        {
+          "ts": "2026-12-01T09:54:26.831Z",
+          "status": 503,
+          "error": "",
+          "ms": 4.37
+        },
+        {
+          "ts": "2026-12-01T09:54:27.080Z",
+          "status": 503,
+          "error": "",
+          "ms": 3.853
+        }
+      ]
+    },
+    "game": {
+      "total": 170,
+      "ok": 166,
+      "echecs": 4,
+      "premier_succes": "2026-12-01T09:54:21.681Z",
+      "latence_ok_ms": {
+        "p50": 11.757,
+        "p95": 13.993,
+        "max": 1038.901
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-12-01T09:54:26.323Z",
+          "premier_succes_suivant": "2026-12-01T09:54:27.084Z",
+          "duree_ms": 761,
+          "echecs": 4,
+          "codes": {
+            "500": 4
+          }
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-12-01T09:54:26.323Z",
+          "status": 500,
+          "error": "",
+          "ms": 4.022
+        },
+        {
+          "ts": "2026-12-01T09:54:26.331Z",
+          "status": 500,
+          "error": "",
+          "ms": 3.292
+        },
+        {
+          "ts": "2026-12-01T09:54:26.581Z",
+          "status": 500,
+          "error": "",
+          "ms": 2.663
+        },
+        {
+          "ts": "2026-12-01T09:54:26.835Z",
+          "status": 500,
+          "error": "",
+          "ms": 4.055
+        }
+      ]
+    }
+  }
+}

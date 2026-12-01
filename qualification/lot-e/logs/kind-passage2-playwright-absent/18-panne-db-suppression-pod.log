@@ -1,0 +1,30 @@
+avant : redémarrages app=0 PVC=6f5e475f-c77b-4690-8b0b-b65193f452d7 pvc-6f5e475f-c77b-4690-8b0b-b65193f452d7 Pod DB uid=def71634-8b3e-417a-959d-12f97c2b3432
+premier succès sonde Service : 2026-12-01T09:54:21.562Z,healthz,200,true,103.723,
+suppression du Pod DB : 2026-12-01T09:54:24.029Z
+$ kubectl --context kind-infal105-lab -n infal105 delete pod guildops-db-0 --wait=false
+pod "guildops-db-0" deleted from infal105 namespace
+nouveau Pod DB créé : 2026-12-01T09:54:24.712Z uid=48db31e7-ff07-42b6-9043-cd39b53ce880
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod/guildops-db-0 --timeout=120s
+pod/guildops-db-0 condition met
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod -l app.kubernetes.io/component=app --timeout=120s
+pod/guildops-app-777d9c95f8-7b87q condition met
+pod/guildops-app-777d9c95f8-r25qs condition met
+base et apps prêtes : 2026-12-01T09:54:28.807Z
+--- synthèse sonde Service
+  healthz: 170 req., 0 échec(s), fenêtres=
+  readyz: 170 req., 5 échec(s), fenêtres=2026-12-01T09:54:24.317Z+3809ms[{"503":4,"timeout":1}]
+  game: 170 req., 4 échec(s), fenêtres=2026-12-01T09:54:26.323Z+761ms[{"500":4}]
+nombre maximal de Pods DB simultanés observés : 1
+OK  StatefulSet : jamais deux Pods DB en même temps
+OK  Pod DB recréé (nouvel UID)
+OK  même PVC, même volume
+OK  aucun redémarrage app
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs verify --target r1=http://10.244.0.12:8080 --target r2=http://10.244.0.11:8080 --state /work/inv.json
+{"ts":"2026-12-01T09:55:07.475Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.244.0.12","ok":true,"status":200,"player_id":"70e4708d-5e1b-472b-94b5-c2cab39fe2bc","quest":"complete"}
+{"ts":"2026-12-01T09:55:07.479Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.244.0.12","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T09:55:07.483Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.244.0.12","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T09:55:07.485Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.244.0.11","ok":true,"status":200,"player_id":"70e4708d-5e1b-472b-94b5-c2cab39fe2bc","quest":"complete"}
+{"ts":"2026-12-01T09:55:07.539Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.244.0.11","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T09:55:07.548Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.244.0.11","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T09:55:07.554Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.244.0.12","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.244.0.12"},{"name":"r2","address":"10.244.0.11"}],"checks":7,"failures":0,"status":"PASS"}}

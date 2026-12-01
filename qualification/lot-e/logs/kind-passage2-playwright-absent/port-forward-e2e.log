@@ -1,0 +1,24 @@
+I1201 10:52:26.814071 2564240 loader.go:407] Config loaded from file:  <racine>/infal105-lot-e/qualification/lot-c/work/kubeconfig
+I1201 10:52:26.814204 2564240 envvar.go:195] "Feature gate default state" feature="ClientsAllowCBOR" enabled=false
+I1201 10:52:26.814211 2564240 envvar.go:195] "Feature gate default state" feature="ClientsAllowTLSCacheGC" enabled=true
+I1201 10:52:26.814215 2564240 envvar.go:195] "Feature gate default state" feature="ClientsPreferCBOR" enabled=false
+I1201 10:52:26.814218 2564240 envvar.go:195] "Feature gate default state" feature="AtomicFIFO" enabled=true
+I1201 10:52:26.814220 2564240 envvar.go:195] "Feature gate default state" feature="WatchListClient" enabled=true
+I1201 10:52:26.814223 2564240 envvar.go:195] "Feature gate default state" feature="ClientsAllowCARotation" enabled=true
+I1201 10:52:26.814225 2564240 envvar.go:195] "Feature gate default state" feature="InOrderInformersBatchProcess" enabled=true
+I1201 10:52:26.814227 2564240 envvar.go:195] "Feature gate default state" feature="InOrderInformers" enabled=true
+I1201 10:52:26.814229 2564240 envvar.go:195] "Feature gate default state" feature="InformerResourceVersion" enabled=true
+I1201 10:52:26.814232 2564240 envvar.go:195] "Feature gate default state" feature="UnlockWhileProcessingFIFO" enabled=true
+I1201 10:52:26.822663 2564240 round_trippers.go:632] "Response" verb="GET" url="https://127.0.0.1:18129/api/v1/namespaces/infal105/services/guildops-app" status="200 OK" milliseconds=6
+I1201 10:52:26.826967 2564240 round_trippers.go:632] "Response" verb="GET" url="https://127.0.0.1:18129/api/v1/namespaces/infal105/pods?labelSelector=app.kubernetes.io%2Fcomponent%3Dapp%2Capp.kubernetes.io%2Fname%3Dguildops" status="200 OK" milliseconds=3
+I1201 10:52:26.831662 2564240 round_trippers.go:632] "Response" verb="GET" url="https://127.0.0.1:18129/api/v1/namespaces/infal105/pods/guildops-app-777d9c95f8-mdtt2" status="200 OK" milliseconds=3
+I1201 10:52:26.833262 2564240 tunneling_dialer.go:96] Before WebSocket Upgrade Connection...
+I1201 10:52:26.859203 2564240 round_trippers.go:632] "Response" verb="GET" url="https://127.0.0.1:18129/api/v1/namespaces/infal105/pods/guildops-app-777d9c95f8-mdtt2/portforward" status="" milliseconds=25
+I1201 10:52:26.859237 2564240 fallback_dialer.go:84] fallback to secondary dialer from primary dialer err: unable to upgrade streaming request: websocket: bad handshake (400 Bad Request): query parameter "port" is required
+I1201 10:52:26.880031 2564240 round_trippers.go:632] "Response" verb="POST" url="https://127.0.0.1:18129/api/v1/namespaces/infal105/pods/guildops-app-777d9c95f8-mdtt2/portforward" status="101 Switching Protocols" milliseconds=20
+Forwarding from 127.0.0.1:18120 -> 8080
+Handling connection for 18120
+Handling connection for 18120
+Handling connection for 18120
+E1201 10:52:36.980068 2564240 portforward.go:522] "Unhandled Error" err="an error occurred forwarding 18120 -> 8080: error forwarding port 8080 to pod afd7466273818ad6457f99af3b1a84594221581bdbb3f7c435074096264122f4, uid : network namespace for sandbox \"afd7466273818ad6457f99af3b1a84594221581bdbb3f7c435074096264122f4\" is closed"
+error: lost connection to pod

@@ -28,7 +28,7 @@ docker buildx create --name infal105-builder --driver docker-container \
   --driver-opt "image=$BUILDKIT_IMAGE,network=host" --bootstrap
 ```
 
-Le registre n'écoute que sur 127.0.0.1 (HTTP, accepté par Docker pour le loopback). Ce n'est pas un registre approuvé pour la diffusion.
+Le registre n'écoute que sur 127.0.0.1 (HTTP, accepté par Docker pour le loopback). Ce n'est pas un registre de diffusion : les étudiants tirent depuis GHCR (§ 5). Il reste la source de la copie et le registre des recettes formateur hors ligne.
 
 ## 2. Construire depuis le SHA épinglé
 
@@ -75,18 +75,23 @@ docker compose -p guildops-hebergeur --env-file hebergeur.env --env-file ../imag
 
 `GUILDOPS_IMAGE` choisit l'artefact (défaut : révision `a`). Pour l'exercice de **construction** du TP, garder `docker compose build` sur le Dockerfile du jeu : la base y reste un tag ; seul le parcours de **distribution** utilise les digests.
 
-## 5. Diffusion vers un registre approuvé — NON EXÉCUTÉE
+## 5. Diffusion vers le registre approuvé — EXÉCUTÉE le 01/12/2026
 
-Arbitrage du formateur du 01/12/2026 : GHCR public, dépôt cible proposé `ghcr.io/sebastien-ribiere/guildops-mmo`, diffusion par digest des deux artefacts qualifiés sans reconstruction. La publication n'a pas encore eu lieu (`application.approved_registry: null`) et le jeton précédemment disponible n'avait pas `write:packages`. Procédure à exécuter avec un accès autorisé :
+Arbitrage du formateur du 01/12/2026 : GHCR public, diffusion par digest des deux artefacts qualifiés, sans reconstruction. Dépôt : **`ghcr.io/sebastien-ribiere/guildops-mmo`** (`application.approved_registry`), visibilité publique pour ce paquet uniquement. Preuves : [`qualification/lot-e/RAPPORT.md`](../qualification/lot-e/RAPPORT.md).
+
+Procédure suivie, à rejouer à l'identique pour une autre cible (compte disposant de `write:packages`, configuration Docker isolée par `DOCKER_CONFIG`) :
 
 ```bash
-# Copier l'index tel quel ; le digest doit rester identique.
-docker buildx imagetools create --tag ghcr.io/<propriétaire>/guildops-mmo:infal105-a "$GUILDOPS_IMAGE_REPO@<index_digest a>"
-docker buildx imagetools inspect ghcr.io/<propriétaire>/guildops-mmo@<index_digest a>   # doit répondre
-oci/verify-image.sh a --repo ghcr.io/<propriétaire>/guildops-mmo
+# Source : registre de labo (§ 1). Copie de l'index tel quel, avec l'attestation : le digest ne change pas.
+LAB=127.0.0.1:5105/infal105/guildops-mmo
+for r in a b; do
+  idx=$(jq -r ".application.revisions.$r.index_digest" guildops.lock.json)
+  docker buildx imagetools create --tag ghcr.io/sebastien-ribiere/guildops-mmo:infal105-$r "$LAB@$idx"
+  oci/verify-image.sh $r --repo ghcr.io/sebastien-ribiere/guildops-mmo     # VERDICT PASS attendu
+done
 ```
 
-Répéter pour b, contrôler l'identité des index et manifestes, la provenance, puis vérifier un tirage anonyme depuis un moteur indépendant. Renseigner `approved_registry` seulement après ces preuves ; conserver `lab_registry_repository` et les artefacts locaux jusque-là. Adapter les références spécifiques à kind et les guides qui supposent le registre loopback. La visibilité publique GHCR est autorisée pour ce paquet uniquement.
+Les tags `infal105-a` / `infal105-b` ne sont qu'informatifs : la référence de diffusion reste le **digest** du verrou. Après changement de visibilité (réglages du paquet sur GitHub, aucune API pour un paquet d'utilisateur), le tirage anonyme a été vérifié depuis un moteur Docker isolé, sans identifiants. Depuis, `lock.mjs env` retient GHCR (`GUILDOPS_IMAGE_SOURCE=approved`). `--repo 127.0.0.1:5105/infal105/guildops-mmo` permet de revenir au registre de labo (recettes formateur hors ligne, Swarm en dind). Le registre de labo et ses artefacts sont **conservés** jusqu'à validation de la diffusion par le formateur.
 
 ## 6. Nettoyage
 

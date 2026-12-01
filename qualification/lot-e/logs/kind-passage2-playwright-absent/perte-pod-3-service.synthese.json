@@ -1,0 +1,64 @@
+{
+  "trace": "perte-pod-3-service.csv",
+  "lignes": 420,
+  "debut": "2026-12-01T09:53:45.374Z",
+  "fin": "2026-12-01T09:54:20.169Z",
+  "sondes": {
+    "healthz": {
+      "total": 140,
+      "ok": 140,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:53:45.374Z",
+      "latence_ok_ms": {
+        "p50": 2.888,
+        "p95": 3.894,
+        "max": 195.964
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    },
+    "readyz": {
+      "total": 140,
+      "ok": 139,
+      "echecs": 1,
+      "premier_succes": "2026-12-01T09:53:45.570Z",
+      "latence_ok_ms": {
+        "p50": 2.899,
+        "p95": 3.8,
+        "max": 6.151
+      },
+      "fenetres_indisponibilite": [
+        {
+          "debut": "2026-12-01T09:53:48.386Z",
+          "premier_succes_suivant": "2026-12-01T09:53:48.635Z",
+          "duree_ms": 249,
+          "echecs": 1,
+          "codes": {
+            "ECONNREFUSED": 1
+          }
+        }
+      ],
+      "echecs_detail": [
+        {
+          "ts": "2026-12-01T09:53:48.386Z",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 6.389
+        }
+      ]
+    },
+    "game": {
+      "total": 140,
+      "ok": 140,
+      "echecs": 0,
+      "premier_succes": "2026-12-01T09:53:45.578Z",
+      "latence_ok_ms": {
+        "p50": 4.752,
+        "p95": 13.093,
+        "max": 15.079
+      },
+      "fenetres_indisponibilite": [],
+      "echecs_detail": []
+    }
+  }
+}
