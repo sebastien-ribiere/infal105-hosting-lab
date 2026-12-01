@@ -76,7 +76,7 @@ Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMA
 
 Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; le lot A a qualifié le socle par digest sur Linux amd64 dans le registre de labo. Les fiches distinguent l'artefact qualifié et le repli de construction locale ; l'accès au registre de diffusion et la recette des fiches sur poste CESI restent à valider. Les guides TP03–TP06 sont accessibles dans le tableau. Avant TP03, arrêter la pile Compose sans supprimer son volume ; reprendre TP07 et TP08 avec la même pile et le même mode. Les guides techniques utilisent le checkout `work/mmo-GuildOps` depuis la racine du kit. Le formateur annonce les parcours autorisés, vérifie le registre et l'isolement ; sans artefact accessible, le repli de construction locale couvre seulement le socle Compose, pas la qualification Swarm/kind/Caddy. Aucune modification du pare-feu, aucun `swarm init` sur un moteur partagé, aucune création cloud sans autorisation.
 
-Les créneaux restent ceux du [déroulé](DEROULE_3_JOURS.md). Les 20 min de charge complémentaire et les modalités de soutenance restent à arbitrer ; TP06 se substitue à une partie du TP05. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
+Les créneaux restent ceux du [déroulé](DEROULE_3_JOURS.md). Les 20 min de charge complémentaire sont facultatives, sans dépassement du créneau prévu ; TP06 se substitue à une partie du TP05. Le fallback Caddy est le parcours pratique par défaut ; AWS/Azure restent conditionnels. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
 
 ## J3 · Dossier de stratégie et soutenance (100 min)
 
@@ -185,7 +185,7 @@ Définissez un pilote avec critères Go/No-Go, les étapes de migration, la vali
 | Critères Go/No-Go du pilote | |
 | Date ou déclencheurs de réexamen | |
 
-**Soutenance :** défendez votre recommandation et ses limites en 8 minutes, puis répondez aux questions pendant 5 minutes. Le sujet projeté prévoit 90 minutes de travail en équipe ; le déroulé global réserve 100 minutes à la préparation et aux soutenances. Le formateur annoncera le temps de préparation effectif et l'organisation des passages en fonction du nombre d'équipes, sans dépasser l'enveloppe prévue. Préparez votre dossier progressivement pendant les TP.
+**Soutenance :** défendez votre recommandation et ses limites, puis répondez aux questions. Le formateur annonce le temps de préparation et la durée des passages selon le nombre d'équipes, dans l'enveloppe globale de 100 minutes. Préparez votre dossier progressivement pendant les TP. Les attendus et le barème restent inchangés.
 
 ### 6. Barème d'évaluation (/20)
 
