@@ -1,0 +1,4 @@
+10:02:56.370 guildops-app-777d9c95f8-xstpw@10.244.0.11 ready=true serving=true terminating=false; guildops-app-777d9c95f8-l5qwp@10.244.0.12 ready=true serving=true terminating=false; 
+10:03:01.057 guildops-app-777d9c95f8-xstpw@10.244.0.11 ready=false serving=false terminating=false; guildops-app-777d9c95f8-l5qwp@10.244.0.12 ready=false serving=false terminating=false; 
+10:03:02.149 guildops-app-777d9c95f8-xstpw@10.244.0.11 ready=false serving=false terminating=false; guildops-app-777d9c95f8-l5qwp@10.244.0.12 ready=true serving=true terminating=false; 
+10:03:03.258 guildops-app-777d9c95f8-xstpw@10.244.0.11 ready=true serving=true terminating=false; guildops-app-777d9c95f8-l5qwp@10.244.0.12 ready=true serving=true terminating=false; 

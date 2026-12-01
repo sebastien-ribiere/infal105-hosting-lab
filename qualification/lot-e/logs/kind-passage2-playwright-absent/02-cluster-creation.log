@@ -1,0 +1,42 @@
+$ kind create cluster --name infal105-lab --config <racine>/infal105-lot-e/deploy/kind/kind-config.yaml --kubeconfig <racine>/infal105-lot-e/qualification/lot-c/work/kubeconfig --wait 180s
+Creating cluster "infal105-lab" ...
+ • Ensuring node image (kindest/node:v1.27.3) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.27.3) 🖼
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 15s 💚
+Set kubectl context to "kind-infal105-lab"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-infal105-lab --kubeconfig <racine>/infal105-lot-e/qualification/lot-c/work/kubeconfig
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+--- miroirs containerd configurés (attendu : aucun) :
+nœud=infal105-lab-control-plane ip_reseau_kind=172.24.0.2 volume_anonyme=b5b10eceada9b55c6ddaff537210c385614c7c1e4a942f0f6b308c1062eb38ad image=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+$ kubectl config get-contexts
+CURRENT   NAME                CLUSTER             AUTHINFO            NAMESPACE
+*         kind-infal105-lab   kind-infal105-lab   kind-infal105-lab   
+$ kubectl --context kind-infal105-lab -n infal105 version
+Client Version: v1.36.0
+Kustomize Version: v5.8.1
+Server Version: v1.27.3
+Warning: version difference between client (1.36) and server (1.27) exceeds the supported minor version skew of +/-1
+$ kubectl --context kind-infal105-lab -n infal105 get nodes -o wide
+NAME                         STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION      CONTAINER-RUNTIME
+infal105-lab-control-plane   Ready    control-plane   20s   v1.27.3   172.24.0.2    <none>        Debian GNU/Linux 11 (bullseye)   6.8.0-151-generic   containerd://1.7.1
+--- ports publiés par le nœud :
+6443/tcp -> 127.0.0.1:18129
+OK  contexte kind-infal105-lab présent
+OK  seul l API server est publié, sur 127.0.0.1:18129
+OK  nœud Ready
+OK  image du nœud = verrou

@@ -1,0 +1,9 @@
+++ mkdir -p work
+++ git clone -q https://github.com/sebastien-ribiere/mmo-GuildOps.git work/mmo-GuildOps
+++ cd work/mmo-GuildOps
+++ git checkout -q --detach 5366851565468f589b68f44b72eea4050ace2d04
++++ git rev-parse HEAD
+++ test 5366851565468f589b68f44b72eea4050ace2d04 = 5366851565468f589b68f44b72eea4050ace2d04
+++ echo rc=0
+rc=0
+++ set +x

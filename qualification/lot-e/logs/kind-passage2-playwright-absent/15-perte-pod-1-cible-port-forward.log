@@ -1,0 +1,73 @@
+Pod du port-forward : 18120 -> guildops-app-777d9c95f8-mdtt2
+premier succès sonde Service      : 2026-12-01T09:52:33.000Z,healthz,200,true,61.593,
+premier succès sonde port-forward : 2026-12-01T09:52:32.805Z,healthz,200,true,42.374,
+OK  sonde Service démarrée avec succès AVANT la perte
+OK  sonde port-forward démarrée avec succès AVANT la perte
+--- avant (nom|uid|ip|prêt|redémarrages|suppression)
+guildops-app-777d9c95f8-mdtt2|88a35058-b298-443a-a985-856b6e3d887a|10.244.0.8|True|0|
+guildops-app-777d9c95f8-vmtrb|f42796c3-a8b5-473a-a8a5-21a454f52122|10.244.0.9|True|0|
+victime choisie PAR NOM : guildops-app-777d9c95f8-mdtt2 (uid 88a35058-b298-443a-a985-856b6e3d887a, mode pf) ; survivante : guildops-app-777d9c95f8-vmtrb (uid f42796c3-a8b5-473a-a8a5-21a454f52122)
+$ kubectl --context kind-infal105-lab -n infal105 get pod guildops-app-777d9c95f8-mdtt2 --show-labels
+NAME                            READY   STATUS    RESTARTS   AGE   LABELS
+guildops-app-777d9c95f8-mdtt2   1/1     Running   0          18s   app.kubernetes.io/component=app,app.kubernetes.io/name=guildops,app.kubernetes.io/part-of=infal105-tp04,pod-template-hash=777d9c95f8
+OK  label contrôlé avant suppression (component=app, propriétaire ReplicaSet guildops-app)
+suppression demandée : 2026-12-01T09:52:35.895Z
+$ kubectl --context kind-infal105-lab -n infal105 delete pod guildops-app-777d9c95f8-mdtt2
+pod "guildops-app-777d9c95f8-mdtt2" deleted from infal105 namespace
+suppression terminée : 2026-12-01T09:52:37.226Z
+$ kubectl --context kind-infal105-lab -n infal105 rollout status deployment/guildops-app --timeout=120s
+Waiting for deployment "guildops-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "guildops-app" successfully rolled out
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod -l app.kubernetes.io/component=app --timeout=120s
+pod/guildops-app-777d9c95f8-4zlnj condition met
+pod/guildops-app-777d9c95f8-vmtrb condition met
+2/2 prêts : 2026-12-01T09:52:41.482Z (convergence 5.587 s après la demande)
+--- après
+guildops-app-777d9c95f8-4zlnj|1434ca25-edf9-4b3c-a353-5265c8e57879|10.244.0.10|True|0|
+guildops-app-777d9c95f8-vmtrb|f42796c3-a8b5-473a-a8a5-21a454f52122|10.244.0.9|True|0|
+$ kubectl --context kind-infal105-lab -n infal105 get deployment guildops-app -o jsonpath=replicas={.status.replicas} pretes={.status.readyReplicas} disponibles={.status.availableReplicas}{"\n"}
+replicas=2 pretes=2 disponibles=2
+remplaçant : guildops-app-777d9c95f8-4zlnj (uid 1434ca25-edf9-4b3c-a353-5265c8e57879)
+OK  victime disparue (UID 88a35058-b298-443a-a985-856b6e3d887a absent)
+OK  survivante intacte (même UID, 0 redémarrage)
+OK  un remplaçant au nouvel UID
+OK  convergence : 2 répliques disponibles, 2 endpoints prêts
+--- événements
+29s         Normal    Scheduled               pod/guildops-app-777d9c95f8-mdtt2        Successfully assigned infal105/guildops-app-777d9c95f8-mdtt2 to infal105-lab-control-plane
+29s         Normal    SuccessfulCreate        replicaset/guildops-app-777d9c95f8       Created pod: guildops-app-777d9c95f8-mdtt2
+28s         Normal    Pulled                  pod/guildops-app-777d9c95f8-mdtt2        Container image "postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7" already present on machine
+28s         Normal    Created                 pod/guildops-app-777d9c95f8-mdtt2        Created container attendre-db
+27s         Normal    Started                 pod/guildops-app-777d9c95f8-mdtt2        Started container attendre-db
+26s         Normal    Created                 pod/guildops-app-777d9c95f8-mdtt2        Created container app
+26s         Normal    Started                 pod/guildops-app-777d9c95f8-mdtt2        Started container app
+26s         Normal    Pulled                  pod/guildops-app-777d9c95f8-mdtt2        Container image "ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978" already present on machine
+9s          Normal    SuccessfulCreate        replicaset/guildops-app-777d9c95f8       Created pod: guildops-app-777d9c95f8-4zlnj
+9s          Normal    Killing                 pod/guildops-app-777d9c95f8-mdtt2        Stopping container app
+9s          Normal    Scheduled               pod/guildops-app-777d9c95f8-4zlnj        Successfully assigned infal105/guildops-app-777d9c95f8-4zlnj to infal105-lab-control-plane
+8s          Warning   Unhealthy               pod/guildops-app-777d9c95f8-mdtt2        Readiness probe failed: Get "http://10.244.0.8:8080/readyz": dial tcp 10.244.0.8:8080: connect: connection refused
+8s          Normal    Created                 pod/guildops-app-777d9c95f8-4zlnj        Created container attendre-db
+8s          Normal    Pulled                  pod/guildops-app-777d9c95f8-4zlnj        Container image "postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7" already present on machine
+7s          Normal    Started                 pod/guildops-app-777d9c95f8-4zlnj        Started container attendre-db
+6s          Normal    Started                 pod/guildops-app-777d9c95f8-4zlnj        Started container app
+6s          Normal    Created                 pod/guildops-app-777d9c95f8-4zlnj        Created container app
+6s          Normal    Pulled                  pod/guildops-app-777d9c95f8-4zlnj        Container image "ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978" already present on machine
+--- synthèse sonde Service (Pod client -> http://guildops-app:8080)
+  healthz: 140 req., 0 échec(s), fenêtres=
+  readyz: 140 req., 0 échec(s), fenêtres=
+  game: 140 req., 0 échec(s), fenêtres=
+--- synthèse sonde port-forward (hôte -> 127.0.0.1:18120 -> guildops-app-777d9c95f8-mdtt2)
+  healthz: 138 req., 125 échec(s), fenêtres=2026-12-01T09:52:36.062Z+?ms[{"UND_ERR_SOCKET":1,"ECONNREFUSED":124}]
+  readyz: 138 req., 125 échec(s), fenêtres=2026-12-01T09:52:36.977Z+?ms[{"UND_ERR_SOCKET":1,"ECONNREFUSED":124}]
+  game: 138 req., 125 échec(s), fenêtres=2026-12-01T09:52:36.981Z+?ms[{"ECONNREFUSED":125}]
+port-forward ROMPU : error: lost connection to pod
+--- invariant après remplacement (même jeton, Pods actuels dont le remplaçant)
+cibles : --target r1=http://10.244.0.10:8080 --target r2=http://10.244.0.9:8080 
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs verify --target r1=http://10.244.0.10:8080 --target r2=http://10.244.0.9:8080 --state /work/inv.json
+{"ts":"2026-12-01T09:53:08.588Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.244.0.10","ok":true,"status":200,"player_id":"70e4708d-5e1b-472b-94b5-c2cab39fe2bc","quest":"complete"}
+{"ts":"2026-12-01T09:53:08.591Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.244.0.10","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T09:53:08.655Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.244.0.10","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T09:53:08.661Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.244.0.9","ok":true,"status":200,"player_id":"70e4708d-5e1b-472b-94b5-c2cab39fe2bc","quest":"complete"}
+{"ts":"2026-12-01T09:53:08.665Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.244.0.9","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T09:53:08.668Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.244.0.9","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T09:53:08.670Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.244.0.10","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.244.0.10"},{"name":"r2","address":"10.244.0.9"}],"checks":7,"failures":0,"status":"PASS"}}

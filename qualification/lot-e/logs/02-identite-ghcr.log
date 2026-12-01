@@ -1,0 +1,9 @@
+date_utc=2026-12-01T09:16:10Z
+a index_digest attendu=sha256:4e6b40de336c87af80c37df67fab4cf6721d6ad8c4d34839664f7d34ae26af6e ghcr_brut=sha256:4e6b40de336c87af80c37df67fab4cf6721d6ad8c4d34839664f7d34ae26af6e IDENTIQUE
+a manifest_digest_linux_amd64 attendu=sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 ghcr_brut=sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978 IDENTIQUE
+a tag infal105-a -> index identique au labo
+{"builder":null,"buildType":null,"materials":[]}
+b index_digest attendu=sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8 ghcr_brut=sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8 IDENTIQUE
+b manifest_digest_linux_amd64 attendu=sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b ghcr_brut=sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b IDENTIQUE
+b tag infal105-b -> index identique au labo
+{"builder":null,"buildType":null,"materials":[]}

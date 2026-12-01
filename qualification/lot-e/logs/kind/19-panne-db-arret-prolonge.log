@@ -1,0 +1,55 @@
+avant : redémarrages app=0 PVC=d0bdf289-3a80-4361-ba56-239fd9af450f pvc-d0bdf289-3a80-4361-ba56-239fd9af450f Pod DB uid=cf15c7a8-b530-4ea5-ad94-fc0e66b4bc98 ; liveness app = 3 échecs x 10 s
+premier succès sonde Service : 2026-12-01T10:03:42.249Z,healthz,200,true,128.539,
+arrêt de la base (StatefulSet à 0) : 2026-12-01T10:03:44.688Z
+$ kubectl --context kind-infal105-lab -n infal105 scale statefulset/guildops-db --replicas=0
+statefulset.apps/guildops-db scaled
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=delete pod/guildops-db-0 --timeout=90s
+pod/guildops-db-0 condition met
+Pod DB disparu : 2026-12-01T10:03:45.209Z
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready=false pod -l app.kubernetes.io/component=app --timeout=40s
+pod/guildops-app-777d9c95f8-l5qwp condition met
+pod/guildops-app-777d9c95f8-xstpw condition met
+apps non prêtes : 2026-12-01T10:03:47.028Z
+--- pendant la panne (2026-12-01T10:04:07.101Z)
+guildops-app-777d9c95f8-l5qwp|7417f576-1d6e-4194-a1d8-98dc0b590811|10.244.0.12|False|0|
+guildops-app-777d9c95f8-xstpw|f58b2014-052a-4bde-bf16-cb99cd80d863|10.244.0.11|False|0|
+endpoints : guildops-app-777d9c95f8-xstpw@10.244.0.11 ready=false serving=false terminating=false; guildops-app-777d9c95f8-l5qwp@10.244.0.12 ready=false serving=false terminating=false; 
+  10.244.0.12 : /healthz=200 /readyz=503 /metrics=200 guildops_storage_ready{storage="postgresql"} 0
+  10.244.0.11 : /healthz=200 /readyz=503 /metrics=200 guildops_storage_ready{storage="postgresql"} 0
+OK  pendant la panne : apps non prêtes, 0 endpoint prêt
+OK  pendant la panne : /healthz 200 et /readyz 503 sur chaque Pod
+durée sans base avant reprise : 50 s ; redémarrages app=0
+reprise (StatefulSet à 1) : 2026-12-01T10:04:35.959Z
+$ kubectl --context kind-infal105-lab -n infal105 scale statefulset/guildops-db --replicas=1
+statefulset.apps/guildops-db scaled
+$ kubectl --context kind-infal105-lab -n infal105 rollout status statefulset/guildops-db --timeout=120s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+base prête : 2026-12-01T10:04:39.176Z
+$ kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod -l app.kubernetes.io/component=app --timeout=120s
+pod/guildops-app-777d9c95f8-l5qwp condition met
+pod/guildops-app-777d9c95f8-xstpw condition met
+apps prêtes : 2026-12-01T10:04:41.028Z
+--- synthèse sonde Service
+  healthz: 167 req., 19 échec(s), fenêtres=2026-12-01T10:03:48.515Z+1062ms[{"ECONNREFUSED":1}] 2026-12-01T10:03:50.602Z+1029ms[{"ECONNREFUSED":1}] 2026-12-01T10:03:52.650Z+1027ms[{"ECONNREFUSED":1}] 2026-12-01T10:03:54.696Z+1029ms[{"ECONNREFUSED":1}] 2026-12-01T10:03:56.746Z+1027ms[{"ECONNREFUSED":1}] 2026-12-01T10:03:58.797Z+2043ms[{"ECONNREFUSED":1}] 2026-12-01T10:04:01.869Z+2043ms[{"ECONNREFUSED":1}] 2026-12-01T10:04:05.962Z+34814ms[{"ECONNREFUSED":12}]
+  readyz: 167 req., 33 échec(s), fenêtres=2026-12-01T10:03:45.003Z+56797ms[{"503":13,"timeout":2,"ECONNREFUSED":18}]
+  game: 167 req., 33 échec(s), fenêtres=2026-12-01T10:03:45.005Z+56796ms[{"500":14,"ECONNREFUSED":19}]
+--- événements Unhealthy des Pods app
+guildops-app-777d9c95f8-dlc75 x1 Readiness probe failed: Get "http://10.244.0.8:8080/readyz": dial tcp 10.244.0.8:8080: connect: connection refused
+guildops-app-777d9c95f8-l5qwp x11 Readiness probe failed: HTTP probe failed with statuscode: 503
+guildops-app-777d9c95f8-l5qwp x8 Readiness probe failed: Get "http://10.244.0.12:8080/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+guildops-app-777d9c95f8-xstpw x19 Readiness probe failed: HTTP probe failed with statuscode: 503
+OK  liveness jamais déclenchée (aucun redémarrage app)
+OK  aucun événement d échec de liveness
+OK  Pod DB recréé (nouvel UID), même PVC et volume
+OK  reprise : 2 endpoints prêts
+--- session et récompense après reprise (même jeton)
+$ kubectl --context kind-infal105-lab -n infal105 exec guildops-outils -- node /outils/invariant.mjs verify --target r1=http://10.244.0.12:8080 --target r2=http://10.244.0.11:8080 --state /work/inv.json
+{"ts":"2026-12-01T10:05:13.297Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.244.0.12","ok":true,"status":200,"player_id":"6def01a7-23ff-4d0a-8b8c-7e5cf675933b","quest":"complete"}
+{"ts":"2026-12-01T10:05:13.359Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.244.0.12","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T10:05:13.370Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.244.0.12","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T10:05:13.374Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.244.0.11","ok":true,"status":200,"player_id":"6def01a7-23ff-4d0a-8b8c-7e5cf675933b","quest":"complete"}
+{"ts":"2026-12-01T10:05:13.377Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.244.0.11","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-01T10:05:13.380Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.244.0.11","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-01T10:05:13.382Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.244.0.12","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.244.0.12"},{"name":"r2","address":"10.244.0.11"}],"checks":7,"failures":0,"status":"PASS"}}

@@ -1,0 +1,5 @@
+09:56:42.105 n=1 demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime= pret=True; 
+09:56:43.154 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Pending supprime= pret=False; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime=2026-12-01T09:57:03Z pret=True; 
+09:56:45.015 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Running supprime=2026-12-01T09:57:03Z pret=True; 
+09:57:04.372 n=2 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; demo-recreate-745bff9f87-z8ph7/e0164a23-5129-4c1e-aa57-a01ac4fca1e1 phase=Failed supprime=2026-12-01T09:57:03Z pret=False; 
+09:57:05.131 n=1 demo-recreate-745bff9f87-qjxll/a5949c2e-a8dd-45de-837e-032912ab9cc7 phase=Running supprime= pret=True; 

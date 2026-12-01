@@ -1,0 +1,23 @@
++ nettoyage
++ tp down -v --remove-orphans
++ tp_compose guildops-tp01 .env down -v --remove-orphans
++ local project=guildops-tp01 envfile=.env
++ shift 2
++ case "$TP_MODE" in
++ docker compose -p guildops-tp01 --env-file .env --env-file /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/work/images.env -f compose.yaml -f /home/seb/src/mentursidae/mmo-GuildOps/infal105-lot-e/oci/compose.pinned.yaml down -v --remove-orphans
+ Container guildops-tp01-app-1 Stopping 
+ Container guildops-tp01-app-1 Stopped 
+ Container guildops-tp01-app-1 Removing 
+ Container guildops-tp01-app-1 Removed 
+ Container guildops-tp01-db-1 Stopping 
+ Container guildops-tp01-db-1 Stopped 
+ Container guildops-tp01-db-1 Removing 
+ Container guildops-tp01-db-1 Removed 
+ Volume guildops-tp01_guildops-data Removing 
+ Network guildops-tp01_default Removing 
+ Volume guildops-tp01_guildops-data Removed 
+ Network guildops-tp01_default Removed 
++ rm -f .env
+++ docker ps -aq --filter label=com.docker.compose.project=guildops-tp01
++ '[' -z '' ']'
+rc=0

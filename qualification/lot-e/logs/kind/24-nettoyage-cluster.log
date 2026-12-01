@@ -1,0 +1,45 @@
+processus port-forward/sonde restants : 0
+$ kubectl --context kind-infal105-lab -n infal105 get all,pvc,configmap,secret
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/guildops-app-777d9c95f8-l5qwp   1/1     Running   0          4m39s
+pod/guildops-app-777d9c95f8-xstpw   1/1     Running   0          5m15s
+pod/guildops-db-0                   1/1     Running   0          2m25s
+pod/guildops-outils                 1/1     Running   0          6m47s
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/guildops-app   ClusterIP   10.96.55.200   <none>        8080/TCP   6m14s
+service/guildops-db    ClusterIP   10.96.58.98    <none>        5432/TCP   7m31s
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/guildops-app   2/2     2            2           6m14s
+
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/guildops-app-777d9c95f8   2         2         2       6m14s
+
+NAME                           READY   AGE
+statefulset.apps/guildops-db   1/1     7m30s
+
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+persistentvolumeclaim/guildops-db-data   Bound    pvc-d0bdf289-3a80-4361-ba56-239fd9af450f   1Gi        RWO            standard       7m31s
+
+NAME                         DATA   AGE
+configmap/guildops-config    4      7m31s
+configmap/guildops-outils    3      6m47s
+configmap/kube-root-ca.crt   1      7m31s
+
+NAME                 TYPE     DATA   AGE
+secret/guildops-db   Opaque   1      7m31s
+$ kind delete cluster --name infal105-lab --kubeconfig <racine>/infal105-lot-e/qualification/lot-c/work/kubeconfig
+Deleting cluster "infal105-lab" ...
+Deleted nodes: ["infal105-lab-control-plane"]
+$ docker network rm kind
+kind
+OK  aucun cluster infal105-lab (kind interrogé avec succès)
+OK aucun conteneur, volume ni réseau « infal105-lab »
+OK  aucun conteneur, volume ni réseau infal105-lab*
+OK  aucun conteneur étiqueté du cluster
+OK  volume anonyme du nœud (d6c2eef68702214d7917b1a2e95079483518c855066547bec2bbfdcfbc8f63d5) supprimé
+OK  réseau kind supprimé s il a été créé par la recette
+OK  ports 18120-18129 libérés
+OK  kubeconfig isolé supprimé
+Données du labo NON conservées (fictives). Pour les garder : pg_dump avant suppression (procédure TP08).

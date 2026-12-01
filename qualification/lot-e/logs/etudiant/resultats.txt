@@ -1,0 +1,10 @@
+date_utc=2026-12-01T09:47:57Z moteur=a8287ee2-48ab-4854-8ae7-47f9d5448faf 29.10.1
+01-tp00-references-et-verify       rc=0
+02-tp01-demarrer                   rc=0
+03-tp01-image-et-readiness         rc=0
+04-tp01-jouer-badge                rc=0
+05-tp01-persistance-recreer-app    rc=0
+06-tp01-persistance-down-up        rc=0
+07-swarm-preparation-tirage        rc=0
+99-nettoyage                       rc=0
+echecs=0

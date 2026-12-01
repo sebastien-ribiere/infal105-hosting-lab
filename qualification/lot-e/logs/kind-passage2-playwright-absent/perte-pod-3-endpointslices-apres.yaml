@@ -1,0 +1,60 @@
+apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.11
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: infal105-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: guildops-app-777d9c95f8-r25qs
+      namespace: infal105
+      uid: a8a7d5df-e574-479d-b753-275a30b4e610
+  - addresses:
+    - 10.244.0.12
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: infal105-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: guildops-app-777d9c95f8-7b87q
+      namespace: infal105
+      uid: 1e4fd897-459d-44a9-9209-f159a01d35be
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-01T09:53:53Z"
+    creationTimestamp: "2026-12-01T09:52:15Z"
+    generateName: guildops-app-
+    generation: 17
+    labels:
+      app.kubernetes.io/component: app
+      app.kubernetes.io/name: guildops
+      app.kubernetes.io/part-of: infal105-tp04
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: guildops-app
+    name: guildops-app-gl4qf
+    namespace: infal105
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: guildops-app
+      uid: 40c3c9f5-3016-45bb-ba9f-7c5ee18efc39
+    resourceVersion: "886"
+    uid: ee8ba273-9f6e-4f35-bc38-c3c5672be8b8
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
