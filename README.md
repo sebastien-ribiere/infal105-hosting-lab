@@ -8,7 +8,7 @@ Ce dépôt est le kit pédagogique de stratégie d'hébergement du véritable je
 
 - [Cahier étudiant — version de validation](TP_ETUDIANTS.md) : mandat, progression, état des parcours et étude finale.
 - [Démarrage sur la version épinglée](docs/DEMARRAGE_MMO.md) : choix du mode de démarrage et lien vers les fiches du socle.
-- [Référence source et artefacts](guildops.lock.json) : SHA Git fixe, bases et image MMO figées par digest (`linux/amd64`) ; [procédure OCI](oci/README.md) et [qualification du lot A](qualification/lot-a/RAPPORT.md). GHCR public approuvé par le formateur ; publication et tirage anonyme encore à vérifier.
+- [Référence source et artefacts](guildops.lock.json) : SHA Git fixe, bases et image MMO figées par digest (`linux/amd64`) ; [procédure OCI](oci/README.md) et [qualification du lot A](qualification/lot-a/RAPPORT.md). Artefacts a et b diffusés sur GHCR public (`ghcr.io/sebastien-ribiere/guildops-mmo`, tirage anonyme par digest) : [lot E](qualification/lot-e/RAPPORT.md).
 - [Déroulé](DEROULE_3_JOURS.md) et [état de qualification](VALIDATION_ET_LIMITES.md).
 - [Comparatif cloud](cloud/COMPARATIF_OFFRES.csv) et [conditions de déploiement](cloud/DEPLIEMENT_GUIDE.md).
 

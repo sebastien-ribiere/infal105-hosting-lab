@@ -1,6 +1,6 @@
 # INFAL105 — TP du socle : le véritable MMO GuildOps
 
-**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Le lot A a qualifié le socle sur les artefacts épinglés (`linux/amd64`, registre de labo) ; la recette complète de ces fiches sur les postes CESI reste à faire. Le registre de diffusion n'est pas encore approuvé. Les créneaux correspondent aux slides ; les variantes et la soutenance restent à arbitrer par le formateur.
+**Version de travail.** Les cinq fiches suivantes utilisent les contrats et fichiers de la [baseline Git](../guildops.lock.json). Le lot A a qualifié le socle sur les artefacts épinglés (`linux/amd64`) ; le lot E les a diffusés sans reconstruction sur GHCR public (`ghcr.io/sebastien-ribiere/guildops-mmo`, mêmes digests). La recette complète de ces fiches sur les postes CESI reste à faire. Les créneaux correspondent aux slides ; les variantes et la soutenance restent à arbitrer par le formateur.
 
 ## Règles communes
 
@@ -14,7 +14,7 @@ Pour chaque expérience : hypothèse avant la commande, résultat daté, interpr
 
 ### Convention de lancement (à conserver jusqu'au TP08)
 
-Le formateur annonce **un seul mode** par binôme : `qualified` (artefact qualifié par digest, lorsque le registre est accessible) ou `local-build` (variante de construction du vrai jeu, non qualifiée par digest). Ne pas passer de l'un à l'autre sur la même pile et ne pas présenter un rebuild comme l'artefact qualifié. Le registre loopback du formateur n'est pas automatiquement accessible depuis les postes étudiants.
+Le formateur annonce **un seul mode** par binôme : `qualified` (artefact qualifié par digest, tiré anonymement depuis GHCR) ou `local-build` (variante de construction du vrai jeu, non qualifiée par digest). Ne pas passer de l'un à l'autre sur la même pile et ne pas présenter un rebuild comme l'artefact qualifié. Le mode `qualified` exige un accès HTTPS sortant vers `ghcr.io` ; sans cet accès, le formateur annonce `local-build`.
 
 Après avoir réalisé le checkout du TP00 (plus bas), depuis `work/mmo-GuildOps`, définir ces fonctions Bash. Exécuter les blocs séparément et s'arrêter au premier échec ; ne pas recopier une suite de commandes après un préflight refusé. Réexécuter ce bloc dans chaque nouveau terminal, avec le même mode. Les chemins supposent l'arborescence du kit ; les adapter si le formateur en utilise une autre.
 
@@ -86,7 +86,7 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 
 Node 22 est attendu pour les scripts de mesure. Vérifier le navigateur Chrome/Chromium ou équivalent et les ports 8080, 8081, 8443, 18081, 18120 et 18129. Pour le mode par digest, Compose doit accepter la surcouche `!reset` et buildx doit permettre la vérification d'image ; vérifier avec `tp config --quiet` et `verify-image.sh` avant démarrage. Sous Linux, `ss -ltn` permet d'inspecter les ports locaux ; sous WSL2 vérifier aussi les éventuels services du poste Windows. Ne pas arrêter un service tiers pour libérer un port.
 
-Pour les TP d'orchestration prévus, relever aussi `kind version` et `kubectl version --client` si installés. Le lot C utilise kind v0.20.0 et Kubernetes v1.27.3 ; prévoir kubectl 1.26–1.28. Les outils et le registre doivent être préparés par le formateur avant la séance.
+Pour les TP d'orchestration prévus, relever aussi `kind version` et `kubectl version --client` si installés. Le lot C utilise kind v0.20.0 et Kubernetes v1.27.3 ; prévoir kubectl 1.26–1.28. Les outils et l'accès à `ghcr.io` doivent être vérifiés par le formateur avant la séance.
 
 ### 2. Récupérer la version du jeu (8 min)
 

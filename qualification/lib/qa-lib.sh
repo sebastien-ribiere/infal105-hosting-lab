@@ -198,3 +198,19 @@ qa_emergency_cleanup() {
   [ $r = 0 ] && echo "!! nettoyage d'urgence vérifié : aucune ressource $p restante"
   return $r
 }
+
+# qa_anon_manifest HÔTE/DÉPÔT@DIGEST : le manifeste est lisible SANS identifiants (jeton anonyme
+# demandé au « realm » annoncé par le registre). Code 0 seulement sur HTTP 200 ; toute autre
+# réponse, y compris une erreur réseau, est un échec (fail-closed).
+qa_anon_manifest() {
+  local ref=$1 host path dig ch realm service tok code
+  host=${ref%%/*}; path=${ref#*/}; dig=${path##*@}; path=${path%@*}
+  ch=$(curl -s -o /dev/null -D - --max-time 10 "https://$host/v2/" | tr -d '\r' | grep -i '^www-authenticate:') || { echo "pas de défi d'authentification de $host"; return 1; }
+  realm=$(sed -nE 's/.*realm="([^"]+)".*/\1/p' <<<"$ch"); service=$(sed -nE 's/.*service="([^"]+)".*/\1/p' <<<"$ch")
+  tok=$(curl -s --max-time 10 -G "$realm" --data-urlencode "service=$service" --data-urlencode "scope=repository:$path:pull" | jq -r '.token // empty') || return 1
+  [ -n "$tok" ] || { echo "aucun jeton anonyme délivré pour $path"; return 1; }
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Authorization: Bearer $tok" \
+    -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+    "https://$host/v2/$path/manifests/$dig")
+  echo "tirage anonyme $host/$path@$dig : HTTP $code"; [ "$code" = 200 ]
+}

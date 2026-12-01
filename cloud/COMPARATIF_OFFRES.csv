@@ -1,6 +1,6 @@
 Critère,AWS,Azure,Repli local (fallback),Preuve/URL,date vérification
 Statut du parcours,documenté non exécuté,documenté non exécuté,exécuté et qualifié localement,qualification/lot-d/RAPPORT.md,2026-11-30
-Registre d'images,ECR privé (tags immuables),ACR Basic (admin désactivé),registre de labo 127.0.0.1:5105,cloud/AWS_ECR_FARGATE.md § 2 ; cloud/AZURE_ACR_CONTAINER_APPS.md § 2,2026-11-30
+Registre d'images,ECR privé (tags immuables),ACR Basic (admin désactivé),GHCR public ghcr.io/sebastien-ribiere/guildops-mmo (par digest),cloud/AWS_ECR_FARGATE.md § 2 ; cloud/AZURE_ACR_CONTAINER_APPS.md § 2 ; qualification/lot-e/RAPPORT.md,2026-12-01
 Service conteneur,ECS Fargate (service 1 tâche),Container Apps (Consommation 1 réplique),Docker Compose (app derrière Caddy),guides TP05,2026-11-30
 Kubernetes managé,EKS (hors TP05),AKS (hors TP05),kind (TP04),—,—
 PostgreSQL managé,RDS PostgreSQL 17 privée,Flexible Server PostgreSQL 17 accès privé VNet,PostgreSQL 17 conteneur réseau interne,guides TP05,2026-11-30
