@@ -10,7 +10,7 @@ Base : fiche module CESI MAALSI V2 du 25/02/2026. Les temps sont des proposition
 | J2 | 120 min : objets K8s, concepts d'hébergement cloud, responsabilité partagée et services fournisseurs | 110 min kind ; 55 min observations K8s ; 35 min préflight cloud ; 80 min début déploiement cloud ; 20 min bilan | 420 min |
 | J3 | 140 min : services et coûts, IAM, IaC, migration, réversibilité, TCO, matrice et ADR | 55 min suite TP cloud ; 65 min exploitation/IaC ; 60 min restauration/exit ; 100 min matrice/soutenance | 420 min |
 
-Le cahier étudiant `TP_ETUDIANTS.md` conserve le mandat et l'étude finale ; les consignes opératoires pour **TP00 à TP08** sont en cours de réconciliation. **TP06 est une option qui remplace une partie du parcours cloud** si droits, temps et quotas le permettent ; elle ne s’ajoute pas aux 21 h.
+Le cahier étudiant `TP_ETUDIANTS.md` conserve le mandat et l'étude finale ; les consignes opératoires pour **TP00 à TP08** sont raccordées au cahier Markdown, et restent à répéter en conditions étudiantes. **TP06 est une option qui remplace une partie du parcours cloud** si droits, temps et quotas le permettent ; elle ne s’ajoute pas aux 21 h.
 
 Les modules introductifs du support (cloud public/privé/hybride, réglementation, normes ISO, métriques, TCO, grille de choix) sont un **fonds documentaire** pour les apports guidés et le coaching, pas une liste de toutes les slides à projeter en trois jours.
 
@@ -24,7 +24,7 @@ Les modules introductifs du support (cloud public/privé/hybride, réglementatio
 
 ## Variante cloud
 
-L'accès AWS Academy/Azure/Openshift et les quotas sont variables. La fiche CESI prévoit une substitution possible entre TP de cluster local et managé. Si les droits ou le budget ne permettent pas de créer un cluster cloud, faire un schéma de comparaison et concentrer le TP effectif sur un service conteneur managé autorisé, ou revenir au local. **Ne jamais faire payer les étudiants**.
+L'accès AWS Academy/Azure/Openshift et les quotas sont variables. La fiche CESI prévoit une substitution possible entre TP de cluster local et managé. Si les droits ou le budget ne permettent pas de créer un cluster cloud, faire un schéma de comparaison et concentrer le TP effectif sur un service conteneur managé autorisé, ou utiliser le [fallback Caddy](deploy/fallback/README.md) et compléter par la comparaison documentaire des offres. **Ne jamais faire payer les étudiants**.
 
 ## Notes au formateur
 

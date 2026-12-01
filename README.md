@@ -7,12 +7,12 @@ Ce dépôt est le kit pédagogique de stratégie d'hébergement du véritable je
 ## Point de départ
 
 - [Cahier étudiant en cours de convergence](TP_ETUDIANTS.md) : mandat, progression, état des parcours et étude finale.
-- [Démarrage sur la version épinglée](docs/DEMARRAGE_MMO.md) : seul parcours de démarrage actuellement documenté ici.
+- [Démarrage sur la version épinglée](docs/DEMARRAGE_MMO.md) : choix du mode de démarrage et lien vers les fiches du socle.
 - [Référence source et artefacts](guildops.lock.json) : SHA Git fixe, bases et image MMO figées par digest (`linux/amd64`) ; [procédure OCI](oci/README.md) et [qualification du lot A](qualification/lot-a/RAPPORT.md). Registre de diffusion encore à décider.
 - [Déroulé](DEROULE_3_JOURS.md) et [état de qualification](VALIDATION_ET_LIMITES.md).
 - [Comparatif cloud](cloud/COMPARATIF_OFFRES.csv) et [conditions de déploiement](cloud/DEPLIEMENT_GUIDE.md).
 
-Les TP Swarm, kind et cloud réel attendent leurs adaptations spécifiques. Ne pas utiliser les configurations et scripts de l'ancien laboratoire Python pour les réaliser. Les PDF et DOCX seront régénérés à partir du cahier final ; les anciennes versions ne sont plus distribuées sur cette branche.
+Les guides [Swarm (TP03)](deploy/swarm/README.md), [kind (TP04)](deploy/kind/README.md) et [hébergement (TP05/TP06)](cloud/DEPLIEMENT_GUIDE.md) sont intégrés. Swarm, kind et le fallback Caddy sont qualifiés en laboratoire Linux amd64 ; AWS/Azure restent documentés, non exécutés. Le registre de diffusion et la recette des postes CESI restent des préconditions de diffusion. Ne pas utiliser les configurations et scripts de l'ancien laboratoire Python pour les réaliser. Les PDF et DOCX seront régénérés à partir du cahier final ; les anciennes versions ne sont plus distribuées sur cette branche.
 
 ## Architecture réelle
 

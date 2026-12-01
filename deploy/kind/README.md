@@ -11,8 +11,8 @@ Recette de qualification de ce guide : [`qualification/lot-c/RAPPORT.md`](../../
 ## Architecture
 
 ```
-navigateur ──(kubectl port-forward 127.0.0.1:18120)──▶ Service guildops-app (ClusterIP :8080)
-                                                         │  sélection par labels des Pods PRÊTS
+navigateur ──(kubectl port-forward 127.0.0.1:18120)──▶ un Pod app (tunnel API server)
+client interne ──▶ Service guildops-app (ClusterIP :8080) ──▶ Pods PRÊTS
                                      Deployment guildops-app ─▶ ReplicaSet ─▶ 2 Pods app (Node 22)
                                                          │  DATABASE_URL = ConfigMap + Secret
                                      Service guildops-db (ClusterIP :5432, privé)
@@ -44,7 +44,7 @@ Images : toutes figées par digest dans [`guildops.lock.json`](../../guildops.lo
 
 Versions qualifiées : kind **v0.20.0**, nœud `kindest/node:v1.27.3` (Kubernetes v1.27.3), Docker Engine 29, Node 22, Chrome.
 
-**kubectl doit rester à une version mineure de celle du cluster** (1.26, 1.27 ou 1.28 ici, voir la [politique de décalage de version](https://kubernetes.io/releases/version-skew-policy/#kubectl)). La qualification a utilisé kubectl v1.36 : il fonctionne, mais hors politique de compatibilité (avertissement de `kubectl version`, repli de WebSocket vers SPDY pour `exec` et `port-forward`). Avec un kubectl plus récent, noter ce décalage comme limite de vos preuves.
+**kubectl doit rester à une version mineure de celle du cluster** (1.26, 1.27 ou 1.28 ici, voir la [politique de décalage de version](https://kubernetes.io/releases/version-skew-policy/#kubectl)). La qualification a utilisé kubectl v1.36 : il fonctionne, mais hors politique de compatibilité (avertissement de `kubectl version`, repli de WebSocket vers SPDY pour `exec` et `port-forward`). Pour la séance, utiliser un client compatible préparé par le formateur ; le client plus récent de la recette n'est pas le prérequis étudiant.
 
 ```bash
 docker version --format '{{.Server.Version}}'
@@ -57,13 +57,16 @@ for p in $(seq 18120 18129); do ss -ltn "sport = :$p" | grep -q LISTEN && echo "
 Si `infal105-lab` existe déjà : **arrêter**, il ne vous appartient peut-être pas. Ne jamais supprimer un cluster sans accord.
 
 Il vous faut aussi :
-- le checkout du jeu au SHA épinglé, pour les scripts de mesure (`docs/DEMARRAGE_MMO.md`) ; noté `<jeu>` ci-dessous ;
+- le checkout du jeu au SHA épinglé, pour les scripts de mesure (`docs/DEMARRAGE_MMO.md`) ; dans `work/mmo-GuildOps` depuis la racine du kit ;
 - le registre de labo `infal105-registry` (127.0.0.1:5105) contenant l'artefact, préparé selon [`oci/README.md`](../../oci/README.md) § 1. Tant qu'aucun registre de diffusion n'est approuvé, c'est la seule source qualifiée de l'image.
 
 ## 1. Créer le cluster dédié (15 min)
 
 ```bash
-kind create cluster --name infal105-lab --config deploy/kind/kind-config.yaml
+mkdir -p work/kind-tp04 && chmod 700 work/kind-tp04
+export KUBECONFIG="$PWD/work/kind-tp04/kubeconfig"
+# Si ce fichier existe déjà ou si le cluster existe, arrêter et prévenir le formateur.
+kind create cluster --name infal105-lab --config deploy/kind/kind-config.yaml --kubeconfig "$KUBECONFIG"
 kubectl --context kind-infal105-lab -n infal105 get nodes -o wide
 docker port infal105-lab-control-plane        # attendu : 6443/tcp -> 127.0.0.1:18129, rien d'autre
 ```
@@ -76,9 +79,10 @@ docker exec infal105-lab-control-plane mkdir -p "$D"
 printf '[host."http://infal105-registry:5000"]\n  capabilities = ["pull", "resolve"]\n' \
   | docker exec -i infal105-lab-control-plane cp /dev/stdin "$D/hosts.toml"
 docker network connect kind infal105-registry
+# Ne détacher ce registre au nettoyage que si vous avez réalisé ce rattachement.
 ```
 
-**Dans toutes les commandes**, passez `--context kind-infal105-lab` et `-n infal105` : vous ne touchez jamais un autre cluster ni un autre namespace par accident.
+Dans chaque nouveau terminal, revenir à la racine du kit et réexporter `KUBECONFIG="$PWD/work/kind-tp04/kubeconfig"`. **Dans toutes les commandes**, passez `--context kind-infal105-lab` et `-n infal105` : vous ne touchez jamais un autre cluster ni un autre namespace par accident.
 
 ## 2. Namespace, configuration et Secret (10 min)
 
@@ -135,11 +139,11 @@ Requests/limits : app 100m/96 Mi demandés, 500m/256 Mi maximum ; base 100m/256 
 kubectl --context kind-infal105-lab -n infal105 port-forward --address 127.0.0.1 svc/guildops-app 18120:8080
 ```
 
-Ouvrir http://127.0.0.1:18120, créer un aventurier fictif, terminer « Bienvenue à la guilde », vérifier `badge-guilde × 1`, recharger. Version automatisée depuis le checkout du jeu, dans un dossier de travail à vous :
+Ouvrir http://localhost:18120, créer un aventurier fictif, terminer « Bienvenue à la guilde », vérifier `badge-guilde × 1`, recharger. Variante automatisée réservée au formateur (dépendances de test installées, dossier de travail dédié) :
 
 ```bash
-E2E_URL=http://127.0.0.1:18120 node <jeu>/tests/e2e/browser.mjs                  # 3D
-E2E_URL=http://127.0.0.1:18120 E2E_RENDERER=2d node <jeu>/tests/e2e/browser.mjs  # 2D
+E2E_URL=http://127.0.0.1:18120 node work/mmo-GuildOps/tests/e2e/browser.mjs                  # 3D
+E2E_URL=http://127.0.0.1:18120 E2E_RENDERER=2d node work/mmo-GuildOps/tests/e2e/browser.mjs  # 2D
 ```
 
 **Un port-forward vers un Service n'utilise pas le Service.** kubectl choisit **un** Pod au démarrage et tunnelise vers lui via l'API server (`-v=6` affiche lequel). Si ce Pod disparaît, le tunnel meurt (`lost connection to pod`), même si le Service fonctionne toujours. C'est un artefact de l'outil, à mesurer à part.
@@ -150,7 +154,7 @@ Les scripts de mesure ne sont pas dans l'image : on les monte dans un Pod client
 
 ```bash
 kubectl --context kind-infal105-lab -n infal105 create configmap guildops-outils \
-  --from-file=probe.mjs=<jeu>/scripts/probe.mjs --from-file=common.mjs=<jeu>/scripts/lib/common.mjs \
+  --from-file=probe.mjs=work/mmo-GuildOps/scripts/probe.mjs --from-file=common.mjs=work/mmo-GuildOps/scripts/lib/common.mjs \
   --from-file=invariant.mjs=qualification/lib/invariant.mjs
 kubectl --context kind-infal105-lab -n infal105 apply -f deploy/kind/outils/pod-outils.yaml
 kubectl --context kind-infal105-lab -n infal105 wait --for=condition=Ready pod/guildops-outils --timeout=120s
@@ -175,7 +179,7 @@ $K exec guildops-outils -- node /outils/invariant.mjs concurrent --target r1=htt
 ```bash
 $K exec guildops-outils -- node --preserve-symlinks-main /outils/probe.mjs \
   --base http://guildops-app:8080 --interval-ms 250 --duration-s 60 --out /work/perte.csv &
-node <jeu>/scripts/probe.mjs --base http://127.0.0.1:18120 --interval-ms 250 --duration-s 60 --out perte-port-forward.csv &
+node work/mmo-GuildOps/scripts/probe.mjs --base http://127.0.0.1:18120 --interval-ms 250 --duration-s 60 --out work/kind-tp04/perte-port-forward.csv &
 ```
 
 2. Choisir **un seul** Pod par son nom, vérifier son label, noter les UID, puis supprimer ce Pod seulement. Ne jamais supprimer par label (`-l`) : cela viserait tous les Pods.
@@ -189,7 +193,7 @@ $K get pods -l app.kubernetes.io/component=app -o custom-columns=NOM:.metadata.n
 ```
 
 3. Relever : nouvel UID, survivant inchangé, EndpointSlices (le Pod supprimé passe `terminating`, puis le remplaçant `ready`), événements (`$K get events --sort-by=.lastTimestamp`), retour à 2/2, et rejouer l'invariant `verify` sur les deux Pods actuels **avec le même jeton**.
-4. Résumer les traces : `$K exec guildops-outils -- cat /work/perte.csv > perte-service.csv`, puis `node deploy/kind/outils/synthese-sonde.mjs perte-service.csv`. Comparer avec la trace du port-forward. Un essai sans erreur ne garantit pas un SLO : il y a une course entre le retrait de l'endpoint et l'arrêt du processus.
+4. Résumer les traces : `$K exec guildops-outils -- cat /work/perte.csv > work/kind-tp04/perte-service.csv`, puis `node deploy/kind/outils/synthese-sonde.mjs work/kind-tp04/perte-service.csv`. Comparer avec la trace du port-forward. Un essai sans erreur ne garantit pas un SLO : il y a une course entre le retrait de l'endpoint et l'arrêt du processus.
 
 ## 8. Panne de la base, volume conservé (20 min)
 
@@ -205,7 +209,7 @@ $K rollout status statefulset/guildops-db
 
 Attendu : pendant la panne, les Pods restent vivants mais sortent du Service (0 endpoint prêt) et le jeu est indisponible. À la reprise, nouveau Pod `guildops-db-0`, même PVC et même volume. Session et récompense sont retrouvées (`invariant.mjs verify`, même jeton). Variante : `$K delete pod guildops-db-0` montre la recréation automatique par le StatefulSet, sans chevauchement.
 
-## 9. Pod, volume, nœud : ce qui survit (15 min)
+## 9. Pod, volume, nœud : ce qui survit (synthèse intégrée aux §§ 7–8, sans temps supplémentaire)
 
 | Événement | Ce qui est perdu | Ce qui survit | Qui répare |
 | --- | --- | --- | --- |
@@ -224,7 +228,8 @@ Les données du labo sont fictives. Si vous devez les garder, faites une sauvega
 
 ```bash
 # Ctrl+C sur le port-forward et les sondes
-kind delete cluster --name infal105-lab
+kind delete cluster --name infal105-lab --kubeconfig "$KUBECONFIG"
+# Détacher uniquement si vous avez connecté le registre pendant ce TP et si personne d'autre ne l'utilise.
 docker network disconnect kind infal105-registry
 docker network inspect kind -f '{{len .Containers}}'   # 0 et réseau créé par vous : docker network rm kind
 kind get clusters ; docker ps -a --filter label=io.x-k8s.kind.cluster=infal105-lab
@@ -235,7 +240,7 @@ Ne supprimez pas le registre de labo s'il sert à d'autres TP. N'utilisez jamais
 ## Recette automatisée (formateur)
 
 ```bash
-deploy/kind/recette.sh <jeu> [dossier_de_sortie]
+deploy/kind/recette.sh work/mmo-GuildOps [dossier_de_sortie]
 ```
 
 Elle crée un cluster neuf avec un **kubeconfig isolé** (`qualification/lot-c/work/`, votre `~/.kube/config` n'est pas modifié), puis enchaîne :

@@ -14,9 +14,12 @@ Ces rapports historiques ne garantissent ni un poste CESI ni une capacité de pr
 - [x] Qualifier le SHA exact, épingler et vérifier les digests OCI, documenter les plateformes (lot A fusionné : 25/25 contrôles de recette PASS, 11/11 cas d'outillage conformes, 8/8 garde-fous conformes et pilote PASS sur `linux/amd64`).
 - [ ] Publier l'artefact dans un registre approuvé (décision formateur ; bloqué, voir rapport du lot A).
 - [ ] Diffusion : utiliser les artefacts qualifiés par digest ; reproductibilité bit à bit non obtenue au SHA retenu (arbre applicatif identique). La reconstruction locale est une variante pédagogique distincte, pas une preuve de qualification. Arbitrage formateur sur la limite avant publication.
-- [ ] Adapter et exécuter Swarm et kind sur le vrai jeu, y compris les invariants de session/inventaire, la réplication et le rollback.
-- [ ] Qualifier un parcours cloud autorisé avec base privée ou annoncer le fallback local ; vérifier les droits et le nettoyage.
+- [x] Adapter et exécuter Swarm et kind sur le vrai jeu : [lot B](qualification/lot-b/RAPPORT.md) 41/41 PASS ; [lot C](qualification/lot-c/RAPPORT.md) 24 PASS, 1 SKIP documenté (perte du nœud).
+- [x] [Lot D](qualification/lot-d/RAPPORT.md) : fallback Caddy 12/12 PASS et TLS PostgreSQL 20 cas conformes + 1 observation ; guides AWS/Azure documentaires, aucune ressource cloud créée.
+- [ ] Confirmer le choix pratique du formateur (fallback si aucun accès cloud autorisé), le registre accessible sur les postes et le filtrage réseau Swarm. Utiliser un kubectl compatible avec Kubernetes 1.27 (±1 version mineure). Recettes automatisées réservées au formateur, sur environnement dédié. Leur succès en laboratoire ne garantit pas la sécurité de chaque scénario d'échec ni la reproductibilité sur poste CESI.
 - [ ] Vérifier Windows/WSL2, proxy, téléchargement à froid et durée réelle des TP.
-- [ ] Compléter les cahiers et la recette de bout en bout ; aligner supports et versions PDF/DOCX.
+- [x] Raccorder les fiches TP00–TP08 et les guides techniques au cahier Markdown.
+- [x] Relecture statique du parcours étudiant : chemins, mode d'image Compose et restauration, garde-fous de nettoyage, budget de temps kind et liens du cahier.
+- [ ] Rejouer les commandes étudiantes de bout en bout ; produire les exports PDF/DOCX après résolution de la diffusion. Contrôle visuel des copies Slides jugé OK par le formateur.
 
 Aucune déclaration de GO intégral tant que les contrôles requis ne sont pas attestés ou que le formateur n'a pas explicitement arbitré les substitutions.

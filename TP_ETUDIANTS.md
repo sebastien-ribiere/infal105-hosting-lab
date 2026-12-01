@@ -2,7 +2,7 @@
 
 **MMO GuildOps | chantier de convergence | 30 novembre 2026**
 
-**Document de travail non diffusable en l'état.** Le programme TP00–TP08 est conservé. Les énoncés opérationnels seront complétés après adaptation et qualification ; les anciens protocoles Python ne doivent pas être exécutés sur le MMO.
+**Document de travail non diffusable en l'état.** Le programme TP00–TP08 est conservé. Les énoncés opérationnels sont réunis ci-dessous ; la recette sur poste CESI et l'accès aux artefacts restent à confirmer ; les anciens protocoles Python ne doivent pas être exécutés sur le MMO.
 
 ## Votre mission : héberger le Grand Tournoi GuildOps
 
@@ -64,19 +64,19 @@ Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMA
 
 | TP | Activité et preuve cible | État |
 | --- | --- | --- |
-| TP00 — Préparer l'atelier | Vérifier les outils, le moteur, le port, la version Git | [Fiche rédigée](docs/TP_SOCLE.md#tp00--préparer-latelier-20-min) ; recette à confirmer |
-| TP01 — Ouverture du premier guichet | Déployer Compose, jouer une quête, vérifier session et inventaire après recréation | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
-| TP02 — Fortifier le village | Inspecter image, ports, secrets, comparer les protections du fallback Caddy | Source existante ; fiche du socle rédigée ; recette à confirmer |
-| TP03 — Plusieurs portes vers le village | Swarm, réplication, update/rollback, sonde et charge bornée | Adaptation et recette requises |
-| TP04 — La faille dimensionnelle | kind, probes, Service, perte ciblée d'un Pod, preuve métier | Adaptation et recette requises |
-| TP05 — La Compagnie des Nuages | Jeu avec DB privée dans cloud autorisé, ou [fallback local](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/deploy/hebergeur-local/README.md) | Fallback historiquement qualifié ; cloud non qualifié |
-| TP06 — Kubernetes managé (optionnel) | Comparer les responsabilités et les quotas ; déployer seulement si autorisé | Non bloquant |
-| TP07 — Vous aviez promis 99,9 % | Sonde, métriques, SLI/SLO, responsabilités et reconstruction | Scripts source existants ; fiche du socle rédigée ; recette à confirmer |
-| TP08 — La Compagnie des Nuages ferme boutique | Dump, restauration dans une seconde pile, intégrité, session et récompense | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
+| [TP00 — Préparer l'atelier](docs/TP_SOCLE.md#tp00--préparer-latelier-20-min) | Vérifier les outils, le moteur, le port, la version Git | [Fiche rédigée](docs/TP_SOCLE.md#tp00--préparer-latelier-20-min) ; recette à confirmer |
+| [TP01 — Ouverture du premier guichet](docs/TP_SOCLE.md#tp01--ouverture-du-premier-guichet-90--30-min-au-support-actuel) | Déployer Compose, jouer une quête, vérifier session et inventaire après recréation | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
+| [TP02 — Fortifier le village](docs/TP_SOCLE.md#tp02--fortifier-le-village-35-min) | Inspecter image, ports, secrets, comparer les protections du fallback Caddy | Source existante ; fiche du socle rédigée ; recette à confirmer |
+| [TP03 — Plusieurs portes vers le village](deploy/swarm/README.md) | Swarm, réplication, update/rollback, sonde et charge bornée | Lot B : 41/41 PASS, environnement dédié requis |
+| [TP04 — La faille dimensionnelle](deploy/kind/README.md) | kind, probes, Service, perte ciblée d'un Pod, preuve métier | Lot C : 24 PASS, 1 SKIP (perte du nœud) |
+| [TP05 — La Compagnie des Nuages](cloud/DEPLIEMENT_GUIDE.md) | Jeu avec DB privée dans cloud autorisé, ou [fallback local](deploy/fallback/README.md) | Lot D : fallback 12/12 PASS ; cloud non exécuté |
+| [TP06 — Kubernetes managé (optionnel)](cloud/DEPLIEMENT_GUIDE.md#tp06--kubernetes-managé-optionnel) | Comparer les responsabilités et les quotas ; déployer seulement si autorisé | Substitutif, non bloquant |
+| [TP07 — Vous aviez promis 99,9 %](docs/TP_SOCLE.md#tp07--vous-aviez-promis-999--65-min) | Sonde, métriques, SLI/SLO, responsabilités et reconstruction | Scripts source existants ; fiche du socle rédigée ; recette à confirmer |
+| [TP08 — La Compagnie des Nuages ferme boutique](docs/TP_SOCLE.md#tp08--la-compagnie-des-nuages-ferme-boutique-60-min) | Dump, restauration dans une seconde pile, intégrité, session et récompense | Procédure source existante ; fiche du socle rédigée ; recette à confirmer |
 
-Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; le lot A a qualifié le socle par digest sur Linux amd64 dans le registre de labo. Les fiches distinguent l'artefact qualifié et le repli de construction locale ; l'accès au registre de diffusion et la recette des fiches sur poste CESI restent à valider. Les fiches Swarm, kind et cloud attendent les résultats de l'implémentation.
+Les fiches détaillées des **TP00, TP01, TP02, TP07 et TP08** sont disponibles dans [TP du socle](docs/TP_SOCLE.md). Elles reprennent le véritable MMO et ses outils à la version épinglée ; le lot A a qualifié le socle par digest sur Linux amd64 dans le registre de labo. Les fiches distinguent l'artefact qualifié et le repli de construction locale ; l'accès au registre de diffusion et la recette des fiches sur poste CESI restent à valider. Les guides TP03–TP06 sont accessibles dans le tableau. Avant TP03, arrêter la pile Compose sans supprimer son volume ; reprendre TP07 et TP08 avec la même pile et le même mode. Les guides techniques utilisent le checkout `work/mmo-GuildOps` depuis la racine du kit. Le formateur annonce les parcours autorisés, vérifie le registre et l'isolement ; sans artefact accessible, le repli de construction locale couvre seulement le socle Compose, pas la qualification Swarm/kind/Caddy. Aucune modification du pare-feu, aucun `swarm init` sur un moteur partagé, aucune création cloud sans autorisation.
 
-Le déroulé horaire reste à arbitrer selon la proposition de convergence. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
+Les créneaux restent ceux du [déroulé](DEROULE_3_JOURS.md). Les 20 min de charge complémentaire et les modalités de soutenance restent à arbitrer ; TP06 se substitue à une partie du TP05. Les TP obligatoires ne deviennent pas facultatifs silencieusement. Toute substitution est annoncée par le formateur.
 
 ## J3 · Dossier de stratégie et soutenance (100 min)
 

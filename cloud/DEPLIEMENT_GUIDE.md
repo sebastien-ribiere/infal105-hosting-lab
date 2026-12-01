@@ -37,3 +37,7 @@ Comparer à périmètre égal avec le [comparatif](COMPARATIF_OFFRES.csv) (prix 
 - **D2** AWS : fourniture de la CA RDS à l'image par adaptateur de lancement (qualifié localement) ou autre voie.
 - **D3** Azure : `/metrics` exposé par l'ingress Container Apps (accepter l'écart, frontal Caddy dédié, ou ingress interne).
 - Rôle SQL : au SHA retenu, l'application exige le droit `CREATE` sur le schéma à chaque démarrage ; séparation migration/exécution impossible sans PR applicative.
+
+## TP06 — Kubernetes managé (optionnel)
+
+Parcours substitutif, uniquement sur consigne du formateur : ne pas ajouter de temps au TP05 ni créer un cluster managé sans autorisation explicite. À partir du cluster kind du TP04 et d'une offre EKS ou AKS, dresser une comparaison des responsabilités du plan de contrôle, nœuds, réseau, stockage, identités, mise à niveau, sauvegarde et coûts. Reprendre le registre d'exigences, le comparatif cloud et les preuves TP04 ; identifier trois écarts de responsabilité et deux vérifications nécessaires avant de recommander l'offre. Aucun cluster managé n'a été exécuté dans la qualification : une analyse documentaire ne vaut pas preuve de déploiement. Si l'offre n'est pas autorisée, rendre la comparaison seule, sans création de ressources. Le formateur fixe la durée à l'intérieur du créneau TP05/TP06.

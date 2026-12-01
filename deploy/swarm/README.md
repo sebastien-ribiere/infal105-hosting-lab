@@ -21,18 +21,23 @@ Preuves et résultats de qualification : [`qualification/lot-b/RAPPORT.md`](../.
 | `docker swarm init` | Oui, directement sur le moteur dédié | Uniquement dans le dind, **jamais** sur le moteur partagé |
 | Accès navigateur | Relais lié à `127.0.0.1:8080` | Relais du dind, puis saut sur `127.0.0.1:18111` de l'hôte |
 
+Réserver les 5 dernières minutes hors nettoyage à la synthèse des preuves. La charge de 20 min est optionnelle et séparée ; elle ne s'ajoute pas aux 135 min sans arbitrage.
+
 Si votre moteur Docker sert aussi à d'autres (serveur partagé, pile d'un autre binôme), arrêtez-vous et prévenez le formateur. Il ne faut pas faire `docker swarm init` ni `docker swarm leave` sur un moteur qui ne vous appartient pas.
 
 ## 1. Préflight (10 min)
 
-Depuis la racine de ce kit, avec un clone du jeu au SHA épinglé à côté (voir [`docs/DEMARRAGE_MMO.md`](../../docs/DEMARRAGE_MMO.md)) :
+Depuis la racine de ce kit, avec le clone du jeu au SHA épinglé dans `work/mmo-GuildOps` (voir [`docs/DEMARRAGE_MMO.md`](../../docs/DEMARRAGE_MMO.md)) :
 
 ```bash
 docker context show && docker info --format 'swarm={{.Swarm.LocalNodeState}} moteur={{.ServerVersion}}'
 # Attendu : contexte de VOTRE moteur, swarm=inactive. « active » sans que vous l'ayez créé : arrêt.
 node --version                                   # 22.x : sonde, charge et relais tournent dans l'image du jeu
-eval "$(node oci/lock.mjs env --export)"         # POSTGRES_IMAGE, GUILDOPS_IMAGE_A / _B par digest
-node oci/lock.mjs check-checkout ../mmo-GuildOps-infal105
+unset GUILDOPS_IMAGE GUILDOPS_IMAGE_A GUILDOPS_IMAGE_B POSTGRES_IMAGE
+LOCK_ENV=$(node oci/lock.mjs env --export)  # arrêter si échec
+# Exécuter la ligne suivante seulement après succès.
+eval "$LOCK_ENV"         # POSTGRES_IMAGE, GUILDOPS_IMAGE_A / _B par digest
+node oci/lock.mjs check-checkout work/mmo-GuildOps
 docker pull "$POSTGRES_IMAGE" && docker pull "$GUILDOPS_IMAGE_A" && docker pull "$GUILDOPS_IMAGE_B"
 ss -ltn 'sport = :8080'                          # le port local du relais doit être libre
 ```
@@ -48,7 +53,7 @@ docker node ls
 ```
 
 - **La sortie de `swarm init` contient le jeton de jonction d'un worker.** Elle est donc envoyée vers `/dev/null`. Ne copiez jamais ce jeton dans un rapport, une capture ou un chat : il permet de faire entrer une machine dans votre cluster. N'utilisez pas `docker swarm join-token` pendant ce TP.
-- Avec `127.0.0.1`, le plan de contrôle (2377/tcp) et le gossip (7946) n'écoutent que sur le loopback. En revanche, **le port de données VXLAN 4789/udp est ouvert par le noyau sur toutes les interfaces**, quoi qu'on fasse. Sur un poste branché à un réseau partagé, filtrez-le :
+- Avec `127.0.0.1`, le plan de contrôle (2377/tcp) et le gossip (7946) n'écoutent que sur le loopback. En revanche, **le port de données VXLAN 4789/udp est ouvert par le noyau sur toutes les interfaces**, quoi qu'on fasse. Sur un poste branché à un réseau partagé, le filtrage doit être validé et effectué par l'administrateur avant le TP. Ne pas exécuter les exemples suivants en tant qu'étudiant ; si l'isolement ne peut être confirmé, le formateur réalise la démonstration dans le moteur isolé :
 
 ```bash
 sudo ufw deny in 4789/udp                                           # Ubuntu (ufw actif)
@@ -103,7 +108,7 @@ docker run -d --name guildops-acces --network guildops_front -p 127.0.0.1:8080:8
 docker port guildops-acces        # 8080/tcp -> 127.0.0.1:8080
 ```
 
-Ouvrez `http://localhost:8080`, créez un aventurier fictif, terminez « Bienvenue à la guilde », puis rechargez la page : la session et le badge doivent être conservés. Le client exige `localhost` ou HTTPS, car il génère ses clés d'idempotence avec `crypto.randomUUID`. Le relais vise l'adresse virtuelle (VIP) du service `app:8080`, que Swarm répartit **par connexion TCP**. Un navigateur qui garde sa connexion ouverte reste donc sur la même tâche : il n'y a pas d'affinité de session, mais pas de répartition requête par requête non plus.
+Ouvrez `http://localhost:8080` dans un profil navigateur distinct de TP01 (par exemple une fenêtre privée dédiée, conservée jusqu'au rollback). Le même port ne signifie pas la même base ni la même session. Créez un aventurier fictif, terminez « Bienvenue à la guilde », puis rechargez la page : la session et le badge doivent être conservés. Le client exige `localhost` ou HTTPS, car il génère ses clés d'idempotence avec `crypto.randomUUID`. Le relais vise l'adresse virtuelle (VIP) du service `app:8080`, que Swarm répartit **par connexion TCP**. Un navigateur qui garde sa connexion ouverte reste donc sur la même tâche : il n'y a pas d'affinité de session, mais pas de répartition requête par requête non plus.
 
 ## 6. Passer de 1 à 3 répliques (15 min)
 
@@ -133,17 +138,23 @@ Le pilote commun [`qualification/lib/invariant.mjs`](../../qualification/lib/inv
 
 ```bash
 cli() { docker run --rm --network guildops_front --user "$(id -u):$(id -g)" -v "$PWD/qualification/lib:/drv:ro" \
-  -v "$PWD/../mmo-GuildOps-infal105/scripts:/scripts:ro" -v "$PWD/deploy/swarm:/swarm:ro" -v "$PWD/work:/work" "$GUILDOPS_IMAGE_A" "$@"; }
-mkdir -p work && chmod 700 work      # l'état contient le jeton de session (mode 0600) : jamais dans Git ni dans le rapport
-IPS=($(for c in $(docker ps -q -f label=com.docker.swarm.service.name=guildops_app); do
-  docker inspect -f '{{(index .NetworkSettings.Networks "guildops_front").IPAddress}}' $c; done))
+  -v "$PWD/work/mmo-GuildOps/scripts:/scripts:ro" -v "$PWD/deploy/swarm:/swarm:ro" -v "$PWD/work/swarm-tp03:/work" "$GUILDOPS_IMAGE_A" "$@"; }
+mkdir -p work/swarm-tp03 && chmod 700 work/swarm-tp03      # l'état contient le jeton de session (mode 0600) : jamais dans Git ni dans le rapport
+# Si inv.json existe déjà, arrêter : il appartient à une exécution précédente.
+collect_ips() {
+  IPS=($(for c in $(docker ps -q -f label=com.docker.swarm.service.name=guildops_app); do
+    docker inspect -f '{{(index .NetworkSettings.Networks "guildops_front").IPAddress}}' "$c"; done))
+  printf '%s\n' "${IPS[@]}"
+}
+collect_ips
+# Attendre 3 tâches saines, avec 3 IP distinctes, avant setup/verify.
 cli node /drv/invariant.mjs setup  --target r1=http://${IPS[0]}:8080 --state /work/inv.json
 cli node /drv/invariant.mjs verify --target r1=http://${IPS[0]}:8080 --target r2=http://${IPS[1]}:8080 \
   --target r3=http://${IPS[2]}:8080 --state /work/inv.json
 cli node /drv/invariant.mjs concurrent --target r1=http://${IPS[0]}:8080 --target r2=http://${IPS[1]}:8080
 ```
 
-Attendu : badge `badge-guilde` = 1 et quête `complete` sur chaque réplique. Le rejeu avec la même clé donne un résultat identique, et deux appels simultanés avec la même clé sur deux répliques ne donnent qu'**un seul** badge. Après chaque changement (passage à l'échelle, mise à jour, rollback), relancez `verify` : les adresses changent, le jeton et le joueur restent les mêmes.
+Attendu : badge `badge-guilde` = 1 et quête `complete` sur chaque réplique. Le rejeu avec la même clé donne un résultat identique, et deux appels simultanés avec la même clé sur deux répliques ne donnent qu'**un seul** badge. Après chaque changement, attendre les trois tâches saines, relancer `collect_ips` puis la commande `verify` ci-dessus (pas `setup`) : les adresses changent, le jeton et le joueur restent les mêmes.
 
 ## 8. Sonde pendant la mise à jour et le retour arrière (25 min)
 
@@ -151,10 +162,10 @@ Démarrez la sonde du jeu **avant** le changement, attendez son premier succès,
 
 ```bash
 docker run -d --name guildops-sonde --network guildops_front --user "$(id -u):$(id -g)" \
-  -v "$PWD/../mmo-GuildOps-infal105/scripts:/scripts:ro" -v "$PWD/work:/work" "$GUILDOPS_IMAGE_A" \
+  -v "$PWD/work/mmo-GuildOps/scripts:/scripts:ro" -v "$PWD/work/swarm-tp03:/work" "$GUILDOPS_IMAGE_A" \
   node /scripts/probe.mjs --base http://app:8080 --interval-ms 250 --out /work/sonde.csv
-grep -m1 ',game,200,true,' work/sonde.csv                                   # premier succès
-ev() { printf '%s\t%s\n' "$(date -u +%FT%T.%3NZ)" "$1" >> work/evenements.tsv; }
+grep -m1 ',game,200,true,' work/swarm-tp03/sonde.csv                                   # premier succès
+ev() { printf '%s\t%s\n' "$(date -u +%FT%T.%3NZ)" "$1" >> work/swarm-tp03/evenements.tsv; }
 
 ev update-a-b
 GUILDOPS_IMAGE=$GUILDOPS_IMAGE_B APP_REPLICAS=3 docker stack deploy --detach=false -c deploy/swarm/stack.yaml guildops
@@ -170,7 +181,7 @@ docker service rollback --detach=false guildops_app
 ev apres-rollback
 # … même vérification : révision a ; invariant …
 docker stop guildops-sonde && docker rm guildops-sonde
-node deploy/swarm/analyse-mesures.mjs sonde work/sonde.csv work/evenements.tsv > work/sonde-analyse.json
+node deploy/swarm/analyse-mesures.mjs sonde work/swarm-tp03/sonde.csv work/swarm-tp03/evenements.tsv > work/swarm-tp03/sonde-analyse.json
 ```
 
 Après `docker service rollback`, la spécification active (a) ne correspond plus au dernier `stack deploy` (b) : redéployer le fichier relancerait b. Relevez, phase par phase, les codes HTTP, les erreurs de transport, les latences (p50, p95, max) et la plus longue série d'échecs. **L'objectif n'est pas zéro erreur** : mesurez, puis interprétez au regard de l'ordre `start-first`, du healthcheck et de l'arrêt propre du jeu sur SIGTERM. Ce qui ne doit jamais arriver, c'est une perte d'état métier ou une récompense doublée. La qualification a mesuré ces valeurs (rapport, contrôle « sonde »).
@@ -197,7 +208,7 @@ Pour chaque observation : exigence, hypothèse, commande, résultat, limite, con
 - digest et révision des tâches avant, pendant et après ;
 - tableau de la sonde par phase ;
 - nombre de connexions PostgreSQL ;
-- comparaison 1 vs 3 (§ 11) ;
+- comparaison 1 vs 3 (§ 11), si le créneau complémentaire a été autorisé ; sinon analyser les mesures fournies en les identifiant comme telles ;
 - preuve du nettoyage.
 
 Ne collez jamais de jeton, de secret ou de sortie de `swarm init`.
@@ -215,7 +226,7 @@ for i in 1 2 3; do for r in 1 3; do
   docker service scale --detach=false guildops_app=$r
   cli node /scripts/load.mjs --base http://app:8080 --journeys 50 --concurrency 5 --out /work/charge-r$r-$i
 done; done
-node deploy/swarm/analyse-mesures.mjs charge work/charge-r*.json
+node deploy/swarm/analyse-mesures.mjs charge work/swarm-tp03/charge-r*.json
 ```
 
 Alternez 1 et 3 et répétez : une seule exécution ne prouve rien. Le script peut se terminer sans erreur malgré un échec métier : lisez `errors` et `failed_journeys` dans la synthèse JSON. Interprétez avec prudence :
@@ -236,7 +247,8 @@ docker network ls -f label=com.docker.stack.namespace=guildops # vide
 docker secret rm guildops_db_password
 docker volume rm guildops_db-data          # SEULEMENT si les données sont jetables : supprime joueurs et badges
 docker swarm leave --force                 # SEULEMENT si ce Swarm a été créé pour le TP sur votre moteur dédié
-rm -rf work                                # état du pilote (jeton), CSV et JSON déjà copiés dans le dossier
+rm -f work/swarm-tp03/inv.json            # uniquement le fichier d'état de CE TP ; conserver les mesures et le checkout
+# Vérifier ensuite que les ports et ressources du TP sont libérés.
 ```
 
 ## 13. Points uniques de panne et limites

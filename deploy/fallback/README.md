@@ -18,36 +18,42 @@ Prérequis : Docker Engine + Compose, Node 22, `jq`, `curl`, `openssl` ; checkou
 
 ```bash
 KIT=$PWD                                   # racine du kit infal105-hosting-lab
-JEU=../mmo-GuildOps-infal105               # checkout du jeu, à adapter
+JEU="$KIT/work/mmo-GuildOps"             # checkout du jeu
 PROJET=guildops-hebergeur PORT=8443        # nom de projet et port DÉDIÉS
+mkdir -p "$KIT/work/fallback-tp05" && chmod 700 "$KIT/work/fallback-tp05"
+cd "$KIT/work/fallback-tp05"
+# Arrêter si les fichiers d'état ou le projet/volumes/réseaux existent déjà.
+node "$KIT/oci/lock.mjs" check-checkout "$JEU"
 node "$KIT/oci/lock.mjs" env > images.env
-printf 'POSTGRES_PASSWORD=%s\nPROXY_PORT=%s\n' "$(openssl rand -hex 16)" "$PORT" > hebergeur.env; chmod 600 hebergeur.env
+umask 077
+(set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nPROXY_PORT=%s\n' "$(openssl rand -hex 16)" "$PORT" > hebergeur.env)
 # UNE seule définition, réutilisée pour TOUS les appels : même -p, mêmes --env-file, mêmes -f.
-P="docker compose -p $PROJET --env-file hebergeur.env --env-file images.env -f $JEU/deploy/hebergeur-local/compose.yaml -f $KIT/oci/hebergeur.pinned.yaml"
-$P config --images                         # 3 références @sha256, aucune construction
-$P up -d --wait
-$P cp proxy:/data/caddy/pki/authorities/local/root.crt hebergeur-root.crt
+P() { docker compose -p "$PROJET" --env-file hebergeur.env --env-file images.env -f "$JEU/deploy/hebergeur-local/compose.yaml" -f "$KIT/oci/hebergeur.pinned.yaml" "$@"; }
+P config --images                         # 3 références @sha256, aucune construction
+P up -d --wait
+P cp proxy:/data/caddy/pki/authorities/local/root.crt hebergeur-root.crt
 curl --cacert hebergeur-root.crt https://localhost:$PORT/readyz
 ```
 
-Ouvrir `https://localhost:8443` : le navigateur signale une autorité inconnue (locale). C'est attendu et c'est une **limite** : le chiffrement est réel, la confiance ne vaut que pour qui importe cette autorité.
+Ouvrir `https://localhost:8443` après validation de la CA locale par le formateur. Si le navigateur refuse le certificat, noter le refus : ne pas désactiver la sécurité du navigateur ni importer une CA dans le magasin système sans autorisation. Utiliser un profil de test approuvé ou les preuves API strictes avec `--cacert`.
 
 ## Vérifier (preuves à produire et à interpréter)
 
 ```bash
-$P ps                                                     # seul proxy publie un port, sur 127.0.0.1
-curl -s -o /dev/null https://localhost:$PORT/; echo "rc=$?"   # 60 : refus strict sans la CA
+P ps                                                     # seul proxy publie un port, sur 127.0.0.1
+curl -s -o /dev/null https://localhost:$PORT/; echo "rc=$?"   # 60 si CA non approuvée ; 0 si déjà approuvée ; autre = diagnostic
 curl --cacert hebergeur-root.crt -o /dev/null -w '%{http_code}\n' https://localhost:$PORT/metrics   # 404
-$P exec app node -e "fetch('http://localhost:8080/metrics').then(r=>r.text()).then(t=>console.log(t.split('\n').filter(l=>l.startsWith('guildops_storage_ready')).join('\n')))"
-$P exec db bash -c 'timeout 3 bash -c "</dev/tcp/1.1.1.1/443" && echo sortie || echo "pas de sortie"'
-docker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}' $($P ps -q app)
-$P logs proxy --tail 3 --no-log-prefix                    # une ligne JSON par requête
+P exec app node -e "fetch('http://localhost:8080/metrics').then(r=>r.text()).then(t=>console.log(t.split('\n').filter(l=>l.startsWith('guildops_storage_ready')).join('\n')))"
+( . "$KIT/qualification/lib/qa-lib.sh"; qa_no_egress P exec -T db )
+# Un code non nul signifie contrôle négatif en échec ou absence de verdict, pas isolation prouvée.
+docker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.Config.User}}' $(P ps -q app)
+P logs proxy --tail 3 --no-log-prefix                    # une ligne JSON par requête
 # Invariant commun par le frontal HTTPS (jeton conservé dans etat.json, jamais affiché) :
 NODE_EXTRA_CA_CERTS=hebergeur-root.crt node "$KIT/qualification/lib/invariant.mjs" setup  --target frontal=https://localhost:$PORT --state etat.json
-$P up -d --force-recreate --no-deps --wait app            # recréer l'application seule
+P up -d --force-recreate --no-deps --wait app            # recréer l'application seule
 NODE_EXTRA_CA_CERTS=hebergeur-root.crt node "$KIT/qualification/lib/invariant.mjs" verify --target frontal=https://localhost:$PORT --state etat.json
-# Parcours navigateur réel (depuis un dossier de travail, pour ne rien écrire dans le checkout du jeu) :
-NODE_EXTRA_CA_CERTS=$PWD/hebergeur-root.crt E2E_URL=https://localhost:$PORT E2E_IGNORE_HTTPS_ERRORS=1 node $JEU/tests/e2e/browser.mjs
+# Variante E2E formateur uniquement (dépendances de test installées) :
+NODE_EXTRA_CA_CERTS=$PWD/hebergeur-root.crt E2E_URL=https://localhost:$PORT E2E_IGNORE_HTTPS_ERRORS=1 node "$JEU/tests/e2e/browser.mjs"
 ```
 
 `E2E_IGNORE_HTTPS_ERRORS=1` ne concerne que le navigateur de test ; les appels Node vérifient le certificat avec l'autorité exportée.
@@ -55,7 +61,8 @@ NODE_EXTRA_CA_CERTS=$PWD/hebergeur-root.crt E2E_URL=https://localhost:$PORT E2E_
 ## Détruire (obligatoire, à consigner)
 
 ```bash
-$P down -v --remove-orphans
+# Vérifier le contexte, le projet et les volumes ; après accord du formateur seulement :
+P down -v --remove-orphans
 docker ps -a  --filter label=com.docker.compose.project=$PROJET -q   # vide
 docker volume ls --filter label=com.docker.compose.project=$PROJET -q # vide
 docker network ls --filter label=com.docker.compose.project=$PROJET -q # vide
@@ -64,12 +71,12 @@ rm -f hebergeur.env images.env hebergeur-root.crt etat.json
 
 Sans `-p`, `down -v` viserait le projet par défaut du dossier, donc potentiellement une autre pile et son volume.
 
-## Recette automatisée
+## Recette automatisée (formateur uniquement, moteur dédié)
 
 [`recette.sh`](recette.sh) rejoue tous ces contrôles sur une pile dédiée (`-p infal105-d-hebergeur`, port 127.0.0.1:18130), plus : refus d'un nom d'hôte hors certificat, base injoignable depuis le réseau `front`, `/metrics` lu depuis un client du réseau privé, invariant relu par l'adresse interne de l'app avant et après recréation, absence de mot de passe et de jeton dans les journaux, volumes des autres piles intacts. Résultats : [`qualification/lot-d/RAPPORT.md`](../../qualification/lot-d/RAPPORT.md).
 
 ```bash
-deploy/fallback/recette.sh <checkout du jeu> [dossier de sortie]
+deploy/fallback/recette.sh work/mmo-GuildOps [dossier de sortie]
 ```
 
 ## Ce que ce repli NE prouve PAS
