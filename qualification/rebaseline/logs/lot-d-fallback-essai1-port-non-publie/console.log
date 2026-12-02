@@ -1,0 +1,38 @@
+== [1] environnement
+   -> PASS
+== [2] configuration-epinglee
+   -> PASS
+== [3] demarrage
+   -> PASS
+== [4] controles-reseau-tls-conteneurs
+   -> FAIL(rc=1)
+== [5] navigateur-3d-frontal
+   -> FAIL(rc=1)
+== [6] navigateur-2d-frontal
+   -> FAIL(rc=1)
+== [7] invariant-avant-recreation
+   -> FAIL(rc=1)
+== [8] recreation-app
+   -> FAIL(rc=1)
+== [9] invariant-apres-recreation
+   -> FAIL(rc=1)
+== [10] journaux
+   -> FAIL(rc=1)
+== [11] destruction
+   -> PASS
+== [12] hygiene-preuves
+   -> FAIL(rc=1)
+
+n   controle                         statut      duree_s  journal
+1   environnement                    PASS        0        01-environnement.log
+2   configuration-epinglee           PASS        1        02-configuration-epinglee.log
+3   demarrage                        PASS        119      03-demarrage.log
+4   controles-reseau-tls-conteneurs  FAIL(rc=1)  5        04-controles-reseau-tls-conteneurs.log
+5   navigateur-3d-frontal            FAIL(rc=1)  61       05-navigateur-3d-frontal.log
+6   navigateur-2d-frontal            FAIL(rc=1)  60       06-navigateur-2d-frontal.log
+7   invariant-avant-recreation       FAIL(rc=1)  0        07-invariant-avant-recreation.log
+8   recreation-app                   FAIL(rc=1)  38       08-recreation-app.log
+9   invariant-apres-recreation       FAIL(rc=1)  0        09-invariant-apres-recreation.log
+10  journaux                         FAIL(rc=1)  0        10-journaux.log
+11  destruction                      PASS        1        11-destruction.log
+12  hygiene-preuves                  FAIL(rc=1)  0        12-hygiene-preuves.log

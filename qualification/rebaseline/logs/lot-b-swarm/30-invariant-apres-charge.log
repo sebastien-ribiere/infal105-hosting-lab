@@ -1,0 +1,15 @@
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.0x8ax62lkj4h511p5kgsgoxv6 tâche=0x8ax62lkj4h511p5kgsgoxv6 ip_front=10.0.2.3 ip_back=10.0.1.6
+r2 conteneur=guildops_app.2.ncdh7r165j36fepyolkwcm3vb tâche=ncdh7r165j36fepyolkwcm3vb ip_front=10.0.2.31 ip_back=10.0.1.13
+r3 conteneur=guildops_app.3.cp1r6r2vinmm1ipunufpc7jc2 tâche=cp1r6r2vinmm1ipunufpc7jc2 ip_front=10.0.2.32 ip_back=10.0.1.14
+{"ts":"2026-12-02T09:20:50.569Z","cmd":"verify","check":"lecture-profil","target":"r1","address":"10.0.2.3","ok":true,"status":200,"player_id":"15798712-7069-43e2-827e-4b8db3fdcc80","quest":"complete"}
+{"ts":"2026-12-02T09:20:50.573Z","cmd":"verify","check":"lecture-inventaire","target":"r1","address":"10.0.2.3","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-02T09:20:50.578Z","cmd":"verify","check":"rejeu-meme-cle","target":"r1","address":"10.0.2.3","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-02T09:20:50.583Z","cmd":"verify","check":"lecture-profil","target":"r2","address":"10.0.2.31","ok":true,"status":200,"player_id":"15798712-7069-43e2-827e-4b8db3fdcc80","quest":"complete"}
+{"ts":"2026-12-02T09:20:50.588Z","cmd":"verify","check":"lecture-inventaire","target":"r2","address":"10.0.2.31","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-02T09:20:50.592Z","cmd":"verify","check":"rejeu-meme-cle","target":"r2","address":"10.0.2.31","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-02T09:20:50.596Z","cmd":"verify","check":"lecture-profil","target":"r3","address":"10.0.2.32","ok":true,"status":200,"player_id":"15798712-7069-43e2-827e-4b8db3fdcc80","quest":"complete"}
+{"ts":"2026-12-02T09:20:50.599Z","cmd":"verify","check":"lecture-inventaire","target":"r3","address":"10.0.2.32","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-02T09:20:50.603Z","cmd":"verify","check":"rejeu-meme-cle","target":"r3","address":"10.0.2.32","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-02T09:20:50.605Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"r1","address":"10.0.2.3","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"r1","address":"10.0.2.3"},{"name":"r2","address":"10.0.2.31"},{"name":"r3","address":"10.0.2.32"}],"checks":10,"failures":0,"status":"PASS"}}

@@ -1,0 +1,3 @@
+sonde : scripts/probe.mjs toutes les 250 ms (healthz, readyz, route de jeu) vers la VIP app:8080
+premier succès constaté (route de jeu) : 2026-12-02T09:20:51.371Z
+référence de 10 s avant tout changement

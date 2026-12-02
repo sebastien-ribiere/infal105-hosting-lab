@@ -1,0 +1,42 @@
+docker service scale guildops_app=1
+guildops_app scaled to 1
+verify: Service guildops_app converged
+tâche saine en 27 s
+guildops_app.1.rz53t2cwgrcl8ze1yes1xfxb6 rz53t2cwgrcl8ze1yes1xfxb6 10.0.2.3 10.0.1.6 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad healthy
+fenêtre de stabilité : 30 s
+guildops_app.1.rz53t2cwgrcl8ze1yes1xfxb6 rz53t2cwgrcl8ze1yes1xfxb6 10.0.2.3 10.0.1.6 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad healthy
+## état du service
+guildops_app 1/1 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+guildops_db 1/1 postgres:17-bookworm
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Running Running 50 seconds ago 
+guildops_db.1 postgres:17-bookworm desired=Running Running about a minute ago 
+## sonde du jeu (scripts/probe.mjs) depuis le réseau front, 5 s
+Sonde terminée (comptes bruts, à interpréter) :
+┌─────────┬───────┬────┬────────┬────────┐
+│ (index) │ total │ ok │ failed │ p95_ms │
+├─────────┼───────┼────┼────────┼────────┤
+│ healthz │ 5     │ 5  │ 0      │ 25.35  │
+│ readyz  │ 5     │ 5  │ 0      │ 5.26   │
+│ game    │ 5     │ 5  │ 0      │ 16.35  │
+└─────────┴───────┴────┴────────┴────────┘
+ts,probe,status,ok,latency_ms,error
+2026-12-02T09:15:19.935Z,healthz,200,true,25.349,
+2026-12-02T09:15:19.960Z,readyz,200,true,2.167,
+2026-12-02T09:15:19.968Z,game,200,true,3.636,
+2026-12-02T09:15:20.935Z,healthz,200,true,4.955,
+2026-12-02T09:15:20.940Z,readyz,200,true,4.131,
+2026-12-02T09:15:20.945Z,game,200,true,16.161,
+2026-12-02T09:15:21.938Z,healthz,200,true,3.345,
+2026-12-02T09:15:21.942Z,readyz,200,true,5.261,
+2026-12-02T09:15:21.947Z,game,200,true,16.354,
+2026-12-02T09:15:22.937Z,healthz,200,true,3.111,
+2026-12-02T09:15:22.940Z,readyz,200,true,3.321,
+2026-12-02T09:15:22.944Z,game,200,true,15.334,
+2026-12-02T09:15:23.937Z,healthz,200,true,3.713,
+2026-12-02T09:15:23.941Z,readyz,200,true,3.484,
+2026-12-02T09:15:23.944Z,game,200,true,14.86,
+## /metrics (extrait)
+guildops_storage_ready{storage="postgresql"} 1
+guildops_process_start_time_seconds 1796202863.655
+## journal applicatif
+guildops_app.1.rz53t2cwgrcl@infal105-b-dind    | GuildOps Web prêt — postgresql

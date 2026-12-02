@@ -1,0 +1,30 @@
+Successfully created context "rb-engine"
+Unable to find image 'registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373' locally
+docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373: Pulling from library/registry
+6d464ea18732: Pulling fs layer
+bbbdd6c6894b: Pulling fs layer
+3493bf46cdec: Pulling fs layer
+44cf07d57ee4: Pulling fs layer
+8e82f80af0de: Pulling fs layer
+32a76c78501f: Download complete
+6d464ea18732: Download complete
+b537bf6d1146: Download complete
+bbbdd6c6894b: Download complete
+3493bf46cdec: Download complete
+44cf07d57ee4: Download complete
+bbbdd6c6894b: Pull complete
+44cf07d57ee4: Pull complete
+8e82f80af0de: Download complete
+6d464ea18732: Pull complete
+3493bf46cdec: Pull complete
+8e82f80af0de: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+#1 [internal] booting buildkit
+#1 pulling image moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+#1 pulling image moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe 40.8s done
+#1 creating container buildx_buildkit_infal105-rb-builder0
+#1 creating container buildx_buildkit_infal105-rb-builder0 0.4s done
+#1 DONE 42.5s
+c7bcb71c-d768-4d72-a129-4a8c09a3d01d 29.10.1 [infal105.moteur=isole]
+moteur isolé prêt : . <racine>/work/moteur-cand/moteur.env

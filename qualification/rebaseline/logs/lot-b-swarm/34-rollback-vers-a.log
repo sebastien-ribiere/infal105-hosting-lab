@@ -1,0 +1,12 @@
+docker service rollback guildops_app
+guildops_app
+rollback: manually requested rollback
+verify: Service guildops_app converged
+rollback convergé en 37 s (rc=0)
+NB : la spécification déployée (a) diffère maintenant du dernier « stack deploy » (b) : redéployer le fichier relancerait b.
+spec=infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad | état=rollback_completed | rollback completed
+répliques : 3/3
+## image effectivement utilisée par chaque tâche en cours (référence, ID local, label de révision)
+/guildops_app.2.whij3a4nupcvjmo20fe22x6qs infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a
+/guildops_app.3.3a1ej5zzm33jyw5wiuap0subl infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a
+/guildops_app.1.pyj1iv7q6aeb97t2aa8qcspg8 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a

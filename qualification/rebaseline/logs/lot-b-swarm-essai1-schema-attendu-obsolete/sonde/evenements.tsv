@@ -1,0 +1,8 @@
+2026-12-02T09:06:04.348Z	sonde-active
+2026-12-02T09:06:14.360Z	update-a-b
+2026-12-02T09:07:06.924Z	apres-update
+2026-12-02T09:07:09.199Z	rollback
+2026-12-02T09:07:46.592Z	apres-rollback
+2026-12-02T09:07:48.967Z	echec-provoque
+2026-12-02T09:08:16.219Z	apres-echec
+2026-12-02T09:08:21.729Z	fin-sonde

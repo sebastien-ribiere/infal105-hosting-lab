@@ -1,0 +1,2 @@
+app conteneur=3e1bb376279862ed12529c8d3ad781c537c320447b736e30b7c89ae416b05da1 ip_front=172.18.0.2 demarre=2026-12-02T09:02:50.604283418Z image=127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+{"ts":"2026-12-02T09:05:03.981Z","cmd":"setup","check":"creation-personnage","target":"frontal","address":"127.0.0.1","ok":false,"status":0,"player_id":null}

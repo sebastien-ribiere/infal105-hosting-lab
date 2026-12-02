@@ -1,0 +1,12 @@
+ Container infal105-d-hebergeur-app-1 Stopping 
+ Container infal105-d-hebergeur-app-1 Stopped 
+ Container infal105-d-hebergeur-app-1 Removing 
+ Container infal105-d-hebergeur-app-1 Removed 
+ Volume infal105-d-hebergeur_db-data Removing 
+ Network infal105-d-hebergeur_back Removing 
+ Network infal105-d-hebergeur_front Removing 
+ Volume infal105-d-hebergeur_db-data Removed 
+ Network infal105-d-hebergeur_back Removed 
+ Network infal105-d-hebergeur_front Removed 
+OK « infal105-d-hebergeur » détruit : aucun conteneur, volume ni réseau restant
+volumes d'autres piles disparus pendant la recette : aucun

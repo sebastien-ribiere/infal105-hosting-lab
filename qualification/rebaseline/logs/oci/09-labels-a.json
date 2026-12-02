@@ -1,0 +1,7 @@
+{
+  "infal105.revision": "a",
+  "org.opencontainers.image.base.name": "node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+  "org.opencontainers.image.created": "2026-11-29T08:16:24Z",
+  "org.opencontainers.image.revision": "4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1",
+  "org.opencontainers.image.source": "https://github.com/sebastien-ribiere/mmo-GuildOps.git"
+}

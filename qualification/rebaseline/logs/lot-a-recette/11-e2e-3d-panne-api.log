@@ -1,0 +1,18 @@
+ok  création du joueur
+ok  déplacement jusqu’au maître de guilde (clavier)
+ok  acceptation puis récompense
+ok  double clic : pas de doublon
+ok  reconnexion (rechargement de page)
+ Container infal105-qa-rb357d-app-1 Stopping 
+ Container infal105-qa-rb357d-app-1 Stopped 
+ Container infal105-qa-rb357d-db-1 Waiting 
+ Container infal105-qa-rb357d-db-1 Healthy 
+ Container infal105-qa-rb357d-app-1 Starting 
+ Container infal105-qa-rb357d-app-1 Started 
+ok  panne d’API : symptôme visible, pas de succès fictif
+ Container infal105-qa-rb357d-app-1 Recreate 
+ Container infal105-qa-rb357d-app-1 Recreated 
+ Container infal105-qa-rb357d-app-1 Starting 
+ Container infal105-qa-rb357d-app-1 Started 
+ok  redémarrage de l’API puis reconnexion
+PASS: parcours navigateur [3d] + panne/reprise API

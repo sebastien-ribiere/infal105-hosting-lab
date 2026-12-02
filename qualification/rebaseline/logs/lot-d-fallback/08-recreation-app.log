@@ -1,0 +1,9 @@
+ Container infal105-d-hebergeur-app-1 Recreate 
+ Container infal105-d-hebergeur-app-1 Recreated 
+ Container infal105-d-hebergeur-app-1 Starting 
+ Container infal105-d-hebergeur-app-1 Started 
+ Container infal105-d-hebergeur-app-1 Waiting 
+ Container infal105-d-hebergeur-app-1 Healthy 
+app conteneur=142b86bb7da854a2a4ac29f77d3753f298e802768cd817a02e2275306aa5f7e8 ip_front=172.19.0.2 demarre=2026-12-02T09:12:11.135378122Z image=127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+conteneur app remplacé : 36ef66a0301874820c21c8faf988b64531b397f8f6e96b2115dcca5e54afbbe8 -> 142b86bb7da854a2a4ac29f77d3753f298e802768cd817a02e2275306aa5f7e8
+frontal stable après recréation : 5 réponses 200 consécutives (essais : 5)

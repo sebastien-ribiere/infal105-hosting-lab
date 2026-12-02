@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "config": {
+    "mediaType": "application/vnd.oci.image.config.v1+json",
+    "digest": "sha256:40329aa52d03fdf5061705d92ba34079f078a52df3103263079614414afa70ac",
+    "size": 9020
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4",
+      "size": 28247960
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:a91b0b7a87666b52e2c664aeb242d0c929b898fe8c4bc5ee8493095c175dd00a",
+      "size": 3305
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79",
+      "size": 49903742
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:f1ba352bd2d94c2e4431afde1b4b13e4769ae9d655d8008a076f5098a62a08e1",
+      "size": 1713023
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:6ab344e3c84533fcae757b7e9524cd91782fb54b556b1c646fbed525c778fb21",
+      "size": 445
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:a4b520322a6ed071ffa8b84a8a8e935463e1bfc0fa39df32d6e4aa084eb67db6",
+      "size": 92,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:75f0f438b894bd57cf0fe6a3a18480ddc8a570ec0971f73c9d0670358e713fa1",
+      "size": 2374,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:0c0d6c9c1699911c21ec313a5262df8f8e42016e49ccd507c41b8c7ae031e2c0",
+      "size": 9933515,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:a0a0171f9b5ade911841d1b46d6bd7a4fb03f406ac279d82657c9d0280f4a11a",
+      "size": 13513,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:5e880ec8437609cc4d020206f927603401cf03dc48cbf67b1adbd5d7a61bfc69",
+      "size": 10288161,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:2a98460e86025726f66575583c70ee2918a967c253b034a9cf58aee050bef2dd",
+      "size": 881,
+      "annotations": {
+        "buildkit/rewritten-timestamp": "1795940184"
+      }
+    }
+  ]
+}

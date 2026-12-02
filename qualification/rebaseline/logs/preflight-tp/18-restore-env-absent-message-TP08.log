@@ -1,0 +1,16 @@
+  | KO  commit: git en échec : fatal: not a git repository (or any of the parent directories): .git
+  | KO  arbre propre: git en échec : fatal: not a git repository (or any of the parent directories): .git
+  | KO  package-lock.json: git en échec : fatal: not a git repository (or any of the parent directories): .git
+  | ERREUR TP — le checkout du jeu ne correspond pas au verrou (SHA, arbre ou package-lock) : voir les lignes KO ci-dessus.
+  |   Correction :
+  |     git rev-parse HEAD             # comparer au « commit » de /tmp/tmp.RULeFMfdvv/kit/guildops.lock.json
+  |     git status --short             # doit être vide ; ne pas faire de git pull
+  |     git checkout --detach <SHA du verrou>   # seulement si le checkout est propre ; sinon demander au formateur
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — le fichier d’environnement de la restauration est absent : artifacts/tp08/restore.env (créé au TP08 § 3).
+  |   Correction :
+  |     (set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18081\n' "$(openssl rand -hex 16)" > artifacts/tp08/restore.env)
+  |     # si le dossier artifacts/tp08 n’existe pas, vous n’êtes pas encore au TP08 § 1
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

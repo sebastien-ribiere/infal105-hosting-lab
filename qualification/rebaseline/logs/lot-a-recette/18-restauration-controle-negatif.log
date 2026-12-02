@@ -1,0 +1,15 @@
+OK mutation appliquée = DELETE 1
+OK relevé d'intégrité complet (25 lignes) -> integrity-restore-altere.txt
+5c5
+< inventory.rows=63
+---
+> inventory.rows=62
+7c7
+< inventory.total.badge-guilde=57
+---
+> inventory.total.badge-guilde=56
+23c23
+< checksum.inventory=cf50966fb65580820ee0e07456d81d69
+---
+> checksum.inventory=6a8e67b71b2c4ea4ae48d58fa9505885
+OK différence détectée par le diff (attendue)

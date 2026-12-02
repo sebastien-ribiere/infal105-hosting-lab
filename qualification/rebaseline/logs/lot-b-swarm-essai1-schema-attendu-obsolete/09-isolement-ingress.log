@@ -1,0 +1,15 @@
+Démonstration : publication par l'ingress Swarm (routing mesh), puis retrait.
+guildops_app
+verify: Service guildops_app converged
+Endpoint.Ports : [{"Protocol":"tcp","TargetPort":8080,"PublishedPort":18112,"PublishMode":"ingress"}]
+## écoutes dans le moteur dédié :
+tcp        0      0 0.0.0.0:18112           0.0.0.0:*               LISTEN      
+tcp        0      0 :::18112                :::*                    LISTEN      
+curl 127.0.0.1:18112 : rc=7 (7 = connexion refusée ; tout autre code = aucun verdict)
+hôte -> IP du nœud (172.25.0.3, bridge infal105-b-net) : HTTP 200   (l'ingress écoute sur TOUTES les interfaces du nœud)
+hôte -> 127.0.0.1:18112 : HTTP 000   (000 = refusé : rien n'est publié sur l'hôte)
+écoutes de l'hôte sur 18112 : 0 ; docker port infal105-b-dind : []
+écoutes de l'hôte sur les ports Swarm 2377/7946 : 0
+guildops_app
+verify: Service guildops_app converged
+après retrait : Endpoint.Ports=null

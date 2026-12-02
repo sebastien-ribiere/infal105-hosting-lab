@@ -1,0 +1,25 @@
+{
+  "id": "ab3e11e8-6859-4a87-b00e-4b7141caa185",
+  "inventory": {
+    "badge-guilde": 1
+  },
+  "name": "Migrant A",
+  "quest": "complete",
+  "quests": {
+    "chapeau-du-maire": {
+      "status": "available",
+      "step": 0,
+      "total": 4
+    },
+    "golem-de-maintenance": {
+      "status": "available",
+      "step": 0,
+      "total": 3
+    },
+    "pont-qui-grince": {
+      "status": "available",
+      "step": 0,
+      "total": 4
+    }
+  }
+}

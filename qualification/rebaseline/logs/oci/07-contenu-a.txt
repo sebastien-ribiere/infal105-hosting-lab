@@ -1,0 +1,21 @@
+23
+12
+15224	/app/public
+24232	/app/node_modules
+52	/app/src
+12	/app/migrations
+migrations
+node_modules
+package-lock.json
+package.json
+public
+src
+.
+..
+migrations
+node_modules
+package-lock.json
+package.json
+public
+src
+node-compile-cache

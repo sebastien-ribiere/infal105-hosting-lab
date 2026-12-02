@@ -1,0 +1,11 @@
+--- app (toutes instances) :
+app-1  | 2026-12-02T09:12:11.351357319Z GuildOps Web prêt — postgresql
+--- proxy : 190 lignes de requête JSON ; dernière :
+{"ts":1796202739.4637165,"status":200,"uri":"/api/inventory","method":"GET","duration":0.003150505}
+--- statuts HTTP vus par le frontal :
+    183 200
+      3 201
+      4 404
+OK app : démarrage en mode postgresql (pas volatile)
+OK frontal : une ligne JSON par requête
+OK aucun mot de passe ni jeton dans les journaux des 3 services

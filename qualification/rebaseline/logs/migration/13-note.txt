@@ -1,0 +1,1 @@
+note : l'ancien code ignore quest_progress ; une progression golem acquise est invisible mais conservée (table non supprimée).

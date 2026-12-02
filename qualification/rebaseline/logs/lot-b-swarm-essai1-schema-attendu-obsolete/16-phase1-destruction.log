@@ -1,0 +1,7 @@
+docker stack rm guildops ; volume supprimé : la phase 2 exige une base NEUVE
+Removing service guildops_app
+Removing service guildops_db
+Removing network guildops_back
+Removing network guildops_front
+guildops_db-data
+secret externe conservé (non géré par la pile) : guildops_db_password

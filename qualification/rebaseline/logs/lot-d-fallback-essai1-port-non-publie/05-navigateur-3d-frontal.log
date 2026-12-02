@@ -1,0 +1,9 @@
+file://<racine>/work/mmo-GuildOps/tests/e2e/browser.mjs:23
+  throw Error('API non prête');
+        ^
+
+Error: API non prête
+    at ready (file://<racine>/work/mmo-GuildOps/tests/e2e/browser.mjs:23:9)
+    at async file://<racine>/work/mmo-GuildOps/tests/e2e/browser.mjs:25:1
+
+Node.js v22.22.1

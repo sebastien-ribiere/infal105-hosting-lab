@@ -1,0 +1,21 @@
++ recreer
++ local a
+++ terminal '. ../../oci/tp-env.sh >/dev/null; tp ps -q app'
+++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=local-build bash --noprofile --norc -c '. ../../oci/tp-env.sh >/dev/null; tp ps -q app'
++ a=9085a7eebc6a542e54a64493da04ae366847a922f65ce7567870217d8a952a94
++ terminal '. ../../oci/tp-env.sh >/dev/null; tp up -d --force-recreate --no-deps --wait app'
++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=local-build bash --noprofile --norc -c '. ../../oci/tp-env.sh >/dev/null; tp up -d --force-recreate --no-deps --wait app'
+ Container guildops-tp01-app-1 Recreate 
+ Container guildops-tp01-app-1 Recreated 
+ Container guildops-tp01-app-1 Starting 
+ Container guildops-tp01-app-1 Started 
+ Container guildops-tp01-app-1 Waiting 
+ Container guildops-tp01-app-1 Healthy 
+++ terminal '. ../../oci/tp-env.sh >/dev/null; tp ps -q app'
+++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=local-build bash --noprofile --norc -c '. ../../oci/tp-env.sh >/dev/null; tp ps -q app'
++ '[' 4bb77e20f3463f6f8241ad16eec685268ae84989c1ac74adf051399478aa3fa9 '!=' 9085a7eebc6a542e54a64493da04ae366847a922f65ce7567870217d8a952a94 ']'
++ badge
+++ curl -fsS -H @/tmp/tmp.vvjTmz2s2P http://127.0.0.1:18105/api/inventory
+++ jq -r '."badge-guilde"'
++ '[' 1 = 1 ']'
+rc=0

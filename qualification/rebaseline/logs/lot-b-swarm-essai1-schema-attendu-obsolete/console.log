@@ -1,0 +1,125 @@
+== [1] preflight (CA-B1)
+   -> PASS
+== [2] moteur-dedie (CA-B1)
+   -> PASS
+== [3] swarm-init-mono-noeud (CA-B1)
+   -> PASS
+== [4] images-par-digest (CA-B1)
+   -> PASS
+== [5] secret-externe (CA-B1)
+   -> PASS
+== [6] base-prete (CA-B2)
+   -> PASS
+== [7] app-1-replique-stable (CA-B2)
+   -> PASS
+== [8] secret-hors-spec-et-journaux (CA-B1)
+   -> PASS
+== [9] isolement-ingress (CA-B1)
+   -> PASS
+== [10] relais-loopback-guide (CA-B1)
+   -> PASS
+== [11] acces-navigateur-loopback (CA-B1)
+   -> PASS
+== [12] navigateur-3d-1-replique (CA-B2)
+   -> PASS
+== [13] passage-1-a-3 (CA-B2)
+   -> PASS
+== [14] navigateur-2d-3-repliques (CA-B2)
+   -> PASS
+== [15] acces-navigateur-ferme (CA-B1)
+   -> PASS
+== [16] phase1-destruction (CA-B5)
+   -> PASS
+== [17] base-neuve (CA-B2)
+   -> PASS
+== [18] demarrage-simultane-3-repliques (CA-B2)
+   -> FAIL(rc=1)
+== [19] connexions-pg-3-repliques (CA-B2)
+   -> PASS
+== [20] invariant-creation (CA-B3)
+   -> PASS
+== [21] invariant-lecture-3-repliques (CA-B3)
+   -> PASS
+== [22] invariant-concurrence-paires (CA-B3)
+   -> PASS
+== [23] charge-1-replique-essai1 (CA-B3)
+   -> PASS
+== [24] charge-3-repliques-essai1 (CA-B3)
+   -> PASS
+== [25] charge-1-replique-essai2 (CA-B3)
+   -> PASS
+== [26] charge-3-repliques-essai2 (CA-B3)
+   -> PASS
+== [27] charge-1-replique-essai3 (CA-B3)
+   -> PASS
+== [28] charge-3-repliques-essai3 (CA-B3)
+   -> PASS
+== [29] charge-analyse-1-vs-3 (CA-B3)
+   -> PASS
+== [30] invariant-apres-charge (CA-B3)
+   -> PASS
+== [31] sonde-demarree (CA-B3)
+   -> PASS
+== [32] update-a-vers-b (CA-B4)
+   -> PASS
+== [33] invariant-apres-update (CA-B4)
+   -> PASS
+== [34] rollback-vers-a (CA-B4)
+   -> PASS
+== [35] invariant-apres-rollback (CA-B4)
+   -> PASS
+== [36] echec-et-rollback-automatique (CA-B4)
+   -> PASS
+== [37] invariant-apres-rollback-auto (CA-B4)
+   -> PASS
+== [38] concurrence-apres-rollback-auto (CA-B4)
+   -> PASS
+== [39] sonde-analyse (CA-B3)
+   -> PASS
+== [40] grep-anti-secret (CA-B1)
+   -> PASS
+== [41] nettoyage-complet (CA-B5)
+   -> PASS
+
+n   controle                         critere  statut      duree_s  journal
+1   preflight                        CA-B1    PASS        0        01-preflight.log
+2   moteur-dedie                     CA-B1    PASS        2        02-moteur-dedie.log
+3   swarm-init-mono-noeud            CA-B1    PASS        1        03-swarm-init-mono-noeud.log
+4   images-par-digest                CA-B1    PASS        121      04-images-par-digest.log
+5   secret-externe                   CA-B1    PASS        0        05-secret-externe.log
+6   base-prete                       CA-B2    PASS        32       06-base-prete.log
+7   app-1-replique-stable            CA-B2    PASS        63       07-app-1-replique-stable.log
+8   secret-hors-spec-et-journaux     CA-B1    PASS        2        08-secret-hors-spec-et-journaux.log
+9   isolement-ingress                CA-B1    PASS        53       09-isolement-ingress.log
+10  relais-loopback-guide            CA-B1    PASS        2        10-relais-loopback-guide.log
+11  acces-navigateur-loopback        CA-B1    PASS        1        11-acces-navigateur-loopback.log
+12  navigateur-3d-1-replique         CA-B2    PASS        6        12-navigateur-3d-1-replique.log
+13  passage-1-a-3                    CA-B2    PASS        27       13-passage-1-a-3.log
+14  navigateur-2d-3-repliques        CA-B2    PASS        2        14-navigateur-2d-3-repliques.log
+15  acces-navigateur-ferme           CA-B1    PASS        1        15-acces-navigateur-ferme.log
+16  phase1-destruction               CA-B5    PASS        7        16-phase1-destruction.log
+17  base-neuve                       CA-B2    PASS        28       17-base-neuve.log
+18  demarrage-simultane-3-repliques  CA-B2    FAIL(rc=1)  29       18-demarrage-simultane-3-repliques.log
+19  connexions-pg-3-repliques        CA-B2    PASS        1        19-connexions-pg-3-repliques.log
+20  invariant-creation               CA-B3    PASS        1        20-invariant-creation.log
+21  invariant-lecture-3-repliques    CA-B3    PASS        2        21-invariant-lecture-3-repliques.log
+22  invariant-concurrence-paires     CA-B3    PASS        3        22-invariant-concurrence-paires.log
+23  charge-1-replique-essai1         CA-B3    PASS        23       23-charge-1-replique-essai1.log
+24  charge-3-repliques-essai1        CA-B3    PASS        30       24-charge-3-repliques-essai1.log
+25  charge-1-replique-essai2         CA-B3    PASS        23       25-charge-1-replique-essai2.log
+26  charge-3-repliques-essai2        CA-B3    PASS        30       26-charge-3-repliques-essai2.log
+27  charge-1-replique-essai3         CA-B3    PASS        23       27-charge-1-replique-essai3.log
+28  charge-3-repliques-essai3        CA-B3    PASS        29       28-charge-3-repliques-essai3.log
+29  charge-analyse-1-vs-3            CA-B3    PASS        0        29-charge-analyse-1-vs-3.log
+30  invariant-apres-charge           CA-B3    PASS        1        30-invariant-apres-charge.log
+31  sonde-demarree                   CA-B3    PASS        12       31-sonde-demarree.log
+32  update-a-vers-b                  CA-B4    PASS        53       32-update-a-vers-b.log
+33  invariant-apres-update           CA-B4    PASS        2        33-invariant-apres-update.log
+34  rollback-vers-a                  CA-B4    PASS        38       34-rollback-vers-a.log
+35  invariant-apres-rollback         CA-B4    PASS        1        35-invariant-apres-rollback.log
+36  echec-et-rollback-automatique    CA-B4    PASS        29       36-echec-et-rollback-automatique.log
+37  invariant-apres-rollback-auto    CA-B4    PASS        1        37-invariant-apres-rollback-auto.log
+38  concurrence-apres-rollback-auto  CA-B4    PASS        3        38-concurrence-apres-rollback-auto.log
+39  sonde-analyse                    CA-B3    PASS        3        39-sonde-analyse.log
+40  grep-anti-secret                 CA-B1    PASS        1        40-grep-anti-secret.log
+41  nettoyage-complet                CA-B5    PASS        8        41-nettoyage-complet.log

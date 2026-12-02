@@ -1,0 +1,10 @@
+docker swarm init --advertise-addr 127.0.0.1 --listen-addr 127.0.0.1:2377 : OK (sortie masquée, elle contient le jeton de jonction)
+swarm=active manager=true noeuds=1 managers=1 adresse=127.0.0.1
+infal105-b-dind statut=Ready disponibilité=Active manager=Leader moteur=29.10.1
+## écoutes dans l'espace réseau du moteur dédié (pas sur l'hôte)
+tcp        0      0 127.0.0.1:7946          0.0.0.0:*               LISTEN      
+tcp        0      0 127.0.0.1:2377          0.0.0.0:*               LISTEN      
+tcp        0      0 :::2376                 :::*                    LISTEN      
+udp        0      0 0.0.0.0:4789            0.0.0.0:*                           
+udp        0      0 127.0.0.1:7946          0.0.0.0:*                           
+pile homonyme « guildops » : []

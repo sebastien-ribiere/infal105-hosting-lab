@@ -1,0 +1,424 @@
+
+> mmo-guildops@0.0.1 test
+> node --test --test-concurrency=1
+
+TAP version 13
+# Subtest: chapeau : définition — mêmes types d’action que le golem, objets connus, titre d’origine
+ok 1 - chapeau : définition — mêmes types d’action que le golem, objets connus, titre d’origine
+  ---
+  duration_ms: 1.234207
+  type: 'test'
+  ...
+# Subtest: chapeau : parcours complet dans l’ordre, chapeau gagné puis retiré, insigne unique
+ok 2 - chapeau : parcours complet dans l’ordre, chapeau gagné puis retiré, insigne unique
+  ---
+  duration_ms: 2.031232
+  type: 'test'
+  ...
+# Subtest: chapeau : refus hors ordre, mauvaise cible, contrat non accepté — sans mutation
+ok 3 - chapeau : refus hors ordre, mauvaise cible, contrat non accepté — sans mutation
+  ---
+  duration_ms: 0.445159
+  type: 'test'
+  ...
+# Subtest: chapeau : livraison sans objet en poche → refus, état et inventaire inchangés
+ok 4 - chapeau : livraison sans objet en poche → refus, état et inventaire inchangés
+  ---
+  duration_ms: 0.204066
+  type: 'test'
+  ...
+# Subtest: chapeau : rejeu idempotent de chaque étape, autre clé sans second chapeau ni second insigne
+ok 5 - chapeau : rejeu idempotent de chaque étape, autre clé sans second chapeau ni second insigne
+  ---
+  duration_ms: 0.682203
+  type: 'test'
+  ...
+# Subtest: chapeau : joueurs indépendants, chapeau décroché et rendu pour ce joueur seulement
+ok 6 - chapeau : joueurs indépendants, chapeau décroché et rendu pour ce joueur seulement
+  ---
+  duration_ms: 0.646731
+  type: 'test'
+  ...
+# Subtest: chapeau et golem en cours ensemble : progressions indépendantes
+ok 7 - chapeau et golem en cours ensemble : progressions indépendantes
+  ---
+  duration_ms: 0.302987
+  type: 'test'
+  ...
+# Subtest: HTTP : contrat chapeau par les routes existantes, étiquette de métrique bornée
+ok 8 - HTTP : contrat chapeau par les routes existantes, étiquette de métrique bornée
+  ---
+  duration_ms: 42.750206
+  type: 'test'
+  ...
+# Subtest: décor : chaque famille a un GLB servi et un manifeste ; chaque objet posé existe dans son kit
+ok 9 - décor : chaque famille a un GLB servi et un manifeste ; chaque objet posé existe dans son kit
+  ---
+  duration_ms: 0.782597
+  type: 'test'
+  ...
+# Subtest: décor : rien de haut sur une case libre, ni devant la zone jouable ; rien sur chemin ou personnage
+ok 10 - décor : rien de haut sur une case libre, ni devant la zone jouable ; rien sur chemin ou personnage
+  ---
+  duration_ms: 0.424477
+  type: 'test'
+  ...
+# Subtest: décor : déterministe et sans effet sur la carte ni les collisions
+ok 11 - décor : déterministe et sans effet sur la carte ni les collisions
+  ---
+  duration_ms: 2.008007
+  type: 'test'
+  ...
+# Subtest: quête, récompense, replay, isolation
+ok 12 - quête, récompense, replay, isolation
+  ---
+  duration_ms: 1.87958
+  type: 'test'
+  ...
+# Subtest: validation et état volatile explicite
+ok 13 - validation et état volatile explicite
+  ---
+  duration_ms: 0.349382
+  type: 'test'
+  ...
+# Subtest: GLB des figurines : un maillage, un matériau mat, une texture, budget docs/22, sans extension
+ok 14 - GLB des figurines : un maillage, un matériau mat, une texture, budget docs/22, sans extension
+  ---
+  duration_ms: 4.898356
+  type: 'test'
+  ...
+# Subtest: les figurines correspondent à des personnages présents sur la carte
+ok 15 - les figurines correspondent à des personnages présents sur la carte
+  ---
+  duration_ms: 0.143155
+  type: 'test'
+  ...
+# Subtest: les douze membres de la guilde ont leur figurine et leur portrait, tables concordantes
+ok 16 - les douze membres de la guilde ont leur figurine et leur portrait, tables concordantes
+  ---
+  duration_ms: 0.535357
+  type: 'test'
+  ...
+# Subtest: GLB et portraits servis localement avec le bon type ; rien d’autre dans /portraits
+ok 17 - GLB et portraits servis localement avec le bon type ; rien d’autre dans /portraits
+  ---
+  duration_ms: 67.623791
+  type: 'test'
+  ...
+# Subtest: héritage : 12 personnages, champs narratifs seulement, IDs uniques
+ok 18 - héritage : 12 personnages, champs narratifs seulement, IDs uniques
+  ---
+  duration_ms: 1.169953
+  type: 'test'
+  ...
+# Subtest: héritage : 20 contrats en lecture seule, sans règle chiffrée ni quête jouable
+ok 19 - héritage : 20 contrats en lecture seule, sans règle chiffrée ni quête jouable
+  ---
+  duration_ms: 0.962802
+  type: 'test'
+  ...
+# Subtest: héritage : les douze membres sont au village (maître de guilde, Gérard, Alice et Archibald cibles, huit habitants)
+ok 20 - héritage : les douze membres sont au village (maître de guilde, Gérard, Alice et Archibald cibles, huit habitants)
+  ---
+  duration_ms: 0.284051
+  type: 'test'
+  ...
+# Subtest: HTTP : modules narratifs servis en liste blanche, welcome inchangé, seules les quêtes implémentées exposées
+ok 21 - HTTP : modules narratifs servis en liste blanche, welcome inchangé, seules les quêtes implémentées exposées
+  ---
+  duration_ms: 32.812283
+  type: 'test'
+  ...
+# Subtest: HTTP: parcours joueur et reconnexion dans le même processus
+ok 22 - HTTP: parcours joueur et reconnexion dans le même processus
+  ---
+  duration_ms: 34.507554
+  type: 'test'
+  ...
+# Subtest: HTTP: /metrics compte requêtes, statuts et durées, étiquettes bornées
+ok 23 - HTTP: /metrics compte requêtes, statuts et durées, étiquettes bornées
+  ---
+  duration_ms: 9.596356
+  type: 'test'
+  ...
+# Subtest: pont : définition — mêmes types d’action et effets que golem et chapeau, titre d’origine
+ok 24 - pont : définition — mêmes types d’action et effets que golem et chapeau, titre d’origine
+  ---
+  duration_ms: 2.161775
+  type: 'test'
+  ...
+# Subtest: pont : parcours complet dans l’ordre, lot gagné puis consommé, insigne unique
+ok 25 - pont : parcours complet dans l’ordre, lot gagné puis consommé, insigne unique
+  ---
+  duration_ms: 1.242772
+  type: 'test'
+  ...
+# Subtest: pont : réparation sans lot refusée, hors ordre refusé, contrat non accepté — sans mutation
+ok 26 - pont : réparation sans lot refusée, hors ordre refusé, contrat non accepté — sans mutation
+  ---
+  duration_ms: 0.502359
+  type: 'test'
+  ...
+# Subtest: pont : réparation à la bonne étape mais lot absent → refus, état et inventaire inchangés
+ok 27 - pont : réparation à la bonne étape mais lot absent → refus, état et inventaire inchangés
+  ---
+  duration_ms: 0.164451
+  type: 'test'
+  ...
+# Subtest: pont : rejeu idempotent de chaque étape, autre clé sans second lot ni second insigne
+ok 28 - pont : rejeu idempotent de chaque étape, autre clé sans second lot ni second insigne
+  ---
+  duration_ms: 0.689422
+  type: 'test'
+  ...
+# Subtest: pont : apparence silencieuse pour ce joueur seulement, aucune cible ne bouge
+ok 29 - pont : apparence silencieuse pour ce joueur seulement, aucune cible ne bouge
+  ---
+  duration_ms: 0.63577
+  type: 'test'
+  ...
+# Subtest: pont : enjambe la mare sans changer de collision, hors trajet d’accueil, cibles atteignables
+ok 30 - pont : enjambe la mare sans changer de collision, hors trajet d’accueil, cibles atteignables
+  ---
+  duration_ms: 1.254705
+  type: 'test'
+  ...
+# Subtest: pont, chapeau et golem en cours ensemble : progressions indépendantes
+ok 31 - pont, chapeau et golem en cours ensemble : progressions indépendantes
+  ---
+  duration_ms: 0.332991
+  type: 'test'
+  ...
+# Subtest: HTTP : contrat pont par les routes existantes, GLB servi, étiquette de métrique bornée
+ok 32 - HTTP : contrat pont par les routes existantes, GLB servi, étiquette de métrique bornée
+  ---
+  duration_ms: 44.158949
+  type: 'test'
+  ...
+# Subtest: PostgreSQL chapeau : un seul chapeau et un seul insigne malgré la concurrence, deux instances
+ok 33 - PostgreSQL chapeau : un seul chapeau et un seul insigne malgré la concurrence, deux instances
+  ---
+  duration_ms: 294.177566
+  type: 'test'
+  ...
+# Subtest: PostgreSQL chapeau : refus sans écriture, reprise après redémarrage, voisin intact
+ok 34 - PostgreSQL chapeau : refus sans écriture, reprise après redémarrage, voisin intact
+  ---
+  duration_ms: 354.439232
+  type: 'test'
+  ...
+# Subtest: PostgreSQL pont : un seul lot et un seul insigne malgré la concurrence, deux instances
+ok 35 - PostgreSQL pont : un seul lot et un seul insigne malgré la concurrence, deux instances
+  ---
+  duration_ms: 243.188768
+  type: 'test'
+  ...
+# Subtest: PostgreSQL pont : réparation sans lot sans écriture, reprise après redémarrage, voisin intact
+ok 36 - PostgreSQL pont : réparation sans lot sans écriture, reprise après redémarrage, voisin intact
+  ---
+  duration_ms: 142.186809
+  type: 'test'
+  ...
+# Subtest: PostgreSQL golem : concurrence sur gain, consommation et récompense, deux instances
+ok 37 - PostgreSQL golem : concurrence sur gain, consommation et récompense, deux instances
+  ---
+  duration_ms: 217.490752
+  type: 'test'
+  ...
+# Subtest: PostgreSQL golem : refus sans écriture, joueurs indépendants, reprise au milieu après redémarrage
+ok 38 - PostgreSQL golem : refus sans écriture, joueurs indépendants, reprise au milieu après redémarrage
+  ---
+  duration_ms: 217.979946
+  type: 'test'
+  ...
+# Database pool: 57P01
+# Database pool: 57P01
+# Subtest: PostgreSQL : migration depuis une base M1b existante, sans perte welcome ni inventaire
+ok 39 - PostgreSQL : migration depuis une base M1b existante, sans perte welcome ni inventaire
+  ---
+  duration_ms: 419.787557
+  type: 'test'
+  ...
+# Subtest: PostgreSQL : deux instances, concurrence, idempotence et reconnexion
+ok 40 - PostgreSQL : deux instances, concurrence, idempotence et reconnexion
+  ---
+  duration_ms: 353.405621
+  type: 'test'
+  ...
+# Subtest: définitions : forme contrôlée, cibles sur la grille, hors trajet historique
+ok 41 - définitions : forme contrôlée, cibles sur la grille, hors trajet historique
+  ---
+  duration_ms: 1.498935
+  type: 'test'
+  ...
+# Subtest: golem : parcours complet dans l’ordre, objets et insigne, welcome intact
+ok 42 - golem : parcours complet dans l’ordre, objets et insigne, welcome intact
+  ---
+  duration_ms: 1.884944
+  type: 'test'
+  ...
+# Subtest: golem : refus hors ordre, mauvaise cible, pièce manquante, contrat déjà pris — sans mutation
+ok 43 - golem : refus hors ordre, mauvaise cible, pièce manquante, contrat déjà pris — sans mutation
+  ---
+  duration_ms: 0.559508
+  type: 'test'
+  ...
+# Subtest: golem : pièce manquante à la réparation → refus, état et inventaire inchangés
+ok 44 - golem : pièce manquante à la réparation → refus, état et inventaire inchangés
+  ---
+  duration_ms: 0.200912
+  type: 'test'
+  ...
+# Subtest: golem : rejeu idempotent de chaque étape, autre clé sans second gain
+ok 45 - golem : rejeu idempotent de chaque étape, autre clé sans second gain
+  ---
+  duration_ms: 0.595043
+  type: 'test'
+  ...
+# Subtest: golem : joueurs indépendants
+ok 46 - golem : joueurs indépendants
+  ---
+  duration_ms: 0.325778
+  type: 'test'
+  ...
+# Subtest: HTTP : contrat welcome inchangé, golem par routes additives, refus explicites
+ok 47 - HTTP : contrat welcome inchangé, golem par routes additives, refus explicites
+  ---
+  duration_ms: 43.239949
+  type: 'test'
+  ...
+# Subtest: rendu : sélection explicite du renderer, valeur inconnue → défaut
+ok 48 - rendu : sélection explicite du renderer, valeur inconnue → défaut
+  ---
+  duration_ms: 0.63063
+  type: 'test'
+  ...
+# Subtest: rendu : (x, y) logique → (x, 0, z = y), une unité par case
+ok 49 - rendu : (x, y) logique → (x, 0, z = y), une unité par case
+  ---
+  duration_ms: 0.51543
+  type: 'test'
+  ...
+# Subtest: rendu : le chemin est décoratif, dans le plateau, hors PNJ et apparition incluse
+ok 50 - rendu : le chemin est décoratif, dans le plateau, hors PNJ et apparition incluse
+  ---
+  duration_ms: 0.332448
+  type: 'test'
+  ...
+# Subtest: rendu : la frame reflète l’état du contrôleur sans le modifier
+ok 51 - rendu : la frame reflète l’état du contrôleur sans le modifier
+  ---
+  duration_ms: 1.099424
+  type: 'test'
+  ...
+# Subtest: rendu : repère sur la cible de l’étape courante, golem réparé pour ce joueur seulement
+ok 52 - rendu : repère sur la cible de l’étape courante, golem réparé pour ce joueur seulement
+  ---
+  duration_ms: 0.413439
+  type: 'test'
+  ...
+# Subtest: HTTP : modules de rendu et Three.js servis localement, liste blanche stricte
+ok 53 - HTTP : modules de rendu et Three.js servis localement, liste blanche stricte
+  ---
+  duration_ms: 50.776376
+  type: 'test'
+  ...
+# Subtest: Seed : reset déterministe et réutilisable
+ok 54 - Seed : reset déterministe et réutilisable
+  ---
+  duration_ms: 289.867512
+  type: 'test'
+  ...
+# Subtest: percentile : rang le plus proche, valeurs connues
+ok 55 - percentile : rang le plus proche, valeurs connues
+  ---
+  duration_ms: 0.626432
+  type: 'test'
+  ...
+# Subtest: CSV : échappement des virgules, guillemets et retours à la ligne
+ok 56 - CSV : échappement des virgules, guillemets et retours à la ligne
+  ---
+  duration_ms: 0.18174
+  type: 'test'
+  ...
+# Subtest: garde de cible : locale/privée acceptée, publique refusée
+ok 57 - garde de cible : locale/privée acceptée, publique refusée
+  ---
+  duration_ms: 0.786012
+  type: 'test'
+  ...
+# Subtest: load : CSV et JSON cohérents sur un serveur réel
+ok 58 - load : CSV et JSON cohérents sur un serveur réel
+  ---
+  duration_ms: 109.650588
+  type: 'test'
+  ...
+# Subtest: load : serveur injoignable = erreurs mesurées, pas de plantage
+ok 59 - load : serveur injoignable = erreurs mesurées, pas de plantage
+  ---
+  duration_ms: 7.204662
+  type: 'test'
+  ...
+# Subtest: load : garde-fous (concurrence élevée, cible publique, option inconnue)
+ok 60 - load : garde-fous (concurrence élevée, cible publique, option inconnue)
+  ---
+  duration_ms: 0.364255
+  type: 'test'
+  ...
+# Subtest: probe : trois sondes par cycle, puis panne visible, puis reprise
+ok 61 - probe : trois sondes par cycle, puis panne visible, puis reprise
+  ---
+  duration_ms: 814.930884
+  type: 'test'
+  ...
+# Subtest: carte : carrée, légende connue, taille servie par l’API, cœur historique intact
+ok 62 - carte : carrée, légende connue, taille servie par l’API, cœur historique intact
+  ---
+  duration_ms: 1.133998
+  type: 'test'
+  ...
+# Subtest: carte : chaque personnage sur une case libre, un seul occupant par case
+ok 63 - carte : chaque personnage sur une case libre, un seul occupant par case
+  ---
+  duration_ms: 0.134089
+  type: 'test'
+  ...
+# Subtest: douze membres : un par fiche, chacun rejoint à pied depuis l’apparition
+ok 64 - douze membres : un par fiche, chacun rejoint à pied depuis l’apparition
+  ---
+  duration_ms: 4.099724
+  type: 'test'
+  ...
+# Subtest: aucune case n’est voisine de deux personnages ou d’un personnage et d’une cible de quête
+ok 65 - aucune case n’est voisine de deux personnages ou d’un personnage et d’une cible de quête
+  ---
+  duration_ms: 1.097968
+  type: 'test'
+  ...
+# Subtest: atelier de maintenance : emprise solide, seuil atteignable, enseigne nommée
+ok 66 - atelier de maintenance : emprise solide, seuil atteignable, enseigne nommée
+  ---
+  duration_ms: 0.79439
+  type: 'test'
+  ...
+# Subtest: rencontres : salutation, description et réplique additionnelle pour chacun des douze
+ok 67 - rencontres : salutation, description et réplique additionnelle pour chacun des douze
+  ---
+  duration_ms: 0.366583
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5076.832414
+---
+# tests 67
+# pass 67
+# fail 0
+# skipped 0
+OK code de sortie npm test = 0

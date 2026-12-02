@@ -1,0 +1,2 @@
+refusé : fichier d'état illisible (ENOENT)
+usage : invariant.mjs setup|verify|concurrent --target NOM=URL [...] [--state FICHIER] [--timeout-ms N]

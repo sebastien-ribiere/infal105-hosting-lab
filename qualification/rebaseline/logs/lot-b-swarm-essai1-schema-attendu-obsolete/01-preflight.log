@@ -1,0 +1,52 @@
+date_utc=2026-12-02T08:56:59Z run=eb27ec2a
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+docker hôte : client 29.9.3 / moteur 29.9.3 linux/amd64
+contexte docker : default
+moteur hôte : swarm=inactive (jamais modifié par la recette), stockage=overlay2
+node v22.22.1 ; Google Chrome 157.0.8103.38  ; jq-1.7 ; OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=b8108f5533c835d9f0a455b4c3c51e3f38b0b5bd
+OK scripts exécutés = HEAD du kit
+949ef947e59c981b92e216055f075e62790fcf9f37d1a5a24a91a518b94c6a8e  deploy/swarm/README.md
+500bbf486422394d26cca0557131d2c7c5c42669d31ac885b287f047454cca39  deploy/swarm/analyse-mesures.mjs
+cb0db6861a8bd43c588e67d801d9d66990312ba72d943bf7c6a4b3264f38b76d  deploy/swarm/recette.sh
+e59254b37116eb7cadd017716babd95c827cb8be8e5f20bec004368af0d4e358  deploy/swarm/relais-loopback.mjs
+20742e61969b2ad139445aacc14efaba3d472a74254fb6cbe391ffa63d961af7  deploy/swarm/stack.yaml
+a72dd209811a745f78d766833eb5475da0a7aa66193b054cd34d7fbb2e79b866  guildops.lock.json
+4f093558ca76b02a75db7c9c6415394fe66213b4311ceb5869361e562b652d06  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+be3b9e5fb32d9443ba7d2240cb7cf0429ccbe9a93c0f81970ddd53b66252736d  oci/lock.mjs
+ddb9867395bfaa5a1c878f07bf37a54bee52f5c545c65e6ff7b1906a5ee72839  oci/tp-env.sh
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+34259f488860304bf6a3f6293f552155076b51b57589943d74a8aee87b940ccb  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+OK  commit: 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1 (attendu 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+GUILDOPS_COMMIT=4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+GUILDOPS_IMAGE_REPO=infal105-registry:5000/infal105/guildops-mmo
+GUILDOPS_IMAGE_SOURCE=override
+GUILDOPS_IMAGE_A=infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+GUILDOPS_IMAGE_B=infal105-registry:5000/infal105/guildops-mmo@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+DIND_IMAGE=docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+OK aucun conteneur, volume ni réseau « infal105-b »
+ports 18110-18119 libres
+registre de labo : /infal105-registry running
+{"name":"infal105/guildops-mmo","tags":["infal105-a","infal105-b"]}
+
+image du moteur dédié présente : docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
+modules noyau de l'hôte (avant) :
+ip_vs_rr               12288  0
+xt_ipvs                16384  0
+ip_vs                 225280  3 ip_vs_rr,xt_ipvs
+vxlan                 159744  0

@@ -1,0 +1,14 @@
+  | ERREUR TP — le fichier des références d’images est absent : /tmp/tmp.RULeFMfdvv/kit/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+  |     puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — le fichier des références d’images est absent : /tmp/tmp.RULeFMfdvv/kit/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+  |     puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

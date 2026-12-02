@@ -1,0 +1,4 @@
++ tp00
++ mkdir -p <racine>/work
++ printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n'
+rc=0

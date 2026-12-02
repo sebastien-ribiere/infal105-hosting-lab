@@ -1,0 +1,13 @@
+n	controle	statut	duree_s	journal
+1	environnement	PASS	1	01-environnement.log
+2	configuration-epinglee	PASS	0	02-configuration-epinglee.log
+3	demarrage	FAIL(rc=1)	97	03-demarrage.log
+4	controles-reseau-tls-conteneurs	FAIL(rc=1)	3	04-controles-reseau-tls-conteneurs.log
+5	navigateur-3d-frontal	FAIL(rc=1)	61	05-navigateur-3d-frontal.log
+6	navigateur-2d-frontal	FAIL(rc=1)	61	06-navigateur-2d-frontal.log
+7	invariant-avant-recreation	FAIL(rc=1)	0	07-invariant-avant-recreation.log
+8	recreation-app	FAIL(rc=1)	1	08-recreation-app.log
+9	invariant-apres-recreation	FAIL(rc=1)	0	09-invariant-apres-recreation.log
+10	journaux	FAIL(rc=1)	0	10-journaux.log
+11	destruction	PASS	1	11-destruction.log
+12	hygiene-preuves	FAIL(rc=1)	0	12-hygiene-preuves.log

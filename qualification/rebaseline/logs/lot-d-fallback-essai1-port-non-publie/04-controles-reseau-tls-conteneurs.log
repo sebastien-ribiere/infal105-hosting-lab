@@ -1,0 +1,39 @@
+ infal105-d-hebergeur-proxy-1 Copying infal105-d-hebergeur-proxy-1:/data/caddy/pki/authorities/local/root.crt to <racine>/qualification/lot-d/work/fallback/hebergeur-root.crt
+ infal105-d-hebergeur-proxy-1 Copied infal105-d-hebergeur-proxy-1:/data/caddy/pki/authorities/local/root.crt to <racine>/qualification/lot-d/work/fallback/hebergeur-root.crt
+subject=CN = Caddy Local Authority - 2026 ECC Root
+notAfter=Oct 10 09:02:56 2036 GMT
+app 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad Up 6 seconds (healthy) 8080/tcp
+db postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 Up 10 seconds (healthy) 5432/tcp
+proxy caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d Up Less than a second 80/tcp, 443/tcp, 2019/tcp, 443/udp, 127.0.0.1:18130->18130/tcp
+OK 3 images par digest (proxy, app, db)
+proxy ports={"18130/tcp":[{"HostIp":"127.0.0.1","HostPort":"18130"}]}
+app ports={}
+db ports={}
+OK seul le frontal publié, sur 127.0.0.1:18130
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+OK écoute hôte uniquement sur le loopback
+KO HTTP clair sur le port HTTPS -> 400
+TLS strict sans CA : rc curl=7
+KO TLS strict sans CA locale refusé (curl 60)
+KO HTTPS avec la CA exportée -> readyz 200
+nom d'hôte non couvert par le certificat : rc curl=7
+OK nom d'hôte hors certificat refusé (même CA)
+KO en-têtes de sécurité du frontal (HSTS, nosniff, sans Server)
+KO /metrics public -> 404
+guildops_storage_ready{storage="postgresql"} 1
+OK /metrics interne disponible (client du réseau privé front)
+db depuis front : ENOTFOUND
+verdict sonde : rc=10
+OK base injoignable depuis le réseau front
+OK aucune sortie réseau (sonde rc=1 : refus/injoignable ou délai)
+OK base sans sortie réseau (sonde exécutée prouvée)
+réseaux : infal105-d-hebergeur_front internal=false infal105-d-hebergeur_back internal=true
+OK réseau back interne (sans route sortante)
+proxy rootfs_ro=true cap_drop=[ALL] cap_add=[CAP_NET_BIND_SERVICE] user= secopt=[no-new-privileges:true] mem=134217728 cpus=500000000
+app rootfs_ro=true cap_drop=[ALL] cap_add=<no value> user=node secopt=[no-new-privileges:true] mem=268435456 cpus=1000000000
+db rootfs_ro=false cap_drop=<no value> cap_add=<no value> user= secopt=<no value> mem=536870912 cpus=1000000000
+OK /app en lecture seule (Read-only file system)
+OK app : rootfs RO, CapDrop ALL, no-new-privileges, uid node(1000)
+OK proxy : rootfs RO, CapDrop ALL + NET_BIND_SERVICE seul, no-new-privileges
+OK quotas mémoire appliqués (proxy 128M, app 256M, db 512M)
+db : système de fichiers inscriptible, capacités par défaut (configuration du jeu, limite consignée)

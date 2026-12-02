@@ -1,0 +1,26 @@
+Échec PROVOQUÉ par une configuration de déploiement identifiée et réversible (le jeu n'est pas modifié) :
+  docker service update --image $GUILDOPS_IMAGE_B --health-cmd 'exit 1' --health-interval 2s --health-retries 2 --health-start-period 0s guildops_app
+Attendu : la nouvelle tâche ne devient jamais saine -> failure_action=rollback -> retour automatique à la spec précédente.
+guildops_app
+rollback: update rolled back due to failure or early termination of task z5geh595b6ff20zx7xl2qr56h
+verify: Service guildops_app converged
+code retour de docker service update : 0
+état final : rollback_completed en 28 s ; message : rollback completed
+healthcheck d'origine rétabli : oui ; aucun rollback manuel relancé
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Running Running 50 seconds ago 
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de desired=Shutdown Shutdown 31 seconds ago 
+guildops_app.1 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Shutdown Shutdown about a minute ago 
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Shutdown Shutdown 18 seconds ago 
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de desired=Shutdown Complete 20 seconds ago 
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Running Running about a minute ago 
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de desired=Shutdown Shutdown 58 seconds ago 
+guildops_app.2 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Shutdown Shutdown about a minute ago 
+guildops_app.3 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Running Running 55 seconds ago 
+guildops_app.3 infal105-registry:5000/infal105/guildops-mmo@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de desired=Shutdown Shutdown 52 seconds ago 
+guildops_app.3 infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad desired=Shutdown Shutdown about a minute ago 
+spec=infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad | état=rollback_completed | rollback completed
+répliques : 3/3
+## image effectivement utilisée par chaque tâche en cours (référence, ID local, label de révision)
+/guildops_app.1.t5btx1nkhphfyiefrfsmv5vjg infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a
+/guildops_app.3.okcflh7jjbe9i2h9d5vw9cn6d infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a
+/guildops_app.2.obxvirb5nwvrmbse41v8rinpz infal105-registry:5000/infal105/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad révision=a

@@ -1,0 +1,10 @@
+  | ERREUR TP — TP_MODE invalide : « qualifie ». Valeurs acceptées : qualified, local-build.
+  |   Correction :
+  |     export TP_MODE=qualified      # ou : export TP_MODE=local-build, selon la consigne du formateur
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — TP_MODE invalide : « qualifie ». Valeurs acceptées : qualified, local-build.
+  |   Correction :
+  |     export TP_MODE=qualified      # ou : export TP_MODE=local-build, selon la consigne du formateur
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

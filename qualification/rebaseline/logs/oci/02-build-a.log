@@ -1,0 +1,121 @@
+OK  commit: 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1 (attendu 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+#0 building with "infal105-rb-builder" instance using docker-container driver
+
+#1 [internal] load remote build context
+#1 DONE 0.7s
+
+#1 [internal] load remote build context
+#1 DONE 0.7s
+
+#2 copy /context /
+#2 DONE 0.1s
+
+#3 [context node:22-bookworm-slim] load metadata for node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#3 DONE 4.2s
+
+#4 [context node:22-bookworm-slim] node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#4 resolve docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb done
+#4 sha256:6ab344e3c84533fcae757b7e9524cd91782fb54b556b1c646fbed525c778fb21 0B / 445B 0.2s
+#4 sha256:f1ba352bd2d94c2e4431afde1b4b13e4769ae9d655d8008a076f5098a62a08e1 0B / 1.71MB 0.2s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 0B / 49.90MB 0.2s
+#4 sha256:a91b0b7a87666b52e2c664aeb242d0c929b898fe8c4bc5ee8493095c175dd00a 0B / 3.31kB 0.2s
+#4 sha256:6ab344e3c84533fcae757b7e9524cd91782fb54b556b1c646fbed525c778fb21 445B / 445B 0.5s done
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 0B / 28.25MB 0.2s
+#4 sha256:a91b0b7a87666b52e2c664aeb242d0c929b898fe8c4bc5ee8493095c175dd00a 3.31kB / 3.31kB 1.4s done
+#4 sha256:f1ba352bd2d94c2e4431afde1b4b13e4769ae9d655d8008a076f5098a62a08e1 1.05MB / 1.71MB 3.2s
+#4 sha256:f1ba352bd2d94c2e4431afde1b4b13e4769ae9d655d8008a076f5098a62a08e1 1.71MB / 1.71MB 3.8s done
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 2.10MB / 28.25MB 3.9s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 3.15MB / 49.90MB 5.1s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 4.19MB / 28.25MB 6.0s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 6.29MB / 49.90MB 7.7s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 6.29MB / 28.25MB 8.3s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 9.44MB / 49.90MB 10.1s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 8.39MB / 28.25MB 9.8s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 10.49MB / 28.25MB 11.4s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 12.58MB / 49.90MB 12.6s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 12.58MB / 28.25MB 13.2s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 14.68MB / 28.25MB 14.7s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 15.73MB / 49.90MB 15.3s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 16.78MB / 28.25MB 16.1s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 18.87MB / 49.90MB 17.0s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 18.87MB / 28.25MB 17.4s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 22.02MB / 49.90MB 19.7s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 20.97MB / 28.25MB 19.7s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 25.17MB / 49.90MB 23.3s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 23.07MB / 28.25MB 23.3s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 25.17MB / 28.25MB 24.6s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 28.31MB / 49.90MB 25.2s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 27.26MB / 28.25MB 25.8s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 31.46MB / 49.90MB 26.7s
+#4 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 26.4s done
+#4 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4
+#4 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 0.6s done
+#4 extracting sha256:a91b0b7a87666b52e2c664aeb242d0c929b898fe8c4bc5ee8493095c175dd00a 0.0s done
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 34.60MB / 49.90MB 27.9s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 37.75MB / 49.90MB 28.8s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 40.89MB / 49.90MB 29.4s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 44.04MB / 49.90MB 30.8s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 47.19MB / 49.90MB 32.0s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 49.90MB / 49.90MB 32.6s
+#4 sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 49.90MB / 49.90MB 32.6s done
+#4 extracting sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79
+#4 extracting sha256:39c6e77e2b8aaac8c41e361d47146661fa582ed40100519f225c9ad04fe27c79 0.8s done
+#4 DONE 33.4s
+
+#4 [context node:22-bookworm-slim] node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#4 extracting sha256:f1ba352bd2d94c2e4431afde1b4b13e4769ae9d655d8008a076f5098a62a08e1 0.0s done
+#4 extracting sha256:6ab344e3c84533fcae757b7e9524cd91782fb54b556b1c646fbed525c778fb21 done
+#4 DONE 33.5s
+
+#5 [1/7] WORKDIR /app
+#5 DONE 0.1s
+
+#6 [2/7] COPY --chown=node:node package*.json ./
+#6 DONE 0.0s
+
+#7 [3/7] RUN npm ci --omit=dev --ignore-scripts
+#7 1.521 
+#7 1.521 added 15 packages, and audited 16 packages in 1s
+#7 1.522 
+#7 1.522 found 0 vulnerabilities
+#7 1.522 npm notice
+#7 1.522 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#7 1.522 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#7 1.522 npm notice To update run: npm install -g npm@12.2.3
+#7 1.522 npm notice
+#7 DONE 1.6s
+
+#8 [4/7] COPY --chown=node:node src ./src
+#8 DONE 0.0s
+
+#9 [5/7] COPY --chown=node:node public ./public
+#9 DONE 0.0s
+
+#10 [6/7] COPY --chown=node:node migrations ./migrations
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.7s done
+#11 rewriting layers with source-date-epoch 1795940184 (2026-11-29 08:16:24 +0000 UTC)
+#11 rewriting layers with source-date-epoch 1795940184 (2026-11-29 08:16:24 +0000 UTC) 1.5s done
+#11 exporting manifest sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad done
+#11 exporting config sha256:10a501f0252eb6a91ec78d6d02169dcd265ff54f34b5c458115f1697f69ef2ee done
+#11 exporting attestation manifest sha256:f022d5d844417b744176eb372dd325826db7f346a62e9172416274e711415cd1 0.0s done
+#11 exporting manifest list sha256:6e58a48647dfc212122afdc4a98384d271bb9e78b34be6100a5c7e0e9e88c913 done
+#11 pushing layers
+#11 pushing layers 0.2s done
+#11 pushing manifest for 127.0.0.1:5105/infal105/guildops-mmo-candidat:infal105-a@sha256:6e58a48647dfc212122afdc4a98384d271bb9e78b34be6100a5c7e0e9e88c913
+#11 pushing manifest for 127.0.0.1:5105/infal105/guildops-mmo-candidat:infal105-a@sha256:6e58a48647dfc212122afdc4a98384d271bb9e78b34be6100a5c7e0e9e88c913 0.0s done
+#11 DONE 2.5s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+index (image + attestation) : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:6e58a48647dfc212122afdc4a98384d271bb9e78b34be6100a5c7e0e9e88c913
+manifeste linux/amd64       : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+
+real	0m43,522s
+user	0m1,929s
+sys	0m0,788s

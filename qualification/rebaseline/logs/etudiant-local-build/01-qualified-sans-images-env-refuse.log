@@ -1,0 +1,53 @@
++ n1
++ TP_MODE=qualified
++ refus 'images d.images absent|références d’images est absent' terminal '. ../../oci/tp-env.sh; tp config --quiet'
++ local 'motif=images d.images absent|références d’images est absent'
++ shift
++ local o rc=0
+++ terminal '. ../../oci/tp-env.sh; tp config --quiet'
++ o='++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=qualified bash --noprofile --norc -c '\''. ../../oci/tp-env.sh; tp config --quiet'\''
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.'
++ rc=2
++ printf '%s\n' '++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=qualified bash --noprofile --norc -c '\''. ../../oci/tp-env.sh; tp config --quiet'\''
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.'
+++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=qualified bash --noprofile --norc -c '. ../../oci/tp-env.sh; tp config --quiet'
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+ERREUR TP — le fichier des références d’images est absent : <racine>/work/images.env (il est généré une fois, au TP00, en mode qualified).
+  Correction :
+    KIT=<racine>
+    mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+    puis exiger le verdict « VERDICT PASS » (DEGRADE ou KO : arrêter, ne pas modifier le verrou)
+  Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
++ '[' 2 '!=' 0 ']'
++ grep -Eq -- 'images d.images absent|références d’images est absent'
+rc=0

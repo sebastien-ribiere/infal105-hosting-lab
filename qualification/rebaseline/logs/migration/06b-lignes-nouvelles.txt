@@ -1,0 +1,2 @@
+quest_progress.count=0
+schema_migrations=001,002

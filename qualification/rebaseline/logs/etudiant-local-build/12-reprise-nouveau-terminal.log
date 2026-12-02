@@ -1,0 +1,19 @@
++ nouveau
++ local o
+++ terminal '. ../../oci/tp-env.sh; tp ps'
+++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=local-build bash --noprofile --norc -c '. ../../oci/tp-env.sh; tp ps'
++ o='Préflight TP : OK (mode local-build, checkout 4ea018b9ca4d, kit <racine>)
+NAME                  IMAGE                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+guildops-tp01-app-1   guildops-tp-local:baseline   "docker-entrypoint.s…"   app       10 seconds ago   Up 6 seconds (healthy)    127.0.0.1:18105->8080/tcp
+guildops-tp01-db-1    postgres:17-bookworm         "docker-entrypoint.s…"   db        10 seconds ago   Up 10 seconds (healthy)   5432/tcp'
++ printf '%s\n' 'Préflight TP : OK (mode local-build, checkout 4ea018b9ca4d, kit <racine>)
+NAME                  IMAGE                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+guildops-tp01-app-1   guildops-tp-local:baseline   "docker-entrypoint.s…"   app       10 seconds ago   Up 6 seconds (healthy)    127.0.0.1:18105->8080/tcp
+guildops-tp01-db-1    postgres:17-bookworm         "docker-entrypoint.s…"   db        10 seconds ago   Up 10 seconds (healthy)   5432/tcp'
+Préflight TP : OK (mode local-build, checkout 4ea018b9ca4d, kit <racine>)
+NAME                  IMAGE                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+guildops-tp01-app-1   guildops-tp-local:baseline   "docker-entrypoint.s…"   app       10 seconds ago   Up 6 seconds (healthy)    127.0.0.1:18105->8080/tcp
+guildops-tp01-db-1    postgres:17-bookworm         "docker-entrypoint.s…"   db        10 seconds ago   Up 10 seconds (healthy)   5432/tcp
++ grep -q 'Préflight TP : OK'
++ grep -q guildops-tp01
+rc=0

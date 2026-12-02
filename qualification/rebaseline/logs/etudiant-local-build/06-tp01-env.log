@@ -1,0 +1,12 @@
++ tp01_env
++ terminal '. ../../oci/tp-env.sh; echo env-ok'
++ env -i HOME=~ PATH=~/venv/bin:~/.bun/bin:~/.bun/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:~/.nvm/versions/node/v22.22.1/bin:~/.local/bin:~/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:~/.dotnet/tools:~/.lmstudio/bin:/usr/local/kubebuilder/bin:~/.local/bin:/usr/local/go/bin:~/go/bin:~/.lmstudio/bin:~/.pulumi/bin:~/.lmstudio/bin DOCKER_HOST=tcp://172.26.0.3:2376 DOCKER_TLS_VERIFY=1 DOCKER_CERT_PATH=<racine>/qualification/lot-a/work/moteur/certs TP_MODE=local-build bash --noprofile --norc -c '. ../../oci/tp-env.sh; echo env-ok'
+Préflight TP : OK (mode local-build, checkout 4ea018b9ca4d, kit <racine>)
+env-ok
++ umask 077
++ test -e .env
++ cp .env.example .env
++ chmod 600 .env
+++ openssl rand -hex 16
++ sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=<masqué>/; s/^APP_PORT=.*/APP_PORT=18105/' .env
+rc=0

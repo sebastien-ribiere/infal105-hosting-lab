@@ -1,0 +1,25 @@
+controle	statut	detail
+ancienne baseline démarre (schéma 001)	PASS	
+tables de la baseline = interactions,inventory,players	PASS	interactions,inventory,players
+id du PNJ lu depuis /api/world de la baseline	PASS	guildmaster
+joueur A a terminé la quête d'accueil sur l'ancienne baseline (récompense reçue)	PASS	badge-guilde
+empreinte d'intégrité source (script de la baseline)	PASS	9 lignes
+copie par pg_dump/pg_restore	PASS	
+copie identique à la source (empreintes)	PASS	
+candidate démarre sur base ancienne (migration auto)	PASS	
+schema_migrations = 001,002	PASS	001,002
+données conservées : empreintes baseline identiques après migration	PASS	
+script d'intégrité candidate ⊇ baseline (lignes absentes: 0)	PASS	
+ancien joueur A authentifié (token conservé)	PASS	
+récompense (1 × badge-guilde) et quête d'accueil terminée conservées pour A	PASS	
+rejeu de la clé d'idempotence ancienne : réponse stockée identique	PASS	
+GET /api/quests (B) : welcome,golem-de-maintenance,chapeau-du-maire,pont-qui-grince	PASS	
+ancien joueur accepte la quête golem (écrit quest_progress)	PASS	http 200
+redémarrage candidate sans erreur	PASS	
+second démarrage : empreintes inchangées	PASS	
+ancienne baseline démarre sur base migrée (schéma additif toléré)	PASS	
+ancien code lit un joueur migré	PASS	
+quest_progress conservée après retour du code ancien	PASS	lignes=1
+restauration de la sauvegarde pré-migration	PASS	
+base restaurée identique à la source d'avant migration	PASS	
+aucun script de migration inverse dans la candidate (non supportée, signalé)	PASS	

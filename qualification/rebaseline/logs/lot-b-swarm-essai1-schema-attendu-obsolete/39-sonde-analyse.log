@@ -1,0 +1,32 @@
+## sortie de la sonde
+Sonde terminée (comptes bruts, à interpréter) :
+┌─────────┬───────┬─────┬────────┬────────┐
+│ (index) │ total │ ok  │ failed │ p95_ms │
+├─────────┼───────┼─────┼────────┼────────┤
+│ healthz │ 554   │ 554 │ 0      │ 3.5    │
+│ readyz  │ 554   │ 554 │ 0      │ 3.86   │
+│ game    │ 554   │ 554 │ 0      │ 25.42  │
+└─────────┴───────┴─────┴────────┴────────┘
+## événements
+2026-12-02T09:06:04.348Z	sonde-active
+2026-12-02T09:06:14.360Z	update-a-b
+2026-12-02T09:07:06.924Z	apres-update
+2026-12-02T09:07:09.199Z	rollback
+2026-12-02T09:07:46.592Z	apres-rollback
+2026-12-02T09:07:48.967Z	echec-provoque
+2026-12-02T09:08:16.219Z	apres-echec
+2026-12-02T09:08:21.729Z	fin-sonde
+## par phase (route de jeu : n / erreurs / p50 / p95 / max ms / plus longue série d'échecs)
+phase                    mesures  game_n  game_err  p50    p95    max    serie_echecs  err_health+ready
+avant-premier-evenement  12       4       0         6.66   16.25  16.25  0             0
+sonde-active             120      40      0         12.29  14.53  14.87  0             0
+update-a-b               630      210     0         11.45  29.41  32.19  0             0
+apres-update             30       10      0         3.09   8.56   8.56   0             0
+rollback                 447      149     0         5.63   13.69  17.87  0             0
+apres-rollback           30       10      0         4.55   14.21  14.21  0             0
+echec-provoque           324      108     0         10.26  14.8   17.98  0             0
+apres-echec              66       22      0         4.5    12.76  17.63  0             0
+fin-sonde                3        1       0         1.84   1.84   1.84   0             0
+## erreurs (200 premières)
+connexions PostgreSQL clientes pendant la phase (échantillon 1 s) : max 5
+premier succès 2026-12-02T09:06:03.399Z < update 2026-12-02T09:06:14.360Z ; dernière mesure 2026-12-02T09:08:21.733Z > fin de l'échec provoqué 2026-12-02T09:08:16.219Z

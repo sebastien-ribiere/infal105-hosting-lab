@@ -1,0 +1,12 @@
++ contenu
++ local u=http://127.0.0.1:18105
++ curl -fsS http://127.0.0.1:18105/
++ grep -q 'canvas\|<script'
++ curl -fsS -o /dev/null -w '%{size_download}\n' http://127.0.0.1:18105/models/BLD_Village.glb
+3677928
++ curl -fsS -o /dev/null -w '%{size_download}\n' http://127.0.0.1:18105/portraits/clovis-scrum.webp
+3346
+++ curl -fsS -H @/tmp/tmp.vvjTmz2s2P http://127.0.0.1:18105/api/quests
+++ jq length
++ '[' 4 = 4 ']'
+rc=0

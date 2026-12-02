@@ -1,0 +1,14 @@
+  | ERREUR TP — /tmp/tmp.RULeFMfdvv/kit/work/images.env ne correspond plus au verrou courant (guildops.lock.json) : il désigne d’autres artefacts (baseline changée depuis sa génération ?).
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+  |     puis rejouer le préflight ; une pile déjà créée avec les anciennes images doit être traitée sur consigne du formateur (ne pas supprimer son volume)
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — /tmp/tmp.RULeFMfdvv/kit/work/images.env ne correspond plus au verrou courant (guildops.lock.json) : il désigne d’autres artefacts (baseline changée depuis sa génération ?).
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" && "$KIT/oci/verify-image.sh" a
+  |     puis rejouer le préflight ; une pile déjà créée avec les anciennes images doit être traitée sur consigne du formateur (ne pas supprimer son volume)
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

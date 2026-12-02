@@ -1,0 +1,10 @@
++ jouer
++ local u=http://127.0.0.1:18105 tok
++ set +x
++ '[' -s /tmp/tmp.vvjTmz2s2P ']'
++ curl -fsS -H @/tmp/tmp.vvjTmz2s2P -H 'Idempotency-Key: l-accept' -X POST http://127.0.0.1:18105/api/quests/welcome/accept
++ curl -fsS -H @/tmp/tmp.vvjTmz2s2P -H 'Idempotency-Key: l-talk' -X POST http://127.0.0.1:18105/api/interactions -d '{"action":"talk","target":"guildmaster"}'
+++ curl -fsS -H @/tmp/tmp.vvjTmz2s2P http://127.0.0.1:18105/api/inventory
+++ jq -r '."badge-guilde"'
++ '[' 1 = 1 ']'
+rc=0

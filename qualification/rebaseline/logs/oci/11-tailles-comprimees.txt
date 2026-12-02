@@ -1,0 +1,2 @@
+08-manifeste-cand-a : 11 calques, 100107011 octets comprimés
+10-manifeste-precedent-a : 11 calques, 89889721 octets comprimés

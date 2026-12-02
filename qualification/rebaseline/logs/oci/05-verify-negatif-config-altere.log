@@ -1,0 +1,10 @@
+OK verrou : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad (dépôt lab)
+OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+OK plateforme linux/amd64
+OK label revision = 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
+OK label infal105.revision = a
+OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+OK index -> manifeste linux/amd64 = sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+KO manifeste -> config sha256:10a501f0252eb6a91ec78d6d02169dcd265ff54f34b5c458115f1697f69ef2ee != sha256:00000000002eb6a91ec78d6d02169dcd265ff54f34b5c458115f1697f69ef2ee
+VERDICT KO artefact a

@@ -1,0 +1,7 @@
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+Warning: Ignoring extra certs from `<racine>/qualification/lot-d/work/fallback/hebergeur-root.crt`, load failed: error:80000002:system library::No such file or directory
+{"ts":"2026-12-02T09:10:40.375Z","cmd":"setup","check":"creation-personnage","target":"frontal","address":"127.0.0.1","ok":false,"status":0,"player_id":null}

@@ -1,0 +1,120 @@
+{
+  "executions": [
+    {
+      "fichier": "charge-r1-1.json",
+      "repliques": 1,
+      "debut": "2026-12-02T09:03:45.227Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 1144.9,
+      "p50_ms": 3.13,
+      "p95_ms": 8.46,
+      "p99_ms": 18.52,
+      "max_ms": 31.82,
+      "types_erreur": {}
+    },
+    {
+      "fichier": "charge-r1-2.json",
+      "repliques": 1,
+      "debut": "2026-12-02T09:04:38.027Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 1015.4,
+      "p50_ms": 3.99,
+      "p95_ms": 8.57,
+      "p99_ms": 19.96,
+      "max_ms": 30.45,
+      "types_erreur": {}
+    },
+    {
+      "fichier": "charge-r1-3.json",
+      "repliques": 1,
+      "debut": "2026-12-02T09:05:31.116Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 1223.5,
+      "p50_ms": 3.01,
+      "p95_ms": 6.5,
+      "p99_ms": 17.04,
+      "max_ms": 32.9,
+      "types_erreur": {}
+    },
+    {
+      "fichier": "charge-r3-1.json",
+      "repliques": 3,
+      "debut": "2026-12-02T09:04:14.679Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 970.8,
+      "p50_ms": 3.99,
+      "p95_ms": 9.5,
+      "p99_ms": 16.43,
+      "max_ms": 31.99,
+      "types_erreur": {}
+    },
+    {
+      "fichier": "charge-r3-2.json",
+      "repliques": 3,
+      "debut": "2026-12-02T09:05:07.713Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 1217.7,
+      "p50_ms": 2.94,
+      "p95_ms": 6.73,
+      "p99_ms": 17.54,
+      "max_ms": 33.13,
+      "types_erreur": {}
+    },
+    {
+      "fichier": "charge-r3-3.json",
+      "repliques": 3,
+      "debut": "2026-12-02T09:06:00.372Z",
+      "requetes": 250,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_req_s": 1114.8,
+      "p50_ms": 3.43,
+      "p95_ms": 8.92,
+      "p99_ms": 16.36,
+      "max_ms": 33.67,
+      "types_erreur": {}
+    }
+  ],
+  "synthese": {
+    "1 réplique(s)": {
+      "executions": 3,
+      "requetes": 750,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_median_req_s": 1144.9,
+      "debit_min_max": [
+        1015.4,
+        1223.5
+      ],
+      "p50_median_ms": 3.13,
+      "p95_median_ms": 8.46,
+      "p99_median_ms": 18.52,
+      "max_ms": 32.9
+    },
+    "3 réplique(s)": {
+      "executions": 3,
+      "requetes": 750,
+      "erreurs": 0,
+      "parcours_en_echec": 0,
+      "debit_median_req_s": 1114.8,
+      "debit_min_max": [
+        970.8,
+        1217.7
+      ],
+      "p50_median_ms": 3.43,
+      "p95_median_ms": 8.92,
+      "p99_median_ms": 16.43,
+      "max_ms": 33.67
+    }
+  }
+}

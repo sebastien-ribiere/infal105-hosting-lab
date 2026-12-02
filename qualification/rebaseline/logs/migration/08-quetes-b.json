@@ -1,0 +1,116 @@
+[
+  {
+    "id": "welcome",
+    "reward": "badge-guilde",
+    "status": "active",
+    "title": "Bienvenue à la guilde"
+  },
+  {
+    "description": "Le golem de la mairie boucle sur la même tâche depuis mardi.",
+    "id": "golem-de-maintenance",
+    "requires": [
+      "welcome"
+    ],
+    "reward": "badge-maintenance",
+    "status": "locked",
+    "step": 0,
+    "steps": [
+      {
+        "action": "inspect",
+        "label": "Inspecter le golem",
+        "objective": "Inspecte le golem de la mairie.",
+        "target": "golem-mairie"
+      },
+      {
+        "action": "talk",
+        "label": "Parler à Gérard",
+        "objective": "Demande une pièce de rechange à Gérard Dev.",
+        "target": "gerard-dev"
+      },
+      {
+        "action": "use",
+        "label": "Réparer le golem",
+        "objective": "Rapporte la pièce et répare le golem.",
+        "target": "golem-mairie"
+      }
+    ],
+    "title": "Golem de maintenance",
+    "total": 3
+  },
+  {
+    "description": "Le chapeau du maire est dans un arbre. Le maire aussi, un peu.",
+    "id": "chapeau-du-maire",
+    "requires": [
+      "welcome"
+    ],
+    "reward": "badge-chapelier",
+    "status": "locked",
+    "step": 0,
+    "steps": [
+      {
+        "action": "talk",
+        "label": "Interroger Alice",
+        "objective": "Interroge Alice sur la demande du maire.",
+        "target": "alice-ux"
+      },
+      {
+        "action": "inspect",
+        "label": "Repérer le chapeau",
+        "objective": "Repère le chapeau dans l’arbre, près du maire.",
+        "target": "arbre-chapeau"
+      },
+      {
+        "action": "use",
+        "label": "Décrocher le chapeau",
+        "objective": "Décroche le chapeau du maire.",
+        "target": "arbre-chapeau"
+      },
+      {
+        "action": "use",
+        "label": "Remettre le chapeau",
+        "objective": "Remets son chapeau au maire.",
+        "target": "maire"
+      }
+    ],
+    "title": "Le chapeau du maire",
+    "total": 4
+  },
+  {
+    "description": "Le pont grince à chaque pas. Les trolls se plaignent du bruit.",
+    "id": "pont-qui-grince",
+    "requires": [
+      "welcome"
+    ],
+    "reward": "badge-pont",
+    "status": "locked",
+    "step": 0,
+    "steps": [
+      {
+        "action": "inspect",
+        "label": "Inspecter le pont",
+        "objective": "Inspecte le pont de la mare pour trouver ce qui grince.",
+        "target": "pont"
+      },
+      {
+        "action": "talk",
+        "label": "Consulter Archibald",
+        "objective": "Demande un plan de réparation à Archibald.",
+        "target": "archibald-platform"
+      },
+      {
+        "action": "use",
+        "label": "Prendre un lot de fixations",
+        "objective": "Prends un lot de fixations au dépôt de bois.",
+        "target": "depot-bois"
+      },
+      {
+        "action": "use",
+        "label": "Resserrer les fixations",
+        "objective": "Resserre les fixations du pont avec le lot.",
+        "target": "pont"
+      }
+    ],
+    "title": "Le pont qui grince",
+    "total": 4
+  }
+]

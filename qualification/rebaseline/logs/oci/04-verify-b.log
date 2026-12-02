@@ -1,0 +1,13 @@
+OK verrou : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de (dépôt lab)
+OK image présente par digest : 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+OK plateforme linux/amd64
+OK label revision = 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
+OK label infal105.revision = b
+OK label base = node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+OK ID local = digest de manifeste/index du verrou (magasin containerd) : sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+OK index -> manifeste linux/amd64 = sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+OK manifeste -> config = sha256:40329aa52d03fdf5061705d92ba34079f078a52df3103263079614414afa70ac
+OK 5 calques de base identiques à node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb (linux/amd64)
+OK attestation rattachée au manifeste sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+OK provenance : matériau(x) Node = pkg:docker/node@22-bookworm-slim?digest=sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb&platform=linux%2Famd64
+VERDICT PASS artefact b vérifié (provenance BuildKit non signée : voir l'en-tête)

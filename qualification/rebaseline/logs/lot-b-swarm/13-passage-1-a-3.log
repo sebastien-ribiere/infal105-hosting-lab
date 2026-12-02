@@ -1,0 +1,10 @@
+docker service scale guildops_app=3
+guildops_app scaled to 3
+verify: Service guildops_app converged
+convergence 1 -> 3 en 26 s
+guildops_app 3/3
+guildops_db 1/1
+## répliques visées (adresse interne de tâche ; aucune déduction de répartition)
+r1 conteneur=guildops_app.1.x3j8kx33nc5f2rgc3zxu7qju8 tâche=x3j8kx33nc5f2rgc3zxu7qju8 ip_front=10.0.2.9 ip_back=10.0.1.8
+r2 conteneur=guildops_app.2.ux7aopvbns4j6gzxmmcjocdr1 tâche=ux7aopvbns4j6gzxmmcjocdr1 ip_front=10.0.2.12 ip_back=10.0.1.9
+r3 conteneur=guildops_app.3.n10f5dl5sfmmaf1fjyt0ej8t5 tâche=n10f5dl5sfmmaf1fjyt0ej8t5 ip_front=10.0.2.13 ip_back=10.0.1.10

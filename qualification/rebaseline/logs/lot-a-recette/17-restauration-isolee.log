@@ -1,0 +1,36 @@
+OK état joueur lu sur http://127.0.0.1:18105 : {"id":"00000000-0000-4000-8000-000000000003","quest":"complete","inventory":{"badge-guilde":1}}
+-rw------- 1 seb seb 16934 déc.   2 09:45 <racine>/qualification/lot-a/work/rb357d/guildops.dump
+OK relevé d'intégrité complet (25 lignes) -> integrity-source.txt
+ Volume infal105-qa-rb357d-restore_guildops-data Creating 
+ Volume infal105-qa-rb357d-restore_guildops-data Creating 
+ Network infal105-qa-rb357d-restore_default Creating 
+ Network infal105-qa-rb357d-restore_default Creating 
+ Volume infal105-qa-rb357d-restore_guildops-data Created 
+ Volume infal105-qa-rb357d-restore_guildops-data Created 
+ Network infal105-qa-rb357d-restore_default Created 
+ Network infal105-qa-rb357d-restore_default Created 
+ Container infal105-qa-rb357d-restore-db-1 Creating 
+ Container infal105-qa-rb357d-restore-db-1 Created 
+ Container infal105-qa-rb357d-restore-db-1 Starting 
+ Container infal105-qa-rb357d-restore-db-1 Started 
+ Container infal105-qa-rb357d-restore-db-1 Waiting 
+ Container infal105-qa-rb357d-restore-db-1 Healthy 
+guildops.dump: OK
+ Container infal105-qa-rb357d-restore-db-1 Running 
+ Container infal105-qa-rb357d-restore-app-1 Creating 
+ Container infal105-qa-rb357d-restore-app-1 Created 
+ Container infal105-qa-rb357d-restore-db-1 Waiting 
+ Container infal105-qa-rb357d-restore-db-1 Healthy 
+ Container infal105-qa-rb357d-restore-app-1 Starting 
+ Container infal105-qa-rb357d-restore-app-1 Started 
+ Container infal105-qa-rb357d-restore-db-1 Waiting 
+ Container infal105-qa-rb357d-restore-app-1 Waiting 
+ Container infal105-qa-rb357d-restore-db-1 Healthy 
+ Container infal105-qa-rb357d-restore-app-1 Healthy 
+OK relevé d'intégrité complet (25 lignes) -> integrity-restore.txt
+OK relevés identiques (diff vide)
+OK état joueur lu sur http://127.0.0.1:18106 : {"id":"00000000-0000-4000-8000-000000000003","quest":"complete","inventory":{"badge-guilde":1}}
+OK récompense badge-guilde (source) = 1
+OK récompense badge-guilde (restaurée) = 1
+OK identité et inventaire restaurés identiques à la source
+OK source toujours prête = 200

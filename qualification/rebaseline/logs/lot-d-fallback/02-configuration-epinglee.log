@@ -1,0 +1,7 @@
+deploy/hebergeur-local du jeu : identique au SHA épinglé
+454cb7fbe4e58742a9c1c9dd19b4131053b81a2a7bd7c427eec504d9a477ae21  <racine>/work/mmo-GuildOps/deploy/hebergeur-local/compose.yaml
+ac981e85853e329def01b38717d459e5667184b3e1ba5fb800b96109e783f3c3  <racine>/work/mmo-GuildOps/deploy/hebergeur-local/Caddyfile
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  <racine>/oci/hebergeur.pinned.yaml
+caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7

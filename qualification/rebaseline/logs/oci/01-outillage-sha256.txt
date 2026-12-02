@@ -1,0 +1,3 @@
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+be3b9e5fb32d9443ba7d2240cb7cf0429ccbe9a93c0f81970ddd53b66252736d  oci/lock.mjs

@@ -1,0 +1,14 @@
+01-qualified-sans-images-env-refuse          rc=0
+02-mode-invalide-refuse                      rc=0
+03-nouveau-terminal-sans-TP_MODE-refuse      rc=0
+04-local-build-sans-surcouche-refuse         rc=0
+05-tp00-surcouche-locale                     rc=0
+06-tp01-env                                  rc=0
+07-preflight-ok-apres-env                    rc=0
+08-tp01-bloc-fail-fast                       rc=0
+09-jouer-badge                               rc=0
+10-persistance-recreation-app                rc=0
+11-persistance-down-up                       rc=0
+12-reprise-nouveau-terminal                  rc=0
+13-nouveau-contenu-servi-par-le-conteneur    rc=0
+echecs=0

@@ -1,0 +1,11 @@
+max_connections=100 ; pool pg du jeu : max 10 par réplique
+## pg_stat_activity : connexions clientes par application_name (= guildops-<ID du conteneur>), adresse source et état
+guildops-894d57d9f0f7 10.0.1.5 idle 1
+guildops-bd3e29edd1d5 10.0.1.5 idle 1
+guildops-ff06b3d8eda4 10.0.1.5 idle 1
+## conteneurs applicatifs en cours (ID court = HOSTNAME) et adresses de tâche sur le réseau back
+ff06b3d8eda4 /guildops_app.1.0x8ax62lkj4h511p5kgsgoxv6 back=10.0.1.6
+bd3e29edd1d5 /guildops_app.2.aafzy9lt7cnl5ct49vb0tukdw back=10.0.1.7
+894d57d9f0f7 /guildops_app.3.pf1lushfkhznaf3jwra4zsgpk back=10.0.1.8
+adresses sources vues par PostgreSQL : 10.0.1.5 (via la VIP de « db », IPVS masque l'adresse des tâches : NAT du répartiteur)
+connexions clientes : 3 ; budget 3 x 10 = 30 (40 pendant un update start-first) <= max_connections

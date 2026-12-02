@@ -1,0 +1,74 @@
+{
+  "tool": "scripts/load.mjs",
+  "model": "boucle fermée : chaque client enchaîne ses parcours sans pause",
+  "config": {
+    "base": "http://app:8080",
+    "resolved_address": "10.0.2.2",
+    "journeys": 50,
+    "concurrency": 5,
+    "timeout_ms": 10000
+  },
+  "started_at": "2026-12-02T09:20:48.165Z",
+  "duration_s": 0.232,
+  "requests": 250,
+  "errors": 0,
+  "failed_journeys": 0,
+  "throughput_req_s": 1076.8,
+  "overall": {
+    "count": 250,
+    "errors": 0,
+    "p50_ms": 3.66,
+    "p95_ms": 7.54,
+    "p99_ms": 16.69,
+    "max_ms": 32.24
+  },
+  "by_step": {
+    "create": {
+      "count": 50,
+      "errors": 0,
+      "p50_ms": 3.21,
+      "p95_ms": 16.69,
+      "p99_ms": 32.24,
+      "max_ms": 32.24
+    },
+    "accept": {
+      "count": 50,
+      "errors": 0,
+      "p50_ms": 4.35,
+      "p95_ms": 9.49,
+      "p99_ms": 9.97,
+      "max_ms": 9.97
+    },
+    "talk": {
+      "count": 50,
+      "errors": 0,
+      "p50_ms": 4.52,
+      "p95_ms": 7.44,
+      "p99_ms": 13.09,
+      "max_ms": 13.09
+    },
+    "inventory": {
+      "count": 50,
+      "errors": 0,
+      "p50_ms": 3.26,
+      "p95_ms": 5.08,
+      "p99_ms": 12.19,
+      "max_ms": 12.19
+    },
+    "me": {
+      "count": 50,
+      "errors": 0,
+      "p50_ms": 3.34,
+      "p95_ms": 5.39,
+      "p99_ms": 5.86,
+      "max_ms": 5.86
+    }
+  },
+  "error_kinds": {},
+  "client": {
+    "node": "v22.23.5",
+    "cpus": 20,
+    "platform": "linux"
+  },
+  "limits": "Une exécution ne prouve rien : répéter. Le client tourne sur la machine mesurée si la cible est locale, et un client peut saturer avant le serveur. Les joueurs créés restent en base."
+}

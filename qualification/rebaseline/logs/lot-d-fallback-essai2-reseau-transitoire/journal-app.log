@@ -1,0 +1,34 @@
+app-1  | 2026-12-02T09:10:40.876909251Z /app/node_modules/pg-pool/index.js:45
+app-1  | 2026-12-02T09:10:40.876936985Z     Error.captureStackTrace(err)
+app-1  | 2026-12-02T09:10:40.876938836Z           ^
+app-1  | 2026-12-02T09:10:40.876939945Z 
+app-1  | 2026-12-02T09:10:40.876940910Z Error: getaddrinfo ENOTFOUND db
+app-1  | 2026-12-02T09:10:40.876941979Z     at /app/node_modules/pg-pool/index.js:45:11
+app-1  | 2026-12-02T09:10:40.876943024Z     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+app-1  | 2026-12-02T09:10:40.876944092Z     at async transaction (file:///app/src/postgres.mjs:28:18)
+app-1  | 2026-12-02T09:10:40.876945136Z     at async createPostgresGame (file:///app/src/postgres.mjs:43:24)
+app-1  | 2026-12-02T09:10:40.876946321Z     at async file:///app/src/server.mjs:105:43 {
+app-1  | 2026-12-02T09:10:40.876947443Z   errno: -3007,
+app-1  | 2026-12-02T09:10:40.876948403Z   code: 'ENOTFOUND',
+app-1  | 2026-12-02T09:10:40.876949345Z   syscall: 'getaddrinfo',
+app-1  | 2026-12-02T09:10:40.876950286Z   hostname: 'db'
+app-1  | 2026-12-02T09:10:40.876951262Z }
+app-1  | 2026-12-02T09:10:40.876952224Z 
+app-1  | 2026-12-02T09:10:40.876953178Z Node.js v22.23.5
+app-1  | 2026-12-02T09:10:41.299513783Z /app/node_modules/pg-pool/index.js:45
+app-1  | 2026-12-02T09:10:41.299529615Z     Error.captureStackTrace(err)
+app-1  | 2026-12-02T09:10:41.299531606Z           ^
+app-1  | 2026-12-02T09:10:41.299533131Z 
+app-1  | 2026-12-02T09:10:41.299534593Z Error: getaddrinfo ENOTFOUND db
+app-1  | 2026-12-02T09:10:41.299536173Z     at /app/node_modules/pg-pool/index.js:45:11
+app-1  | 2026-12-02T09:10:41.299537710Z     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+app-1  | 2026-12-02T09:10:41.299539302Z     at async transaction (file:///app/src/postgres.mjs:28:18)
+app-1  | 2026-12-02T09:10:41.299540895Z     at async createPostgresGame (file:///app/src/postgres.mjs:43:24)
+app-1  | 2026-12-02T09:10:41.299542405Z     at async file:///app/src/server.mjs:105:43 {
+app-1  | 2026-12-02T09:10:41.299543900Z   errno: -3007,
+app-1  | 2026-12-02T09:10:41.299545398Z   code: 'ENOTFOUND',
+app-1  | 2026-12-02T09:10:41.299546820Z   syscall: 'getaddrinfo',
+app-1  | 2026-12-02T09:10:41.299548311Z   hostname: 'db'
+app-1  | 2026-12-02T09:10:41.299549854Z }
+app-1  | 2026-12-02T09:10:41.299551245Z 
+app-1  | 2026-12-02T09:10:41.299552663Z Node.js v22.23.5

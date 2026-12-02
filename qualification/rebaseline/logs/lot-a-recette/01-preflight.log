@@ -1,0 +1,43 @@
+date_utc=2026-12-02T08:43:38Z run=rb357d préfixe=infal105-qa-rb357d
+Linux 6.8.0-151-generic x86_64
+os=Ubuntu 24.04.5 LTS
+v22.22.1
+Google Chrome 157.0.8103.38 
+jq-1.7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+kit_sha=0ece21195109469f0010d125d8a96975b037e192
+OK scripts exécutés = HEAD du kit
+a72dd209811a745f78d766833eb5475da0a7aa66193b054cd34d7fbb2e79b866  guildops.lock.json
+4f093558ca76b02a75db7c9c6415394fe66213b4311ceb5869361e562b652d06  oci/README.md
+08f964af4d14a193af9f54e380fb55cb7289bee485979df08ac80f9fbda71639  oci/build-mmo.sh
+ceee5ef66ec85342d52dc29810a4035892e85ce58a9505dd7d58240f0aa6a40c  oci/compose.pinned.yaml
+a2c829fcb66f5a7ea41b86c65d75e838f7a5ae350bda39e6dc4c70c6e1061354  oci/hebergeur.pinned.yaml
+be3b9e5fb32d9443ba7d2240cb7cf0429ccbe9a93c0f81970ddd53b66252736d  oci/lock.mjs
+ddb9867395bfaa5a1c878f07bf37a54bee52f5c545c65e6ff7b1906a5ee72839  oci/tp-env.sh
+5d78f6c704bbeaba24dd4ea78addb11517d20aab31b40f22e7c889addce5c9a6  oci/verify-image.sh
+89daecc799963fa9692abe6bb902c2794d4255604fdc66b3cb7aafcca36006f9  qualification/lib/invariant.mjs
+34259f488860304bf6a3f6293f552155076b51b57589943d74a8aee87b940ccb  qualification/lib/qa-lib.sh
+038c80c2213f5c84ff11754c1ac02a229403b686547cebd611f1470ff0e847bd  qualification/lib/relais.mjs
+0162fe9881afa7e20ae4286fd9074dedc6a15eca2dde7fa62ac091e9d9f97ba0  qualification/lot-a/recette.sh
+docker_server=29.10.1 linux/amd64 client=29.9.3
+moteur : DOCKER_HOST=tcp://172.17.0.3:2376 contexte=default id|nom|labels=c7bcb71c-d768-4d72-a129-4a8c09a3d01d|infal105-rb-engine|["infal105.moteur=isole"]
+OK moteur isolé (label infal105.moteur=isole)
+Docker Compose version v5.7.0
+OK  commit: 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1 (attendu 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1)
+OK  arbre propre: aucune modification suivie ou non suivie
+OK  package-lock.json: 13aa869d62947f7619ecb38fec40401d08fdd35e (attendu 13aa869d62947f7619ecb38fec40401d08fdd35e)
+OK  référence applicative 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad = verrou
+GUILDOPS_REPOSITORY=https://github.com/sebastien-ribiere/mmo-GuildOps.git
+GUILDOPS_COMMIT=4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
+NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+POSTGRES_IMAGE=postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+CADDY_IMAGE=caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+BUILDKIT_IMAGE=moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
+REGISTRY_IMAGE=registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+KIND_NODE_IMAGE=kindest/node:v1.27.3@sha256:3966ac761ae0136263ffdb6cfd4db23ef8a83cba8a463690e98317add2c9ba72
+GUILDOPS_IMAGE_REPO=127.0.0.1:5105/infal105/guildops-mmo-candidat
+GUILDOPS_IMAGE_SOURCE=lab
+GUILDOPS_IMAGE_A=127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
+GUILDOPS_IMAGE_B=127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de
+OK ports 15433 18105 18106 18443 libres dans le moteur
+OK aucun conteneur, volume ni réseau « infal105-qa-rb357d »

@@ -1,0 +1,10 @@
+{"ts":"2026-12-02T09:12:19.426Z","cmd":"verify","check":"lecture-profil","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"player_id":"61a9ebee-490c-4a83-a6ca-e6ad7da78c3a","quest":"complete"}
+{"ts":"2026-12-02T09:12:19.440Z","cmd":"verify","check":"lecture-inventaire","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-02T09:12:19.459Z","cmd":"verify","check":"rejeu-meme-cle","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-02T09:12:19.505Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"frontal","address":"127.0.0.1","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"frontal","address":"127.0.0.1"}],"checks":4,"failures":0,"status":"PASS"}}
+{"ts":"2026-12-02T09:12:19.912Z","cmd":"verify","check":"lecture-profil","target":"app-interne","address":"172.19.0.2","ok":true,"status":200,"player_id":"61a9ebee-490c-4a83-a6ca-e6ad7da78c3a","quest":"complete"}
+{"ts":"2026-12-02T09:12:19.921Z","cmd":"verify","check":"lecture-inventaire","target":"app-interne","address":"172.19.0.2","ok":true,"status":200,"badge":1}
+{"ts":"2026-12-02T09:12:19.932Z","cmd":"verify","check":"rejeu-meme-cle","target":"app-interne","address":"172.19.0.2","ok":true,"status":200,"identique":true}
+{"ts":"2026-12-02T09:12:19.938Z","cmd":"verify","check":"badge-unique-apres-rejeux","target":"app-interne","address":"172.19.0.2","ok":true,"status":200,"badge":1}
+{"summary":{"cmd":"verify","targets":[{"name":"app-interne","address":"172.19.0.2"}],"checks":4,"failures":0,"status":"PASS"}}

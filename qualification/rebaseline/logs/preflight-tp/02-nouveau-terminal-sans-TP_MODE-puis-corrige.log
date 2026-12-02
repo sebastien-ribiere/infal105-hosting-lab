@@ -1,0 +1,12 @@
+  | ERREUR TP — TP_MODE n’est pas défini dans ce terminal (variable perdue après l’ouverture d’un nouveau terminal ?).
+  |   Correction :
+  |     export TP_MODE=qualified      # ou : export TP_MODE=local-build, selon la consigne du formateur
+  |     . ../../oci/tp-env.sh         # puis rejouer le préflight
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — TP_MODE n’est pas défini dans ce terminal (variable perdue après l’ouverture d’un nouveau terminal ?).
+  |   Correction :
+  |     export TP_MODE=qualified      # ou : export TP_MODE=local-build, selon la consigne du formateur
+  |     . ../../oci/tp-env.sh         # puis rejouer le préflight
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

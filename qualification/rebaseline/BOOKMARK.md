@@ -13,18 +13,28 @@ Dernière mise à jour : 2026-12-02. Reprise possible sans contexte externe : li
 - Ressources de la mission : préfixe `infal105-rb-` (ex. conteneur `infal105-rb-testdb`, PostgreSQL jetable sur 127.0.0.1:15499, mot de passe de test éphémère). À détruire en fin de session.
 - Aucune publication GHCR, aucun merge, aucun tag de diffusion. Références candidates distinctes.
 
-## État des lots
+## État des lots (2026-12-02, fin de session)
 | Lot | État | Preuve |
 | --- | --- | --- |
-| Audit différentiel | FAIT (rapport à rédiger : AUDIT_DIFFERENTIEL.md) | faits ci-dessous |
-| Tests applicatifs `npm test` (+PG) | PASS 67/67, 0 ignoré | logs/01-npm-test.log |
-| Migration ancienne → nouvelle + retour arrière | PASS 24/24 (second passage ; le premier avait échoué pour défaut de script, corrigé) | logs/migration/ |
-| E2E navigateur sur app conteneurisée | À FAIRE | |
-| Préflight TP01 (images.env, fail-fast) + tests | À FAIRE | |
-| Build OCI a/b candidates (moteur dind isolé) | À FAIRE | |
-| Recettes lots A à E | À FAIRE | |
-| Cohérence documentaire + lock candidat | À FAIRE | |
-| PR en brouillon + rapport GO/NO-GO | À FAIRE | |
+| Audit différentiel + matrice | FAIT | AUDIT_DIFFERENTIEL.md, MATRICE_IMPACT.md |
+| `npm test` + PG | PASS 67/67 | logs/01-npm-test.log |
+| Migration + retour arrière | PASS 24/24 | logs/migration/ |
+| Build OCI a/b + verify | PASS (a, b) ; candidat distinct | logs/oci/ |
+| Lot A | PASS 25/25 | logs/lot-a-recette/ |
+| Lot B | PASS 41/41 (adaptation schéma) | logs/lot-b-swarm/ |
+| Lot C kind | BLOQUÉ (exige GHCR publié) | RAPPORT.md §3 |
+| Lot D fallback | PASS 12/12 ; tls-pg non rejoué | logs/lot-d-fallback/ |
+| Lot E parcours qualifié | BLOQUÉ (GHCR) ; répétition local-build PASS 13/13 | logs/etudiant-local-build/ |
+| Préflight TP + tests | PASS 23/23 | logs/preflight-tp/ |
+| Docs TP rebasées | FAIT (commit b8108f5) | PR #15 |
+| Verdict | NO-GO en l'état, GO sous conditions | RAPPORT.md |
+
+## Ressources vivantes à connaître
+- Conteneur hôte `infal105-registry` (127.0.0.1:5105, données work/registre-cand) : la pile TP01 de l'utilisateur en dépend. NE PAS ARRÊTER sans son accord.
+- `infal105-rb-testdb` arrêté (--rm). Moteurs dind détruits. Données du registre : root, suppression via conteneur.
+
+## Reprendre
+1. Formateur : publier sur GHCR (PROMOTION.md §1). 2. Rejouer lots C et E (`deploy/kind/recette.sh`, `qualification/lot-e/recette-etudiant.sh`) avec moteur isolé. 3. Corriger écarts 1 et 2 (RAPPORT.md §4). 4. Fusionner, tagger.
 
 ## Constats de l'audit (faits vérifiés)
 - 20 commits, 434 fichiers, ~+27 000 lignes (surtout docs/assets .blend, preuves, modèles GLB).

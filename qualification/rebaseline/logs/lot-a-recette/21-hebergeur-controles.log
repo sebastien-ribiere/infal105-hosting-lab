@@ -1,0 +1,21 @@
+ infal105-qa-rb357d-hebergeur-proxy-1 Copying infal105-qa-rb357d-hebergeur-proxy-1:/data/caddy/pki/authorities/local/root.crt to <racine>/qualification/lot-a/work/rb357d/hebergeur-root.crt
+ infal105-qa-rb357d-hebergeur-proxy-1 Copied infal105-qa-rb357d-hebergeur-proxy-1:/data/caddy/pki/authorities/local/root.crt to <racine>/qualification/lot-a/work/rb357d/hebergeur-root.crt
+app 127.0.0.1:5105/infal105/guildops-mmo-candidat@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad 8080/tcp
+db postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 5432/tcp
+proxy caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d 80/tcp, 443/tcp, 2019/tcp, 443/udp, 127.0.0.1:18443->18443/tcp
+OK image proxy = verrou
+OK image db = verrou
+OK image app = verrou
+OK seul le frontal est publié (127.0.0.1:18443)
+OK HTTP clair sur le port HTTPS -> 400
+OK TLS strict sans CA locale refusé (curl 60)
+OK HTTPS avec CA exportée -> 200
+OK /metrics public -> 404
+OK /metrics interne disponible
+OK aucune sortie réseau (sonde rc=1 : refus/injoignable ou délai)
+OK base sans sortie réseau
+OK API : CapDrop ALL, uid node, ReadonlyRootfs
+OK /app en lecture seule (Read-only file system)
+OK API : /app réellement en lecture seule
+OK parcours créer→accepter→parler→inventaire
+OK journaux frontal JSON

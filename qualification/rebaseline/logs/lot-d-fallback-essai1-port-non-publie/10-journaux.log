@@ -1,0 +1,8 @@
+--- app (toutes instances) :
+app-1  | 2026-12-02T09:05:04.632355649Z GuildOps Web prêt — postgresql
+--- proxy : 0 lignes de requête JSON ; dernière :
+--- statuts HTTP vus par le frontal :
+OK app : démarrage en mode postgresql (pas volatile)
+KO frontal : une ligne JSON par requête
+jq: error: Could not open file <racine>/qualification/lot-d/work/fallback/etat/inv.json: No such file or directory
+KO aucun mot de passe ni jeton dans les journaux des 3 services

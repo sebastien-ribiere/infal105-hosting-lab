@@ -1,0 +1,12 @@
+  | ERREUR TP — la surcouche du mode local-build est absente ou incorrecte : /tmp/tmp.RULeFMfdvv/kit/work/compose.local-build.yaml
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n' > "$KIT/work/compose.local-build.yaml"
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | Préflight TP : ÉCHEC (voir ci-dessus). Les fonctions tp et restore refuseront de s’exécuter tant que la cause n’est pas corrigée.
+  | ERREUR TP — la surcouche du mode local-build est absente ou incorrecte : /tmp/tmp.RULeFMfdvv/kit/work/compose.local-build.yaml
+  |   Correction :
+  |     KIT=/tmp/tmp.RULeFMfdvv/kit
+  |     mkdir -p "$KIT/work" && printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n' > "$KIT/work/compose.local-build.yaml"
+  |   Ne poursuivez pas les commandes suivantes tant que ce contrôle n’est pas passé.
+  | RC=2

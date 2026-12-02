@@ -1,0 +1,13 @@
+ Container infal105-qa-rb357d-restore-app-1 Stopping 
+ Container infal105-qa-rb357d-restore-app-1 Stopped 
+ Container infal105-qa-rb357d-restore-app-1 Removing 
+ Container infal105-qa-rb357d-restore-app-1 Removed 
+ Container infal105-qa-rb357d-restore-db-1 Stopping 
+ Container infal105-qa-rb357d-restore-db-1 Stopped 
+ Container infal105-qa-rb357d-restore-db-1 Removing 
+ Container infal105-qa-rb357d-restore-db-1 Removed 
+ Volume infal105-qa-rb357d-restore_guildops-data Removing 
+ Network infal105-qa-rb357d-restore_default Removing 
+ Volume infal105-qa-rb357d-restore_guildops-data Removed 
+ Network infal105-qa-rb357d-restore_default Removed 
+OK « infal105-qa-rb357d-restore » détruit : aucun conteneur, volume ni réseau restant
