@@ -367,12 +367,14 @@ simultane() {
   echo "## journaux applicatifs"; D service logs --timestamps ${STACK}_app 2>&1 | sort
   echo "## PostgreSQL depuis $t0 : attentes/acquisitions de verrou, erreurs"
   D service logs --since "$t0" ${STACK}_db 2>&1 | grep -E 'advisory|ERROR|FATAL|duplicate|deadlock' || echo "(aucune ligne : aucune attente > 5 ms ni erreur journalisée)"
-  local tables; tables=$(psql_ -c "select string_agg(table_name, ',' order by table_name) from information_schema.tables where table_schema='public'")
+  local tables versions; tables=$(psql_ -c "select string_agg(table_name, ',' order by table_name) from information_schema.tables where table_schema='public'")
   echo "tables : $tables"
+  # Baseline 4ea018b : migrations versionnées (001, 002) ; 3 démarrages simultanés ne doivent appliquer chacune qu'UNE fois.
+  versions=$(psql_ -c "select string_agg(version, ',' order by version) from schema_migrations"); echo "schema_migrations : $versions"
   psql_ -c "ALTER SYSTEM RESET log_lock_waits" -c "ALTER SYSTEM RESET deadlock_timeout" -c "SELECT pg_reload_conf()" >/dev/null
   echo "configuration de test annulée : log_lock_waits=$(psql_ -c 'show log_lock_waits') deadlock_timeout=$(psql_ -c 'show deadlock_timeout')"
   local applogs; applogs=$(D service logs ${STACK}_app 2>&1) || { echo "KO journaux app illisibles : aucun verdict"; return 1; }
-  [ "$(D service ps -q ${STACK}_app | wc -l)" = 3 ] && [ "$(app_tasks | wc -l)" = 3 ] && [ "$tables" = interactions,inventory,players ] \
+  [ "$(D service ps -q ${STACK}_app | wc -l)" = 3 ] && [ "$(app_tasks | wc -l)" = 3 ] && [ "$tables" = interactions,inventory,players,quest_progress,schema_migrations ] && [ "$versions" = 001,002 ] \
     && ! grep -qE 'Error|error|duplicate|Database pool' <<<"$applogs"
 }
 step demarrage-simultane-3-repliques CA-B2 simultane
