@@ -2,7 +2,7 @@
 # sur un manager Swarm mono-nœud DÉDIÉ. Ce n'est PAS de la haute disponibilité :
 # un seul nœud, une seule base, un seul volume (README § 13, SPOF).
 #
-# Référence : jeu au SHA 5366851565468f589b68f44b72eea4050ace2d04, artefacts du verrou
+# Référence : jeu au SHA 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1, artefacts du verrou
 # guildops.lock.json (lot A). Variables lues dans l'environnement du client docker :
 #   POSTGRES_IMAGE  postgres:17-bookworm@sha256:…       (node oci/lock.mjs env)
 #   GUILDOPS_IMAGE  dépôt/guildops-mmo@sha256:…         révision a (nominale) ou b (cible d'update)

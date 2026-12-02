@@ -16,46 +16,28 @@ Pour chaque expérience : hypothèse avant la commande, résultat daté, interpr
 
 Le formateur annonce **un seul mode** par binôme : `qualified` (artefact qualifié par digest, tiré anonymement depuis GHCR) ou `local-build` (variante de construction du vrai jeu, non qualifiée par digest). Ne pas passer de l'un à l'autre sur la même pile et ne pas présenter un rebuild comme l'artefact qualifié. Le mode `qualified` exige un accès HTTPS sortant vers `ghcr.io` ; sans cet accès, le formateur annonce `local-build`.
 
-Après avoir réalisé le checkout du TP00 (plus bas), depuis `work/mmo-GuildOps`, définir ces fonctions Bash. Exécuter les blocs séparément et s'arrêter au premier échec ; ne pas recopier une suite de commandes après un préflight refusé. Réexécuter ce bloc dans chaque nouveau terminal, avec le même mode. Les chemins supposent l'arborescence du kit ; les adapter si le formateur en utilise une autre.
+Après avoir réalisé le checkout du TP00 (plus bas), depuis `work/mmo-GuildOps`, charger la convention. Elle définit `tp` (pile `guildops-tp01`) et `restore` (pile `guildops-restore`), **vérifie ses prérequis** et, en cas d'échec, affiche la cause et la commande corrective exacte sans lancer Docker Compose. Elle ne crée ni n'écrase jamais `.env` ni `images.env`. **Dans chaque nouveau terminal**, rejouer ces deux lignes avec le même mode (la variable `TP_MODE` ne survit pas à la fermeture du terminal) :
 
 ```bash
-KIT=$(cd ../.. && pwd)
-node "$KIT/oci/lock.mjs" check-checkout "$PWD"
-TP_MODE=qualified   # ou local-build, sur consigne du formateur
-# Éviter qu'une variable héritée du shell supplante le fichier de verrou.
-unset GUILDOPS_IMAGE GUILDOPS_IMAGE_A GUILDOPS_IMAGE_B POSTGRES_IMAGE CADDY_IMAGE
-unset POSTGRES_PASSWORD APP_PORT COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROJECT_NAME
-tp_compose() {
-  local project=$1 envfile=$2
-  shift 2
-  case "$TP_MODE" in
-    qualified)
-      docker compose -p "$project" --env-file "$envfile" \
-        --env-file "$KIT/work/images.env" -f compose.yaml \
-        -f "$KIT/oci/compose.pinned.yaml" "$@"
-      ;;
-    local-build)
-      docker compose -p "$project" --env-file "$envfile" -f compose.yaml \
-        -f "$KIT/work/compose.local-build.yaml" "$@"
-      ;;
-    *) echo "Mode TP inconnu" >&2; return 2 ;;
-  esac
-}
-tp() { tp_compose guildops-tp01 .env "$@"; }
-restore() { tp_compose guildops-restore artifacts/tp08/restore.env "$@"; }
+export TP_MODE=qualified   # ou local-build, sur consigne du formateur
+. ../../oci/tp-env.sh
 ```
 
-En mode `qualified`, générer le fichier des références et vérifier l'artefact avant la première utilisation (jq et buildx nécessaires). Arrêter si l'une de ces commandes échoue ou si le verdict est DEGRADE : ce mode exige PASS. Ne pas modifier le lock pour contourner une erreur réseau.
+Le dernier message doit être `Préflight TP : OK`. S'il indique `ÉCHEC`, appliquer la correction affichée avant toute autre commande : `tp` et `restore` refuseront de s'exécuter (code 2) tant que la cause subsiste. `tp_commande ARGS` affiche la commande `docker compose` équivalente (fichiers `-f`, `--env-file`), sans l'exécuter : Docker Compose n'est pas masqué, `tp up -d` est exactement cette commande.
+
+**Blocs fail-fast.** Les suites de commandes dépendantes de ce cahier sont chaînées par `&&` : la première commande en échec arrête la suite. Si vous les adaptez, ne recopiez jamais les commandes suivantes après un échec. N'utilisez pas `set -e` dans votre terminal interactif (il le fermerait).
+
+En mode `qualified`, générer le fichier des références **une seule fois**, puis vérifier l'artefact (jq et buildx nécessaires). Arrêter si l'une de ces commandes échoue ou si le verdict est DEGRADE : ce mode exige PASS. Ne pas modifier le lock pour contourner une erreur réseau. Si le verrou du kit change (nouvelle baseline), le préflight détecte un `images.env` périmé et indique de le régénérer.
 
 ```bash
-node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env"
+mkdir -p "$KIT/work" && node "$KIT/oci/lock.mjs" env > "$KIT/work/images.env" &&
 "$KIT/oci/verify-image.sh" a
 ```
 
 En mode `local-build`, aucun registre applicatif n'est requis. Depuis le checkout du jeu, créer une surcouche locale partagée par les deux projets du binôme (le moteur doit être dédié) :
 
 ```bash
-printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n' > "$KIT/work/compose.local-build.yaml"
+mkdir -p "$KIT/work" && printf 'services:\n  app:\n    image: guildops-tp-local:baseline\n' > "$KIT/work/compose.local-build.yaml"
 ```
 
 Cette référence évite que la restauration reconstruise une autre image sous un nom de projet différent. Les bases restent des tags ; relever les ID locaux et ne pas reconstruire ni tirer une autre image pendant le parcours. La variante ne qualifie pas les digests. Ce repli conserve le scénario métier mais ne remplace pas les preuves de distribution du lot A. Ne pas utiliser les scripts destructifs de qualification sur une pile étudiante.
@@ -64,7 +46,7 @@ Cette référence évite que la restauration reconstruise une autre image sous u
 
 **Mission.** Vous devez pouvoir reproduire l'environnement sur lequel le studio vous demande de travailler.
 
-**Ressources :** [démarrage](DEMARRAGE_MMO.md), [Dockerfile du jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/Dockerfile), [Compose du jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/compose.yaml).
+**Ressources :** [démarrage](DEMARRAGE_MMO.md), [Dockerfile du jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/Dockerfile), [Compose du jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/compose.yaml).
 
 ### 1. Vérifier le poste (8 min)
 
@@ -94,7 +76,7 @@ Pour les TP d'orchestration prévus, relever aussi `kind version` et `kubectl ve
 mkdir -p work
 git clone https://github.com/sebastien-ribiere/mmo-GuildOps.git work/mmo-GuildOps
 cd work/mmo-GuildOps
-git checkout --detach 5366851565468f589b68f44b72eea4050ace2d04
+git checkout --detach 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
 git rev-parse HEAD
 git status --short
 ```
@@ -111,7 +93,7 @@ Relever versions, contexte, SHA, contraintes réseau/proxy et outils manquants. 
 
 **Mission.** Ouvrir le village aux aventuriers et prouver que leur progression survit au cycle de vie des conteneurs.
 
-**Ressources :** [README épinglé](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md), [Compose](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/compose.yaml), [Dockerfile](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/Dockerfile).
+**Ressources :** [README épinglé](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/README.md), [Compose](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/compose.yaml), [Dockerfile](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/Dockerfile).
 
 ### 1. Lire l'architecture avant le déploiement
 
@@ -125,20 +107,25 @@ Depuis le checkout MMO, vérifier que le projet `guildops-tp01` n'existe pas dé
 umask 077
 test -e .env || cp .env.example .env
 chmod 600 .env
-# Éditer .env avant de poursuivre ; ne pas écraser un fichier existant.
-tp config --quiet
-# Si TP_MODE=local-build : construire avec tp build app.
-# Si TP_MODE=qualified : la révision a a déjà été vérifiée ; ne pas la reconstruire.
-if [ "$TP_MODE" = local-build ]; then tp build app; fi
-tp up -d --no-build --wait
-tp ps
-curl -fsS http://127.0.0.1:8080/healthz
+# Éditer .env (POSTGRES_PASSWORD, APP_PORT) avant de poursuivre ; ne pas écraser un fichier existant.
+```
+
+Puis, **en un seul bloc fail-fast** (la première commande en échec arrête la suite ; le préflight de `tp` explique la cause et la correction) :
+
+```bash
+tp config --quiet &&
+{ [ "$TP_MODE" != local-build ] || tp build app; } &&   # qualified : la révision a est déjà vérifiée, ne pas la reconstruire
+tp up -d --no-build --wait &&
+tp ps &&
+curl -fsS http://127.0.0.1:8080/healthz &&
 curl -fsS http://127.0.0.1:8080/readyz
 ```
 
+Si ce bloc s'arrête, ne lancez pas les commandes suivantes : lisez le message `ERREUR TP`, appliquez la correction, puis relancez le bloc complet. Après une interruption du TP (terminal fermé, poste redémarré), rejouez d'abord `export TP_MODE=… ; . ../../oci/tp-env.sh` ; la pile existante et son volume sont conservés, ne modifiez pas le mot de passe de `.env`.
+
 Relever l'image déclarée et l'identité locale réellement utilisée (`tp ps` puis `docker inspect --format '{{.Config.Image}} {{.Image}}' "$(tp ps -q app)"`). En mode qualifié, comparer le manifeste au lock. Dans l'exercice de build, expliquer pourquoi un rebuild peut avoir un digest différent sans modification du code. Si le formateur demande une construction en plus du mode qualifié, utiliser `docker build -t guildops-exercice:local .` séparément, sans changer l'image déployée.
 
-Vérifier que readiness indique le stockage PostgreSQL. Ouvrir http://localhost:8080 ; si le rendu 3D est indisponible, essayer http://localhost:8080/?renderer=2d. Créer un personnage fictif, rejoindre le maître de guilde (flèches ou ZQSD), accepter et terminer « Bienvenue à la guilde ». Vérifier l'inventaire et la quête terminée. Recharger la page à la même adresse, dans le même profil navigateur : le personnage et le badge doivent être conservés.
+Vérifier que readiness indique le stockage PostgreSQL. Ouvrir http://localhost:8080 ; si le rendu 3D est indisponible, essayer http://localhost:8080/?renderer=2d. Créer un personnage fictif ; le village est maintenant une carte de 20×20 que l'on parcourt à pied (flèches ou ZQSD) et où les douze membres de la guilde peuvent être salués. Rejoindre le maître de guilde, accepter et terminer « Bienvenue à la guilde » : cette quête reste celle du TP. Les trois autres quêtes (golem, chapeau du maire, pont) sont des extras hors parcours TP. Vérifier l'inventaire et la quête terminée. Recharger la page à la même adresse, dans le même profil navigateur : le personnage et le badge doivent être conservés.
 
 Observer `tp logs --tail 30 app` ; conserver les lignes utiles expurgées. En cas d'échec, distinguer image, port, démarrage DB, connexion et rendu navigateur.
 
@@ -168,7 +155,7 @@ Recharger la même URL et comparer la quête et l'inventaire après chaque expé
 
 **Mission.** Évaluer les protections réellement présentes, sans déclarer la pile sécurisée par défaut.
 
-**Ressources :** [Dockerfile](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/Dockerfile), [Compose](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/compose.yaml), [configuration de l'hébergeur local](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/deploy/hebergeur-local/compose.yaml).
+**Ressources :** [Dockerfile](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/Dockerfile), [Compose](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/compose.yaml), [configuration de l'hébergeur local](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/deploy/hebergeur-local/compose.yaml).
 
 ### 1. Observer (15 min)
 
@@ -213,7 +200,7 @@ Proposer trois corrections prioritaires et leur preuve d'efficacité. Expliquer 
 
 **Mission.** Montrer comment exploiter un service, mesurer son indisponibilité et le reconstruire à partir d'une configuration déclarative.
 
-**Ressources :** [README et métriques](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md), [sonde](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/scripts/probe.mjs), [charge](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/scripts/load.mjs). Réutiliser les mesures Swarm/kind si elles ont été réellement collectées ; sinon produire celles de la pile Compose ci-dessous. Ne pas lancer de charge sur une cible publique.
+**Ressources :** [README et métriques](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/README.md), [sonde](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/scripts/probe.mjs), [charge](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/scripts/load.mjs). Réutiliser les mesures Swarm/kind si elles ont été réellement collectées ; sinon produire celles de la pile Compose ci-dessous. Ne pas lancer de charge sur une cible publique.
 
 ### 1. SLI et budget d'erreur (25 min)
 
@@ -279,7 +266,7 @@ Recharger la session à l'URL initiale et vérifier sa progression. Documenter l
 
 **Mission.** Migrer le jeu sans perdre les aventuriers. Restaurer dans une seconde pile ; ne jamais écraser l'original.
 
-**Ressources :** [procédure de restauration épinglée](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md), [contrôle d'intégrité](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/scripts/integrity.sql).
+**Ressources :** [procédure de restauration épinglée](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/README.md), [contrôle d'intégrité](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/scripts/integrity.sql).
 
 ### 1. Préparer la preuve (10 min)
 
@@ -319,10 +306,10 @@ Vérifier la quête complete et badge-guilde = 1 avant de poursuivre : `node -e 
 ### 2. Sauvegarder et contrôler l'empreinte (15 min)
 
 ```bash
-tp stop app
-time tp exec -T db pg_dump -U guildops -d guildops --format=custom > artifacts/tp08/guildops.dump
-test -s artifacts/tp08/guildops.dump
-sha256sum artifacts/tp08/guildops.dump > artifacts/tp08/guildops.dump.sha256
+tp stop app &&
+time tp exec -T db pg_dump -U guildops -d guildops --format=custom > artifacts/tp08/guildops.dump &&
+test -s artifacts/tp08/guildops.dump &&
+sha256sum artifacts/tp08/guildops.dump > artifacts/tp08/guildops.dump.sha256 &&
 tp exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-source.txt
 ```
 
@@ -334,21 +321,21 @@ Créer un fichier d'environnement distinct **uniquement s'il n'existe pas**, sou
 
 ```bash
 (set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nAPP_PORT=18081\n' "$(openssl rand -hex 16)" > artifacts/tp08/restore.env)
-restore up -d --wait db
+restore up -d --wait db &&
 sha256sum -c artifacts/tp08/guildops.dump.sha256
 ```
 
 Vérifier que la DB cible est neuve : aucun volume de restauration préexistant avant création, et aucune table applicative dans la base. Vérifier également qu'aucune variable d'environnement APP_PORT ou POSTGRES_PASSWORD exportée par le shell ne surcharge le fichier dédié. Seulement après contrôle d'empreinte réussi :
 
 ```bash
-time restore exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump
-restore up -d --no-build --wait app
-restore ps
+time restore exec -T db pg_restore -U guildops -d guildops --no-owner --exit-on-error < artifacts/tp08/guildops.dump &&
+restore up -d --no-build --wait app &&
+restore ps &&
 # Comparer les ID réellement utilisés, avant toute validation métier.
-test "$(docker inspect -f '{{.Image}}' "$(restore ps -q app)")" = "$SOURCE_APP_IMAGE"
-test "$(docker inspect -f '{{.Image}}' "$(restore ps -q db)")" = "$SOURCE_DB_IMAGE"
-curl -fsS http://127.0.0.1:18081/readyz
-restore exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-restore.txt
+test "$(docker inspect -f '{{.Image}}' "$(restore ps -q app)")" = "$SOURCE_APP_IMAGE" &&
+test "$(docker inspect -f '{{.Image}}' "$(restore ps -q db)")" = "$SOURCE_DB_IMAGE" &&
+curl -fsS http://127.0.0.1:18081/readyz &&
+restore exec -T db psql -U guildops -d guildops -X -q -A -t -v ON_ERROR_STOP=1 -f - < scripts/integrity.sql > artifacts/tp08/integrity-restore.txt &&
 diff -u artifacts/tp08/integrity-source.txt artifacts/tp08/integrity-restore.txt
 ```
 

@@ -1,6 +1,6 @@
 # TP03 — Plusieurs portes vers le village : Docker Swarm sur le véritable MMO
 
-Ce TP fait passer le vrai jeu GuildOps (Node 22 et PostgreSQL 17, SHA `5366851565468f589b68f44b72eea4050ace2d04`) sous Docker Swarm. Il fait manipuler les notions de **service**, de **tâche**, de **réseau overlay**, de **réplication**, de **mise à jour** et de **retour arrière**, tout en vérifiant que la progression du joueur est conservée. Le TP dure **135 min** ; la mesure de charge (§ 11, 20 min) se fait à part, selon l'arbitrage du formateur.
+Ce TP fait passer le vrai jeu GuildOps (Node 22 et PostgreSQL 17, SHA `4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1`) sous Docker Swarm. Il fait manipuler les notions de **service**, de **tâche**, de **réseau overlay**, de **réplication**, de **mise à jour** et de **retour arrière**, tout en vérifiant que la progression du joueur est conservée. Le TP dure **135 min** ; la mesure de charge (§ 11, 20 min) se fait à part, selon l'arbitrage du formateur.
 
 **Ce TP ne montre pas de haute disponibilité.** Il n'y a qu'un nœud, une base et un volume (§ 13).
 

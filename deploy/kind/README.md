@@ -58,7 +58,7 @@ Si `infal105-lab` existe déjà : **arrêter**, il ne vous appartient peut-être
 
 Il vous faut aussi :
 - le checkout du jeu au SHA épinglé, pour les scripts de mesure (`docs/DEMARRAGE_MMO.md`) ; dans `work/mmo-GuildOps` depuis la racine du kit ;
-- un accès HTTPS sortant vers `ghcr.io` depuis le moteur Docker : le nœud kind tire l'image applicative directement depuis GHCR, sans authentification. Vérifier avant la séance : `docker buildx imagetools inspect "ghcr.io/sebastien-ribiere/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978"`. Sans accès réseau à GHCR : voir la fin du § 1.
+- un accès HTTPS sortant vers `ghcr.io` depuis le moteur Docker : le nœud kind tire l'image applicative directement depuis GHCR, sans authentification. Vérifier avant la séance : `docker buildx imagetools inspect "ghcr.io/sebastien-ribiere/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad"`. Sans accès réseau à GHCR : voir la fin du § 1.
 
 ## 1. Créer le cluster dédié (15 min)
 

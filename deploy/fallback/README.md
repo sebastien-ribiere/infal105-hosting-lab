@@ -2,7 +2,7 @@
 
 À utiliser quand le parcours cloud ([AWS](../../cloud/AWS_ECR_FARGATE.md) ou [Azure](../../cloud/AZURE_ACR_CONTAINER_APPS.md)) n'est pas autorisé, pas validé au préflight, ou pas disponible pour la classe. **Ce n'est pas un cloud.**
 
-Ce repli **n'ajoute aucun service** : il réutilise tel quel `deploy/hebergeur-local/` du jeu (SHA `5366851565468f589b68f44b72eea4050ace2d04` : `compose.yaml`, `Caddyfile`, `README.md`) et ne fait qu'y superposer [`oci/hebergeur.pinned.yaml`](../../oci/hebergeur.pinned.yaml), qui fige Caddy, PostgreSQL et l'**artefact MMO du lot A** par digest (pas de build local).
+Ce repli **n'ajoute aucun service** : il réutilise tel quel `deploy/hebergeur-local/` du jeu (SHA `4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1` : `compose.yaml`, `Caddyfile`, `README.md`) et ne fait qu'y superposer [`oci/hebergeur.pinned.yaml`](../../oci/hebergeur.pinned.yaml), qui fige Caddy, PostgreSQL et l'**artefact MMO du lot A** par digest (pas de build local).
 
 | | Repli local | Cible cloud |
 | --- | --- | --- |

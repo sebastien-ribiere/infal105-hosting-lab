@@ -44,14 +44,17 @@ up() {
   mkdir -p "$mw/docker-config"
   DOCKER_CONFIG="$mw/docker-config" docker context create rb-engine \
     --docker "host=tcp://$ip:2376,ca=$mw/certs/ca.pem,cert=$mw/certs/cert.pem,key=$mw/certs/key.pem" >/dev/null
-  printf 'export DOCKER_CONFIG=%s\nexport DOCKER_CONTEXT=rb-engine\n' "$mw/docker-config" > "$mw/moteur.env"
+  # DOCKER_HOST + TLS : même convention que l'ancien moteur isolé (les recettes distinguent « moteur distant » par
+  # DOCKER_HOST). DOCKER_CONFIG privé : le contexte rb-engine sert aux builders buildx, rien de ~/.docker n'est lu.
+  printf 'export DOCKER_HOST=tcp://%s:2376\nexport DOCKER_TLS_VERIFY=1\nexport DOCKER_CERT_PATH=%s\nexport DOCKER_CONFIG=%s\n' "$ip" "$mw/certs" "$mw/docker-config" > "$mw/moteur.env"
   # Registre candidat (réseau du dind, données sur l'hôte), relais des ports de recette, builder dédié.
   ( . "$mw/moteur.env"
     docker run -d --name infal105-registry --network host -e REGISTRY_HTTP_ADDR=0.0.0.0:5105 -v "$reg:/var/lib/registry" "$REGISTRY_IMAGE" >/dev/null
     docker pull -q "$NODE_IMAGE" >/dev/null
     local_map=(); for p in "${PORTS[@]}"; do local_map+=("0.0.0.0:$((p+10000))=127.0.0.1:$p"); done
     docker run -d --name infal105-relais --network host -v "$kit/qualification/lib/relais.mjs:/relais.mjs:ro" "$NODE_IMAGE" node /relais.mjs "${local_map[@]}" >/dev/null
-    docker buildx create --name infal105-rb-builder --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE,network=host" --bootstrap >/dev/null
+    ( unset DOCKER_HOST DOCKER_TLS_VERIFY DOCKER_CERT_PATH; export DOCKER_CONTEXT=rb-engine   # buildx exige un contexte, pas des variables TLS
+      docker buildx create --name infal105-rb-builder --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE,network=host" --bootstrap >/dev/null )
     for _ in $(seq 30); do curl -fs http://127.0.0.1:5105/v2/ >/dev/null 2>&1 && break; sleep 1; done
     curl -fs http://127.0.0.1:5105/v2/ >/dev/null ) || die "registre candidat injoignable depuis l'hôte"
   ( . "$mw/moteur.env"; docker info -f '{{.ID}} {{.ServerVersion}} {{.Labels}}' )
