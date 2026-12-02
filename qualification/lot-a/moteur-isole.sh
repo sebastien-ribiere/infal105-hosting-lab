@@ -22,7 +22,7 @@ kit=$(cd "$(dirname "$0")/../.." && pwd)
 P=${INFAL105_MOTEUR:-infal105-qa-moteur}
 [[ "$P" =~ ^infal105-qa-m[a-z0-9-]{1,20}$ ]] || qa_die "INFAL105_MOTEUR invalide"
 VOL=$P-data; NET=$P-net; REG=infal105-registry
-PORTS=(15433 18105 18106 18107 18443)
+PORTS=(15433 18105 18106 18107 18130 18443)
 mw="$kit/qualification/lot-a/work/${P#infal105-qa-}"   # défaut : work/moteur
 # Propriété : chaque ressource créée porte infal105.instance=<identifiant aléatoire> (fichier
 # $mw/instance). « down » ne détruit RIEN tant que toutes les ressources présentes ne portent pas cet

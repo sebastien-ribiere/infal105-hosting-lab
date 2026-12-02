@@ -59,7 +59,10 @@ env_report() {
   node "$kit/oci/lock.mjs" check-checkout "$game" || return 1
   node "$kit/oci/lock.mjs" check-ref "$GUILDOPS_IMAGE" || return 1
   grep -v PASSWORD "$work/images.env"; echo "GUILDOPS_IMAGE=$GUILDOPS_IMAGE"
-  ss -ltn "sport = :$PORT" | grep -q LISTEN && { echo "port $PORT occupé"; return 1; }; echo "port $PORT libre"
+  # Moteur local : le port doit être libre sur l'hôte. Moteur isolé distant (DOCKER_HOST, comme lot A) : l'hôte le
+  # publie lui-même vers le moteur ; l'absence de pile homonyme est vérifiée par qa_assert_absent / l'inventaire.
+  if [ -z "${DOCKER_HOST:-}" ]; then ss -ltn "sport = :$PORT" | grep -q LISTEN && { echo "port $PORT occupé"; return 1; }; echo "port $PORT libre"
+  else ! docker ps --format '{{.Ports}}' | grep -q ":$PORT->" || { echo "port $PORT déjà publié dans le moteur"; return 1; }; echo "port $PORT libre dans le moteur isolé"; fi
   qa_assert_absent "$PROJ"   # nom ET projet Compose ; inventaire impossible = échec
   docker volume ls -q | sort > "$work/volumes-avant.txt" || return 1; echo "volumes du moteur avant : $(wc -l < "$work/volumes-avant.txt")"
 }
