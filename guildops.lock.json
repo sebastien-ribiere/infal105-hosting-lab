@@ -1,11 +1,11 @@
 {
   "schema": 2,
   "repository": "https://github.com/sebastien-ribiere/mmo-GuildOps.git",
-  "tag": "tp-socle-qualifie-2026-11-28",
-  "commit": "5366851565468f589b68f44b72eea4050ace2d04",
+  "tag": null,
+  "commit": "4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1",
   "package_lock_blob": "13aa869d62947f7619ecb38fec40401d08fdd35e",
-  "source_status": "pinned",
-  "oci_status": "qualified_distributed_by_digest",
+  "source_status": "pinned_candidate_sha",
+  "oci_status": "candidate_built_in_isolated_registry_not_distributed",
   "platforms_tested": [
     "linux/amd64"
   ],
@@ -53,29 +53,50 @@
     }
   },
   "application": {
-    "approved_registry": "ghcr.io/sebastien-ribiere/guildops-mmo",
-    "lab_registry_repository": "127.0.0.1:5105/infal105/guildops-mmo",
+    "approved_registry": null,
+    "lab_registry_repository": "127.0.0.1:5105/infal105/guildops-mmo-candidat",
     "revisions": {
       "a": {
-        "index_digest": "sha256:4e6b40de336c87af80c37df67fab4cf6721d6ad8c4d34839664f7d34ae26af6e",
-        "manifest_digest_linux_amd64": "sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978",
-        "config_digest": "sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633",
+        "index_digest": "sha256:6e58a48647dfc212122afdc4a98384d271bb9e78b34be6100a5c7e0e9e88c913",
+        "manifest_digest_linux_amd64": "sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad",
+        "config_digest": "sha256:10a501f0252eb6a91ec78d6d02169dcd265ff54f34b5c458115f1697f69ef2ee",
         "label": "infal105.revision=a",
         "role": "révision nominale"
       },
       "b": {
-        "index_digest": "sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8",
-        "manifest_digest_linux_amd64": "sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b",
-        "config_digest": "sha256:d3bbcdc5a7d2dc4fd1d94492b95b36c46ec42c75c8f270f39d8119742e8ba460",
+        "index_digest": "sha256:c1f8999b8cf9ab881b00c56b5a2aef02a2ec2edf8ce2c59745eb2b166e637fc1",
+        "manifest_digest_linux_amd64": "sha256:addbbee7e82df8f78a0fb5328c3e851971865ea4142cd0a010f1d55afd3940de",
+        "config_digest": "sha256:40329aa52d03fdf5061705d92ba34079f078a52df3103263079614414afa70ac",
         "label": "infal105.revision=b",
         "role": "cible de mise à jour ; mêmes calques que a, seule la configuration OCI (label) diffère"
       }
     },
-    "registry_status": "diffusé le 2026-12-01 : index a et b copiés sans reconstruction vers GHCR public (tags informatifs infal105-a / infal105-b, référence de diffusion = digest) ; digests d'index, de manifeste et provenance identiques ; tirage anonyme vérifié depuis un moteur isolé (qualification/lot-e/RAPPORT.md). Registre de labo 127.0.0.1:5105 conservé jusqu'à validation de la diffusion."
+    "registry_status": "CANDIDAT : construit le 2026-12-02 dans un registre de labo isolé (127.0.0.1:5105 du moteur de qualification), NON diffusé. approved_registry est volontairement null tant que le formateur n a pas décidé la diffusion ; pending_approved_registry porte la cible. Ne pas fusionner ce verrou avant la promotion (qualification/rebaseline/PROMOTION.md).",
+    "pending_approved_registry": "ghcr.io/sebastien-ribiere/guildops-mmo"
   },
   "qualification": {
-    "report": "qualification/lot-a/RAPPORT.md",
-    "date": "2026-11-30",
-    "revision_tested_by_recipe": "a"
-  }
+    "report": "qualification/rebaseline/RAPPORT.md",
+    "date": "2026-12-02",
+    "revision_tested_by_recipe": "a",
+    "status": "candidate_in_progress"
+  },
+  "previous_baseline": {
+    "tag": "tp-socle-qualifie-2026-11-28",
+    "commit": "5366851565468f589b68f44b72eea4050ace2d04",
+    "package_lock_blob": "13aa869d62947f7619ecb38fec40401d08fdd35e",
+    "approved_registry": "ghcr.io/sebastien-ribiere/guildops-mmo",
+    "revisions": {
+      "a": {
+        "index_digest": "sha256:4e6b40de336c87af80c37df67fab4cf6721d6ad8c4d34839664f7d34ae26af6e",
+        "manifest_digest_linux_amd64": "sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978",
+        "config_digest": "sha256:555553d6248461b190ca3b6ba32df5530835c8272170f06a5e6739f0ce381633"
+      },
+      "b": {
+        "index_digest": "sha256:e48d2a42aed65fbb1a14082658a7186ba2c8758831d1c8bad1d3fa4bb4df2dd8",
+        "manifest_digest_linux_amd64": "sha256:cdb24367cccd7488d0d1e58f19cd9a7c9271436f4b64f8ade9d622d9e3840d5b",
+        "config_digest": "sha256:d3bbcdc5a7d2dc4fd1d94492b95b36c46ec42c75c8f270f39d8119742e8ba460"
+      }
+    }
+  },
+  "candidate_of": "rebaseline-da-v2"
 }
