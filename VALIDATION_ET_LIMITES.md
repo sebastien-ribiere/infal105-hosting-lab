@@ -1,6 +1,6 @@
 # Qualification — convergence vers mmo-GuildOps
 
-Ce kit référence le SHA 5366851565468f589b68f44b72eea4050ace2d04. Le tag existant a été vérifié. Le lot A (artefacts OCI et recette du socle sur ce SHA exact) a été exécuté le 30/11/2026 : voir [qualification/lot-a/RAPPORT.md](qualification/lot-a/RAPPORT.md).
+Ce kit référence désormais le SHA candidat 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1 (village 20×20, douze personnages, DA V2, trois quêtes supplémentaires). Il remplace la baseline 5366851565468f589b68f44b72eea4050ace2d04 (tag `tp-socle-qualifie-2026-11-28`), conservée dans `guildops.lock.json` (`previous_baseline`). **Statut : candidate, non promue** ; les lots A à E doivent être rejoués sur ce SHA (`qualification/rebaseline/`) et les artefacts a et b ne sont pas encore diffusés sur GHCR. Les preuves ci-dessous sont celles de l'ancienne baseline. Le lot A (artefacts OCI et recette du socle sur ce SHA exact) a été exécuté le 30/11/2026 : voir [qualification/lot-a/RAPPORT.md](qualification/lot-a/RAPPORT.md).
 
 ## Preuves historiques du vrai jeu
 

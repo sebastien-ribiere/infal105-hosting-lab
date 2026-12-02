@@ -131,7 +131,7 @@ properties:
     scale: { minReplicas: 1, maxReplicas: 1 }
     containers:
       - name: app
-        image: <ACR>.azurecr.io/guildops-mmo@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978
+        image: <ACR>.azurecr.io/guildops-mmo@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad
         resources: { cpu: 0.25, memory: 0.5Gi }
         env: [{ name: DATABASE_URL, secretRef: database-url }]
         probes:

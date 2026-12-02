@@ -8,27 +8,30 @@ Depuis le dépôt étudiant, créer un répertoire de travail ignoré par Git. E
 mkdir -p work
 git clone https://github.com/sebastien-ribiere/mmo-GuildOps.git work/mmo-GuildOps
 cd work/mmo-GuildOps
-git checkout --detach 5366851565468f589b68f44b72eea4050ace2d04
-test "$(git rev-parse HEAD)" = 5366851565468f589b68f44b72eea4050ace2d04
+git checkout --detach 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
+test "$(git rev-parse HEAD)" = 4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1
 docker context show
 docker compose version
 ```
 
-Vérifier que le moteur et le projet Compose sont dédiés, et que le port est libre. Initialiser les fonctions `tp` et `restore` selon la [convention de lancement](TP_SOCLE.md#convention-de-lancement-à-conserver-jusquau-tp08), avant de poursuivre. Ne pas réutiliser une pile d'un autre binôme. Copier le fichier d'environnement si absent, puis modifier le mot de passe fictif (hexadécimal aléatoire) avant de poursuivre ; jamais de secret dans une capture.
+Vérifier que le moteur et le projet Compose sont dédiés, et que le port est libre. Charger la [convention de lancement](TP_SOCLE.md#convention-de-lancement-à-conserver-jusquau-tp08) (`export TP_MODE=… ; . ../../oci/tp-env.sh`), qui vérifie ses prérequis, avant de poursuivre. Ne pas réutiliser une pile d'un autre binôme. Copier le fichier d'environnement si absent, puis modifier le mot de passe fictif (hexadécimal aléatoire) avant de poursuivre ; jamais de secret dans une capture.
 
 ```bash
 test -e .env || cp .env.example .env
 # Éditer POSTGRES_PASSWORD et APP_PORT avant de continuer.
-tp config --quiet
-if [ "$TP_MODE" = local-build ]; then tp build app; fi
-tp up -d --no-build --wait
-tp ps
-curl -fsS http://127.0.0.1:8080/healthz
+```
+
+```bash
+tp config --quiet &&
+{ [ "$TP_MODE" != local-build ] || tp build app; } &&
+tp up -d --no-build --wait &&
+tp ps &&
+curl -fsS http://127.0.0.1:8080/healthz &&
 curl -fsS http://127.0.0.1:8080/readyz
 ```
 
 Si le port a été changé, adapter les URL. Ouvrir http://localhost:8080 ; utiliser le repli 2D si WebGL est indisponible. Créer un personnage fictif, rejoindre le maître de guilde, accepter puis terminer « Bienvenue à la guilde ». Vérifier le badge et recharger la page. Noter la version Git, la preuve fonctionnelle et l'état des conteneurs. Ne jamais copier le jeton de session dans les preuves.
 
-Le mode normal exige DATABASE_URL. Ne pas utiliser GUILDOPS_VOLATILE=1 pour tester la persistance. Les routes de jeu sont sous /api/. Les scripts du jeu et leurs options sont documentés dans le [README épinglé](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md).
+Le mode normal exige DATABASE_URL. Ne pas utiliser GUILDOPS_VOLATILE=1 pour tester la persistance. Les routes de jeu sont sous /api/. Les scripts du jeu et leurs options sont documentés dans le [README épinglé](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/README.md).
 
 Nettoyage normal : `tp down` sur la pile du binôme. Ne pas supprimer le volume si les données servent aux TP suivants. Aucune suppression de volume sans validation explicite de la cible jetable.

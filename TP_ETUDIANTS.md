@@ -1,6 +1,6 @@
 # INFAL105 — Cahier de travaux pratiques
 
-**MMO GuildOps | chantier de convergence | 30 novembre 2026**
+**MMO GuildOps | chantier de convergence | baseline candidate 4ea018b (02 décembre 2026)**
 
 **Document de travail non diffusable en l'état.** Le programme TP00–TP08 est conservé. Les énoncés opérationnels sont réunis ci-dessous ; la recette sur poste CESI et l'accès aux artefacts restent à confirmer ; les anciens protocoles Python ne doivent pas être exécutés sur le MMO.
 
@@ -60,7 +60,7 @@ Utilisez les [modèles de livrables](livrables/README.md) dès l'atelier client 
 
 ## Parcours et ressources
 
-Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMARRAGE_MMO.md) et le [README du vrai jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/5366851565468f589b68f44b72eea4050ace2d04/README.md). Travailler en binôme sur un environnement dédié. Les ressources indiquées ci-dessous sont celles de la version figée, qui possède une quête jouable. L'état de qualification est décrit dans [VALIDATION_ET_LIMITES.md](VALIDATION_ET_LIMITES.md).
+Utiliser la [baseline épinglée](guildops.lock.json), le [démarrage](docs/DEMARRAGE_MMO.md) et le [README du vrai jeu](https://github.com/sebastien-ribiere/mmo-GuildOps/blob/4ea018b9ca4d6e552dca2dcfd8d27120244c7bb1/README.md). Travailler en binôme sur un environnement dédié. Les ressources indiquées ci-dessous sont celles de la version figée, qui possède une quête jouable. L'état de qualification est décrit dans [VALIDATION_ET_LIMITES.md](VALIDATION_ET_LIMITES.md).
 
 | TP | Activité et preuve cible | État |
 | --- | --- | --- |

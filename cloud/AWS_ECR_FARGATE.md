@@ -164,7 +164,7 @@ Créer la valeur depuis un fichier en mode 600 supprimé ensuite (`--secret-stri
   "volumes": [{ "name": "tmp" }],
   "containerDefinitions": [{
     "name": "app", "essential": true,
-    "image": "<URI>@sha256:da0932d9902936771451af84003aadc1a595473fb4e13e64eaab2810f8e64978",
+    "image": "<URI>@sha256:e24da4e08e937588f0afa8b543d7b43d49532afab4c2baca5dff0c22df3d30ad",
     "user": "1000", "readonlyRootFilesystem": true,
     "linuxParameters": { "capabilities": { "drop": ["ALL"] }, "initProcessEnabled": true },
     "mountPoints": [{ "sourceVolume": "tmp", "containerPath": "/tmp" }],
